@@ -7,13 +7,13 @@ import 'package:music_is_life/features/messenger/domain/repositories/messenger_r
 /// 새 채팅방 만들기 화면 상태 (예전 ChatData)
 class CreateChatController extends GetxController {
   CreateChatController(
-    this._repository, {
+    this._messengerRepository, {
     required this.uid,
     required this.userName,
     required this.email,
   });
 
-  final MessengerRepository _repository;
+  final MessengerRepository _messengerRepository;
 
   /// 방을 만드는 나 (항상 멤버에 포함되고 뺄 수 없다)
   final String uid;
@@ -59,7 +59,7 @@ class CreateChatController extends GetxController {
     }
     isCreating.value = true;
     try {
-      return await _repository.createRoom(
+      return await _messengerRepository.createRoom(
         name: name.value,
         members: Map.of(members),
         managerEmail: email,

@@ -10,13 +10,13 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// 내 채팅방 목록과 채팅방 화면 상태
 class MessengerController extends GetxController {
   MessengerController(
-    this._repository,
+    this._messengerRepository,
     this._profileRepository, {
     required this.uid,
     required this.userName,
   });
 
-  final MessengerRepository _repository;
+  final MessengerRepository _messengerRepository;
   final ProfileRepository _profileRepository;
 
   /// 로그인한 나
@@ -30,11 +30,12 @@ class MessengerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription = _repository.watchRooms(uid).listen(rooms.assignAll);
+    _subscription =
+        _messengerRepository.watchRooms(uid).listen(rooms.assignAll);
   }
 
   Stream<List<ChatMessage>> watchMessages(String roomId) =>
-      _repository.watchMessages(roomId);
+      _messengerRepository.watchMessages(roomId);
 
   bool isMine(ChatMessage message) => message.senderUid == uid;
 
@@ -43,14 +44,15 @@ class MessengerController extends GetxController {
       _profileRepository.watchProfile(senderUid);
 
   Future<Result<void>> send(String roomId, String text) =>
-      _repository.sendMessage(
+      _messengerRepository.sendMessage(
         roomId: roomId,
         senderUid: uid,
         senderName: userName,
         text: text,
       );
 
-  Future<Result<void>> toggleLike(ChatRoom room) => _repository.setRoomLiked(
+  Future<Result<void>> toggleLike(ChatRoom room) =>
+      _messengerRepository.setRoomLiked(
         roomId: room.id,
         uid: uid,
         liked: !room.isLikedBy(uid),

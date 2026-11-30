@@ -4,9 +4,9 @@ import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
 import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
 
 class LoginController extends GetxController {
-  LoginController(this._repository);
+  LoginController(this._authRepository);
 
-  final AuthRepository _repository;
+  final AuthRepository _authRepository;
 
   final isLoading = false.obs;
 
@@ -28,7 +28,7 @@ class LoginController extends GetxController {
   Future<Result<AuthUser>> login() async {
     isLoading.value = true;
     try {
-      return await _repository.signIn(email: email, password: password);
+      return await _authRepository.signIn(email: email, password: password);
     } finally {
       isLoading.value = false;
     }

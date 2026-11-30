@@ -9,9 +9,9 @@ import 'package:music_is_life/features/auth/domain/repositories/auth_repository.
 ///
 /// InitialBinding에서 permanent로 등록되며, `AuthMiddleware`와 로그아웃 버튼이 사용한다.
 class SessionController extends GetxController {
-  SessionController(this._repository);
+  SessionController(this._authRepository);
 
-  final AuthRepository _repository;
+  final AuthRepository _authRepository;
 
   final currentUser = Rxn<AuthUser>();
 
@@ -22,11 +22,11 @@ class SessionController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    currentUser.value = _repository.currentUser;
-    _subscription = _repository.authStateChanges().listen(currentUser.call);
+    currentUser.value = _authRepository.currentUser;
+    _subscription = _authRepository.authStateChanges().listen(currentUser.call);
   }
 
-  Future<Result<void>> logout() => _repository.signOut();
+  Future<Result<void>> logout() => _authRepository.signOut();
 
   @override
   void onClose() {
