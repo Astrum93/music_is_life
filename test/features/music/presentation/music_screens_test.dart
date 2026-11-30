@@ -116,12 +116,12 @@ Future<({_FakePlaylist playlist, _FakeProfile profile, _Unused youtube})> _pump(
   final profile = _FakeProfile();
   final youtube = _Unused();
   Get.put(MusicController(
-    account: spotify,
-    search: spotify,
-    playlist: playlist,
-    playback: youtube,
-    youtube: youtube,
-    profile: profile,
+    spotifyAccountRepository: spotify,
+    trackSearchRepository: spotify,
+    playlistRepository: playlist,
+    playbackRepository: youtube,
+    youtubeRepository: youtube,
+    profileRepository: profile,
     uid: 'me',
   ));
   await tester.pumpWidget(MaterialApp(home: screen));

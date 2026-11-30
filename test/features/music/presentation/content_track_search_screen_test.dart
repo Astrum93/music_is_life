@@ -61,12 +61,12 @@ Future<(MusicController, _FakeSpotify)> _pump(WidgetTester tester,
 
   final spotify = _FakeSpotify(connected: connected);
   final music = Get.put(MusicController(
-    account: spotify,
-    search: spotify,
-    playlist: _FakePlaylist(),
-    playback: _Unused(),
-    youtube: _Unused(),
-    profile: _Unused(),
+    spotifyAccountRepository: spotify,
+    trackSearchRepository: spotify,
+    playlistRepository: _FakePlaylist(),
+    playbackRepository: _Unused(),
+    youtubeRepository: _Unused(),
+    profileRepository: _Unused(),
     uid: 'me',
   ));
   await tester.pumpWidget(MaterialApp(

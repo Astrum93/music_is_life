@@ -11,19 +11,19 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// Spotify 연결·곡 검색·마이 뮤직·대표곡·게시물 곡 선택·재생·유튜브 검색 상태
 class MusicController extends GetxController {
   MusicController({
-    required SpotifyAccountRepository account,
-    required TrackSearchRepository search,
-    required PlaylistRepository playlist,
-    required PlaybackRepository playback,
-    required YoutubeRepository youtube,
-    required ProfileRepository profile,
+    required SpotifyAccountRepository spotifyAccountRepository,
+    required TrackSearchRepository trackSearchRepository,
+    required PlaylistRepository playlistRepository,
+    required PlaybackRepository playbackRepository,
+    required YoutubeRepository youtubeRepository,
+    required ProfileRepository profileRepository,
     required this.uid,
-  })  : _spotifyAccountRepository = account,
-        _trackSearchRepository = search,
-        _playlistRepository = playlist,
-        _playbackRepository = playback,
-        _youtubeRepository = youtube,
-        _profileRepository = profile;
+  })  : _spotifyAccountRepository = spotifyAccountRepository,
+        _trackSearchRepository = trackSearchRepository,
+        _playlistRepository = playlistRepository,
+        _playbackRepository = playbackRepository,
+        _youtubeRepository = youtubeRepository,
+        _profileRepository = profileRepository;
 
   final SpotifyAccountRepository _spotifyAccountRepository;
   final TrackSearchRepository _trackSearchRepository;

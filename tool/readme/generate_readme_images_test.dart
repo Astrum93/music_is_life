@@ -122,12 +122,12 @@ void main() {
     final spotify = FakeSpotifyRepository();
     final unused = UnusedMusicRepository();
     Get.put(MusicController(
-      account: spotify,
-      search: spotify,
-      playlist: FakePlaylistRepository(),
-      playback: unused,
-      youtube: unused,
-      profile: profileRepository,
+      spotifyAccountRepository: spotify,
+      trackSearchRepository: spotify,
+      playlistRepository: FakePlaylistRepository(),
+      playbackRepository: unused,
+      youtubeRepository: unused,
+      profileRepository: profileRepository,
       uid: me,
     ));
     Get.put(LoginController(UnusedAuthRepository()));

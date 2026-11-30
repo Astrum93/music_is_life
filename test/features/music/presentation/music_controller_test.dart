@@ -96,12 +96,12 @@ void main() {
     playback = _FakePlayback();
     profile = _FakeProfile();
     controller = MusicController(
-      account: spotify,
-      search: spotify,
-      playlist: playlist,
-      playback: playback,
-      youtube: _FakeYoutube(),
-      profile: profile,
+      spotifyAccountRepository: spotify,
+      trackSearchRepository: spotify,
+      playlistRepository: playlist,
+      playbackRepository: playback,
+      youtubeRepository: _FakeYoutube(),
+      profileRepository: profile,
       uid: 'me',
     )..onInit();
     await Future<void>.delayed(Duration.zero);
