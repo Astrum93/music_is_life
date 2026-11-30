@@ -54,8 +54,6 @@ class _FakeProfileRepository implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
         uid: uid,
         userName: '정민',
-        profileImageUrl: '',
-        backgroundImageUrl: '',
         track: const ProfileTrack(
             id: 't', name: '빈 방', artistsName: '늦은 봄', imageUrl: ''),
       ));
@@ -143,8 +141,6 @@ void main() {
     const other = UserProfile(
       uid: 'other',
       userName: '여름바다',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       introduction: '여름 바다에서 들은 노래를 모아요.',
       track: ProfileTrack(
           id: 't', name: '파도 소리', artistsName: '해변의 오후', imageUrl: ''),
@@ -190,9 +186,7 @@ void main() {
           tester,
           const UserProfile(
               uid: 'me',
-              userName: '정민',
-              profileImageUrl: '',
-              backgroundImageUrl: ''));
+              userName: '정민',));
 
       expect(find.text('팔로우'), findsNothing);
       expect(find.text('LIFE SONG'), findsNothing);

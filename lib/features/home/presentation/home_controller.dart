@@ -9,9 +9,9 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// 예전 HomeData는 사진 하나를 보여주려고 모든 사용자·게시물·플레이리스트를 읽었고,
 /// FutureBuilder 때문에 화면을 다시 그릴 때마다 또 읽었다.
 class HomeController extends GetxController {
-  HomeController(this._profiles, {required this.uid});
+  HomeController(this._profileRepository, {required this.uid});
 
-  final ProfileRepository _profiles;
+  final ProfileRepository _profileRepository;
 
   /// 로그인한 나
   final String uid;
@@ -23,7 +23,7 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription = _profiles.watchProfile(uid).listen(me.call);
+    _subscription = _profileRepository.watchProfile(uid).listen(me.call);
   }
 
   @override

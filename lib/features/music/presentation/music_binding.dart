@@ -29,12 +29,12 @@ class MusicBinding extends Bindings {
         customUriScheme: _customUriScheme,
       );
       return MusicController(
-        account: spotify,
-        search: spotify,
-        playlist: FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
-        playback: SpotifyPlaybackRepository(clientId: clientId, redirectUri: redirectUri),
-        youtube: NaverYoutubeRepository(),
-        profile: Get.find<ProfileRepository>(),
+        spotifyAccountRepository: spotify,
+        trackSearchRepository: spotify,
+        playlistRepository: FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
+        playbackRepository: SpotifyPlaybackRepository(clientId: clientId, redirectUri: redirectUri),
+        youtubeRepository: NaverYoutubeRepository(),
+        profileRepository: Get.find<ProfileRepository>(),
         uid: uid,
       );
     });

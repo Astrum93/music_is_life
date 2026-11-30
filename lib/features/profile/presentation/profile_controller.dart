@@ -7,9 +7,9 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 
 /// 내 프로필 화면 상태
 class ProfileController extends GetxController {
-  ProfileController(this._repository, this.uid);
+  ProfileController(this._profileRepository, {required this.uid});
 
-  final ProfileRepository _repository;
+  final ProfileRepository _profileRepository;
 
   /// 프로필 주인 (현재는 로그인한 나)
   final String uid;
@@ -22,11 +22,11 @@ class ProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription = _repository.watchProfile(uid).listen(profile.call);
+    _subscription = _profileRepository.watchProfile(uid).listen(profile.call);
   }
 
   Future<Result<void>> updateIntroduction(String introduction) =>
-      _saving(() => _repository.updateIntroduction(uid, introduction));
+      _saving(() => _profileRepository.updateIntroduction(uid, introduction));
 
   Future<Result<void>> _saving(Future<Result<void>> Function() action) async {
     isSaving.value = true;

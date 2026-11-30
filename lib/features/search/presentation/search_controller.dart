@@ -10,10 +10,10 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// 예전에는 글자를 하나 칠 때마다 모든 사용자·게시물 문서를 Firestore에서 다시 읽었다.
 /// 지금은 화면을 열 때 한 번 불러오고, 입력할 때는 불러온 목록에서 거른다.
 class AppSearchController extends GetxController {
-  AppSearchController(this._profiles, this._contents);
+  AppSearchController(this._profileRepository, this._contentsRepository);
 
-  final ProfileRepository _profiles;
-  final ContentsRepository _contents;
+  final ProfileRepository _profileRepository;
+  final ContentsRepository _contentsRepository;
 
   final userResults = <UserProfile>[].obs;
   final contentResults = <Content>[].obs;
@@ -29,9 +29,9 @@ class AppSearchController extends GetxController {
   }
 
   Future<void> load() async {
-    final users = await _profiles.fetchAllProfiles();
+    final users = await _profileRepository.fetchAllProfiles();
     if (users case Success(:final value)) _allUsers = value;
-    _allContents = await _contents.watchAll().first;
+    _allContents = await _contentsRepository.watchAll().first;
     search(_keyword);
   }
 

@@ -11,13 +11,13 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// 게시물 피드·내 게시물·작성·좋아요 상태
 class ContentsController extends GetxController {
   ContentsController(
-    this._repository,
+    this._contentsRepository,
     this._profileRepository, {
     required this.uid,
     required this.userName,
   });
 
-  final ContentsRepository _repository;
+  final ContentsRepository _contentsRepository;
   final ProfileRepository _profileRepository;
 
   /// 로그인한 나
@@ -38,13 +38,14 @@ class ContentsController extends GetxController {
   void onInit() {
     super.onInit();
     _subscriptions
-      ..add(_repository.watchAll().listen(allContents.assignAll))
-      ..add(_repository.watchByAuthor(uid).listen(myContents.assignAll));
+      ..add(_contentsRepository.watchAll().listen(allContents.assignAll))
+      ..add(
+          _contentsRepository.watchByAuthor(uid).listen(myContents.assignAll));
   }
 
   /// 다른 사용자가 쓴 게시물 (미니 프로필의 게시글 수)
   Stream<List<Content>> watchContentsOf(String authorUid) =>
-      _repository.watchByAuthor(authorUid);
+      _contentsRepository.watchByAuthor(authorUid);
 
   /// 게시물 작성자의 현재 프로필 (이름·사진)
   Stream<UserProfile?> watchAuthor(String authorUid) =>
@@ -52,7 +53,8 @@ class ContentsController extends GetxController {
 
   bool isLikedByMe(Content content) => content.isLikedBy(uid);
 
-  Future<Result<void>> toggleLike(Content content) => _repository.setLiked(
+  Future<Result<void>> toggleLike(Content content) =>
+      _contentsRepository.setLiked(
         contentId: content.id,
         uid: uid,
         liked: !content.isLikedBy(uid),
@@ -65,7 +67,7 @@ class ContentsController extends GetxController {
     }
     isPosting.value = true;
     try {
-      return await _repository.create(
+      return await _contentsRepository.create(
         authorUid: uid,
         authorName: userName,
         content: content,

@@ -9,10 +9,10 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 
 /// 내 친구·팔로우 관계와 친구 찾기 상태
 class FriendsController extends GetxController {
-  FriendsController(this._repository, this._profileRepository,
+  FriendsController(this._friendsRepository, this._profileRepository,
       {required this.uid});
 
-  final FriendsRepository _repository;
+  final FriendsRepository _friendsRepository;
   final ProfileRepository _profileRepository;
 
   /// 로그인한 나
@@ -35,7 +35,7 @@ class FriendsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription = _repository.watchRelations(uid).listen((r) {
+    _subscription = _friendsRepository.watchRelations(uid).listen((r) {
       relations.value = r;
       _load(friendProfiles, r.friends);
       _load(followerProfiles, r.followers);
@@ -50,16 +50,16 @@ class FriendsController extends GetxController {
 
   /// 다른 사용자의 관계 (미니 프로필의 팔로워·팔로잉 수)
   Stream<FriendRelations> watchRelationsOf(String otherUid) =>
-      _repository.watchRelations(otherUid);
+      _friendsRepository.watchRelations(otherUid);
 
   bool isFollowing(String target) => relations.value.isFollowing(target);
 
   Future<Result<void>> toggleFollow(String target) => isFollowing(target)
-      ? _repository.unfollow(me: uid, target: target)
-      : _repository.follow(me: uid, target: target);
+      ? _friendsRepository.unfollow(me: uid, target: target)
+      : _friendsRepository.follow(me: uid, target: target);
 
   Future<Result<void>> addFriend(String friend) =>
-      _repository.addFriend(me: uid, friend: friend);
+      _friendsRepository.addFriend(me: uid, friend: friend);
 
   /// 친구 추천: 나와 이미 친구인 사용자를 뺀 모든 사용자
   Future<void> loadRecommendations() async {

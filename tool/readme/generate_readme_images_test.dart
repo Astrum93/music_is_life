@@ -115,19 +115,19 @@ void main() {
     Get.put(
         FriendsController(FakeFriendsRepository(), profileRepository, uid: me));
     Get.put(HomeController(profileRepository, uid: me));
-    Get.put(ProfileController(profileRepository, me));
+    Get.put(ProfileController(profileRepository, uid: me));
     Get.put(MessengerController(FakeMessengerRepository(), profileRepository,
         uid: me, userName: '정민'));
     Get.put(AppSearchController(profileRepository, contents));
     final spotify = FakeSpotifyRepository();
     final unused = UnusedMusicRepository();
     Get.put(MusicController(
-      account: spotify,
-      search: spotify,
-      playlist: FakePlaylistRepository(),
-      playback: unused,
-      youtube: unused,
-      profile: profileRepository,
+      spotifyAccountRepository: spotify,
+      trackSearchRepository: spotify,
+      playlistRepository: FakePlaylistRepository(),
+      playbackRepository: unused,
+      youtubeRepository: unused,
+      profileRepository: profileRepository,
       uid: me,
     ));
     Get.put(LoginController(UnusedAuthRepository()));

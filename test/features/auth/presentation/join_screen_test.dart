@@ -105,6 +105,16 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
   });
 
+  testWidgets('휴대전화를 숫자만 입력해도 하이픈을 넣어 보여주고 그대로 가입한다', (tester) async {
+    final repository = await _pump(tester);
+
+    await _fill(tester, phone: '01098765432');
+    expect(find.text('010-9876-5432'), findsOneWidget);
+
+    await _tapJoin(tester);
+    expect(repository.lastSignUp?.phoneNumber, '010-9876-5432');
+  });
+
   testWidgets('실패하면 그대로 머물고 메시지를 보여준다', (tester) async {
     final repository = await _pump(tester);
 

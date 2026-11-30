@@ -110,12 +110,10 @@ Future<void> _pump(WidgetTester tester,
   final profile = UserProfile(
     uid: 'me',
     userName: '정민',
-    profileImageUrl: '',
-    backgroundImageUrl: '',
     introduction: '새벽엔 조용한 노래',
     track: track,
   );
-  Get.put(ProfileController(_FakeProfileRepository(profile), 'me'));
+  Get.put(ProfileController(_FakeProfileRepository(profile), uid: 'me'));
   Get.put(ContentsController(
       _FakeContentsRepository(mine), _FakeProfileRepository(profile),
       uid: 'me', userName: '정민'));

@@ -74,8 +74,6 @@ class _FakeProfile implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
         uid: uid,
         userName: '정민',
-        profileImageUrl: '',
-        backgroundImageUrl: '',
         track: const ProfileTrack(
             id: 't1', name: '도시의 불빛', artistsName: '네온 라디오', imageUrl: ''),
       ));
@@ -116,12 +114,12 @@ Future<({_FakePlaylist playlist, _FakeProfile profile, _Unused youtube})> _pump(
   final profile = _FakeProfile();
   final youtube = _Unused();
   Get.put(MusicController(
-    account: spotify,
-    search: spotify,
-    playlist: playlist,
-    playback: youtube,
-    youtube: youtube,
-    profile: profile,
+    spotifyAccountRepository: spotify,
+    trackSearchRepository: spotify,
+    playlistRepository: playlist,
+    playbackRepository: youtube,
+    youtubeRepository: youtube,
+    profileRepository: profile,
     uid: 'me',
   ));
   await tester.pumpWidget(MaterialApp(home: screen));

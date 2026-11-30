@@ -11,26 +11,26 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 /// Spotify 연결·곡 검색·마이 뮤직·대표곡·게시물 곡 선택·재생·유튜브 검색 상태
 class MusicController extends GetxController {
   MusicController({
-    required SpotifyAccountRepository account,
-    required TrackSearchRepository search,
-    required PlaylistRepository playlist,
-    required PlaybackRepository playback,
-    required YoutubeRepository youtube,
-    required ProfileRepository profile,
+    required SpotifyAccountRepository spotifyAccountRepository,
+    required TrackSearchRepository trackSearchRepository,
+    required PlaylistRepository playlistRepository,
+    required PlaybackRepository playbackRepository,
+    required YoutubeRepository youtubeRepository,
+    required ProfileRepository profileRepository,
     required this.uid,
-  })  : _account = account,
-        _search = search,
-        _playlist = playlist,
-        _playback = playback,
-        _youtube = youtube,
-        _profile = profile;
+  })  : _spotifyAccountRepository = spotifyAccountRepository,
+        _trackSearchRepository = trackSearchRepository,
+        _playlistRepository = playlistRepository,
+        _playbackRepository = playbackRepository,
+        _youtubeRepository = youtubeRepository,
+        _profileRepository = profileRepository;
 
-  final SpotifyAccountRepository _account;
-  final TrackSearchRepository _search;
-  final PlaylistRepository _playlist;
-  final PlaybackRepository _playback;
-  final YoutubeRepository _youtube;
-  final ProfileRepository _profile;
+  final SpotifyAccountRepository _spotifyAccountRepository;
+  final TrackSearchRepository _trackSearchRepository;
+  final PlaylistRepository _playlistRepository;
+  final PlaybackRepository _playbackRepository;
+  final YoutubeRepository _youtubeRepository;
+  final ProfileRepository _profileRepository;
 
   /// 로그인한 나
   final String uid;
@@ -48,22 +48,22 @@ class MusicController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription = _playlist.watch(uid).listen(playlist.assignAll);
+    _subscription = _playlistRepository.watch(uid).listen(playlist.assignAll);
     refreshConnection();
   }
 
   Future<void> refreshConnection() async {
-    isSpotifyConnected.value = await _account.isConnected();
+    isSpotifyConnected.value = await _spotifyAccountRepository.isConnected();
   }
 
   Future<Result<void>> connectSpotify() async {
-    final result = await _account.connect();
+    final result = await _spotifyAccountRepository.connect();
     await refreshConnection();
     return result;
   }
 
   Future<Result<void>> disconnectSpotify() async {
-    final result = await _account.disconnect();
+    final result = await _spotifyAccountRepository.disconnect();
     await refreshConnection();
     return result;
   }
@@ -71,7 +71,7 @@ class MusicController extends GetxController {
   Future<Result<List<Track>>> searchTracks(String query) async {
     isSearching.value = true;
     try {
-      final result = await _search.search(query);
+      final result = await _trackSearchRepository.search(query);
       switch (result) {
         case Success(:final value):
           searchResults.assignAll(value);
@@ -89,16 +89,18 @@ class MusicController extends GetxController {
 
   void clearSearch() => searchResults.clear();
 
-  Future<Result<void>> addToPlaylist(Track track) => _playlist.add(uid, track);
+  Future<Result<void>> addToPlaylist(Track track) =>
+      _playlistRepository.add(uid, track);
 
   Future<Result<void>> removeFromPlaylist(PlaylistEntry entry) =>
-      _playlist.remove(uid, entry.docId);
+      _playlistRepository.remove(uid, entry.docId);
 
   /// 내 프로필 (음악 컬렉션 맨 위의 "나의 인생곡" 카드)
-  Stream<UserProfile?> watchMyProfile() => _profile.watchProfile(uid);
+  Stream<UserProfile?> watchMyProfile() => _profileRepository.watchProfile(uid);
 
   /// 마이페이지 대표곡으로 설정한다.
-  Future<Result<void>> setProfileTrack(Track track) => _profile.updateTrack(
+  Future<Result<void>> setProfileTrack(Track track) =>
+      _profileRepository.updateTrack(
         uid,
         ProfileTrack(
           id: track.id,
@@ -111,7 +113,8 @@ class MusicController extends GetxController {
   /// 게시물에 붙일 곡을 고른다. 이미 골랐으면 실패를 돌려준다.
   Result<void> pickForContent(Track track) {
     if (pickedTrack.value != null) {
-      return const Failed(InvalidRequestFailure('게시물당 한 곡만 가능합니다.', code: 'already-picked'));
+      return const Failed(
+          InvalidRequestFailure('게시물당 한 곡만 가능합니다.', code: 'already-picked'));
     }
     pickedTrack.value = track;
     return const Success(null);
@@ -119,10 +122,12 @@ class MusicController extends GetxController {
 
   void clearPickedTrack() => pickedTrack.value = null;
 
-  Future<Result<void>> play(String trackId) => _playback.play(trackId);
+  Future<Result<void>> play(String trackId) =>
+      _playbackRepository.play(trackId);
 
-  Future<Result<String>> findYoutubeVideo({required String title, required String singer}) =>
-      _youtube.findVideoId(title: title, singer: singer);
+  Future<Result<String>> findYoutubeVideo(
+          {required String title, required String singer}) =>
+      _youtubeRepository.findVideoId(title: title, singer: singer);
 
   @override
   void onClose() {

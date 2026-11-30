@@ -5,9 +5,9 @@ import 'package:music_is_life/features/auth/domain/entities/sign_up_params.dart'
 import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
 
 class JoinController extends GetxController {
-  JoinController(this._repository);
+  JoinController(this._authRepository);
 
-  final AuthRepository _repository;
+  final AuthRepository _authRepository;
 
   final isLoading = false.obs;
 
@@ -53,7 +53,7 @@ class JoinController extends GetxController {
   Future<Result<AuthUser>> join() async {
     isLoading.value = true;
     try {
-      return await _repository.signUp(
+      return await _authRepository.signUp(
         SignUpParams(
           name: name,
           email: email,

@@ -14,8 +14,6 @@ class _FakeProfiles implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
       uid: uid,
       userName: '정민',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       introduction: '새벽엔 조용한 노래'));
 
   @override
@@ -34,7 +32,7 @@ void main() {
 
   testWidgets('지금 소개를 채워서 열고, 저장하면 앞뒤 공백을 지워 저장한 뒤 닫는다', (tester) async {
     final profiles = _FakeProfiles();
-    Get.put(ProfileController(profiles, 'me'));
+    Get.put(ProfileController(profiles, uid: 'me'));
     await tester.pumpWidget(MaterialApp(
       home: Builder(
         builder: (context) => Scaffold(
@@ -62,7 +60,7 @@ void main() {
 
   testWidgets('취소하면 저장하지 않고 닫는다', (tester) async {
     final profiles = _FakeProfiles();
-    Get.put(ProfileController(profiles, 'me'));
+    Get.put(ProfileController(profiles, uid: 'me'));
     await tester.pumpWidget(MaterialApp(
       home: Builder(
         builder: (context) => Scaffold(

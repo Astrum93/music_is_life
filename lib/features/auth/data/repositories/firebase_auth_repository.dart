@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:music_is_life/core/constant/constants.dart';
 import 'package:music_is_life/core/error/failure.dart';
 import 'package:music_is_life/core/result/result.dart';
 import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
@@ -82,9 +81,7 @@ class FirebaseAuthRepository implements AuthRepository {
         ..set(_firestore.collection(_userInfoCollection).doc(user.uid), {
           'uid': user.uid,
           'userName': name,
-          'userProfileImage': baseProfileImage,
           'userProfileInfo': '',
-          'userProfileBgImage': baseProfileBgImage,
         })
         ..set(_firestore.collection(_userPrivateCollection).doc(user.uid), {
           'email': params.email.trim(),

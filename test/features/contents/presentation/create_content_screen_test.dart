@@ -125,12 +125,12 @@ Future<({_FakeContentsRepository contents, MusicController music})> _pump(
   final spotify = _FakeSpotify();
   Get.put(ContentsController(contents, profiles, uid: 'me', userName: '나'));
   final music = Get.put(MusicController(
-    account: spotify,
-    search: spotify,
-    playlist: _FakePlaylist(),
-    playback: _FakePlayback(),
-    youtube: _FakeYoutube(),
-    profile: profiles,
+    spotifyAccountRepository: spotify,
+    trackSearchRepository: spotify,
+    playlistRepository: _FakePlaylist(),
+    playbackRepository: _FakePlayback(),
+    youtubeRepository: _FakeYoutube(),
+    profileRepository: profiles,
     uid: 'me',
   ));
 

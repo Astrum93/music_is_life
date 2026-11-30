@@ -42,7 +42,6 @@ dependencies:
   get: ^4.7.3
 
   # ui - widget
-  modal_progress_hud_nsn: ^0.4.0
   dotted_border: ^2.0.0+3
   youtube_player_flutter: ^10.0.1
   carousel_slider: ^5.1.2

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
+import 'package:music_is_life/core/widgets/components/album_art.dart';
 
 /// 이야기 카드: SIDE A(이야기)를 누르면 뒤집혀 SIDE B(노래)가 나온다.
 ///
@@ -190,7 +191,7 @@ class _Back extends StatelessWidget {
             image: card.albumImage,
             fit: BoxFit.cover,
             semanticLabel: '${card.trackName} 앨범 커버',
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, __, ___) => const AlbumArtPlaceholder(),
           ),
           const Positioned(
               top: 14, left: 14, child: _SideLabel('SIDE B · 노래', dark: true)),

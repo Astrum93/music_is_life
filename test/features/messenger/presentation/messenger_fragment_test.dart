@@ -107,8 +107,6 @@ class _FakeFriendsRepository implements FriendsRepository {
 UserProfile _profile(String uid, {ProfileTrack? track}) => UserProfile(
     uid: uid,
     userName: uid,
-    profileImageUrl: '',
-    backgroundImageUrl: '',
     track: track);
 
 Future<_FakeMessengerRepository> _pump(

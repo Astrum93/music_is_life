@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     repository = _FakeProfileRepository();
-    controller = ProfileController(repository, 'u1')..onInit();
+    controller = ProfileController(repository, uid: 'u1')..onInit();
   });
 
   tearDown(() => controller.onClose());
@@ -50,8 +50,6 @@ void main() {
     const profile = UserProfile(
       uid: 'u1',
       userName: 'test',
-      profileImageUrl: 'p',
-      backgroundImageUrl: 'bg',
     );
     repository.profiles.add(profile);
     await Future<void>.delayed(Duration.zero);
