@@ -8,9 +8,9 @@
 // 남기는 것:
 //   - 그 계정의 Auth 사용자
 //   - UserInfo/{uid}, UserPrivate/{uid} 문서 (하위 컬렉션은 지운다. 예: UserPlayList)
+//     UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)도 지운다. (앱이 더 이상 쓰지 않음)
 //   - UserFriends/{uid} 문서 (빈 목록으로 비운다. 팔로우가 update()라 문서가 있어야 한다)
-//   - UserInfo의 프로필 사진·배경 사진이 가리키는 Storage 파일
-// 나머지 Firestore 문서, 다른 Auth 사용자, Storage 파일은 모두 지운다.
+// 나머지 Firestore 문서, 다른 Auth 사용자, Storage 파일(앱이 Storage를 쓰지 않으므로 전부)은 모두 지운다.
 //
 // --apply 전에 반드시 `npm run backup`을 먼저 돌린다.
 // Storage는 backup에 들어가지 않으므로 --apply 때 지우기 전에 backups/storage-<시각>/에 내려받는다.
@@ -18,11 +18,14 @@ import { mkdirSync, chmodSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStorage } from 'firebase-admin/storage';
+import { FieldValue } from 'firebase-admin/firestore';
 import { db, auth } from './lib/admin.mjs';
 
 const BUCKET = 'musicislife-naspace.appspot.com';
 const KEEP_DOCS = ['UserInfo', 'UserPrivate'];
 const RESET_DOCS = { UserFriends: { friends: [], following: [], follower: [] } };
+// 남기는 문서에서 지울 옛 필드
+const STRIP_FIELDS = { UserInfo: ['userProfileImage', 'userProfileBgImage'] };
 
 const email = process.argv[2];
 const apply = process.argv.includes('--apply');
@@ -40,6 +43,7 @@ console.log(`${apply ? '[APPLY]' : '[DRY-RUN]'} 남길 계정: ${email} (${uid})
 const deleteRefs = []; // 통째로 지울 문서 (하위 컬렉션 포함)
 const deleteSubcollections = []; // 남기는 문서의 하위 컬렉션
 const resetRefs = [];
+const stripUpdates = []; // [ref, { 필드: FieldValue.delete() }]
 
 console.log('Firestore');
 for (const col of await db.listCollections()) {
@@ -48,6 +52,12 @@ for (const col of await db.listCollections()) {
   for (const ref of refs) {
     if (ref.id === uid && KEEP_DOCS.includes(col.id)) {
       kept++;
+      const data = (await ref.get()).data() ?? {};
+      const strip = (STRIP_FIELDS[col.id] ?? []).filter((f) => f in data);
+      if (strip.length > 0) {
+        stripUpdates.push([ref, Object.fromEntries(strip.map((f) => [f, FieldValue.delete()]))]);
+        console.log(`  - ${col.id}/${uid}: 필드 삭제 ${strip.join(', ')}`);
+      }
       for (const sub of await ref.listCollections()) {
         const n = (await sub.listDocuments()).length;
         deleteSubcollections.push(sub);
@@ -77,20 +87,14 @@ console.log(`\nAuth: 사용자 ${deleteUsers.length + 1}명 중 ${deleteUsers.le
 for (const u of deleteUsers) console.log(`  - ${u.email ?? '(이메일 없음)'} (${u.uid})`);
 
 // ---- Storage ----
-const info = (await db.collection('UserInfo').doc(uid).get()).data() ?? {};
-const keepPaths = new Set(
-  [info.userProfileImage, info.userProfileBgImage]
-    .filter((url) => typeof url === 'string' && url.includes('/o/'))
-    .map((url) => decodeURIComponent(url.split('/o/')[1].split('?')[0])),
-);
 const bucket = getStorage().bucket(BUCKET);
 const [files] = skipStorage ? [[]] : await bucket.getFiles();
-const deleteFiles = files.filter((f) => !keepPaths.has(f.name));
+const deleteFiles = files;
 if (skipStorage) {
   console.log('\nStorage: 건너뜀 (--skip-storage)');
 } else {
-  console.log(`\nStorage: 파일 ${files.length}개 중 ${deleteFiles.length}개 삭제, 유지:`);
-  for (const p of keepPaths) console.log(`  + ${p}${files.some((f) => f.name === p) ? '' : ' (버킷에 없음)'}`);
+  console.log(`\nStorage: 파일 ${files.length}개 모두 삭제`);
+  for (const f of files) console.log(`  - ${f.name}`);
 }
 
 if (!apply) {
@@ -120,7 +124,8 @@ for (const ref of resetRefs) {
   const col = ref.parent.id;
   await ref.set(RESET_DOCS[col]);
 }
-console.log(`Firestore: 문서 ${deleteRefs.length}개, 하위 컬렉션 ${deleteSubcollections.length}개 삭제, ${resetRefs.length}개 비움`);
+for (const [ref, update] of stripUpdates) await ref.update(update);
+console.log(`Firestore: 문서 ${deleteRefs.length}개, 하위 컬렉션 ${deleteSubcollections.length}개 삭제, ${resetRefs.length}개 비움, ${stripUpdates.length}개 필드 정리`);
 
 if (deleteUsers.length > 0) {
   const result = await auth.deleteUsers(deleteUsers.map((u) => u.uid));

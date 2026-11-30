@@ -23,7 +23,7 @@
 | `node migrate-to-uid.mjs [--apply]` | 사용자 식별자를 이름에서 uid로 이전 (기본 dry-run, 여러 번 실행해도 안전) | `--apply` 시 |
 | `node restore.mjs <백업파일> [--apply]` | 백업 파일로 Firestore 컬렉션을 되돌림 (기본 dry-run) | `--apply` 시 |
 | `node move-private-fields.mjs [--apply]` | UserInfo의 메일·전화번호를 UserPrivate/{uid}로 이전 (기본 dry-run, 재실행 안전) | `--apply` 시 |
-| `node reset-except-user.mjs <이메일> [--apply] [--skip-storage]` | 한 계정(Auth·UserInfo·UserPrivate, 비운 UserFriends, 프로필 사진)만 남기고 Firestore·Auth·Storage 초기화. Storage는 지우기 전 `backups/storage-<시각>/`에 내려받음 (기본 dry-run) | `--apply` 시 |
+| `node reset-except-user.mjs <이메일> [--apply] [--skip-storage]` | 한 계정(Auth·UserInfo·UserPrivate, 비운 UserFriends)만 남기고 Firestore·Auth·Storage 초기화. 남기는 UserInfo의 옛 사진 필드도 지우고, Storage는 전부 지우기 전 `backups/storage-<시각>/`에 내려받음 (기본 dry-run) | `--apply` 시 |
 
 - `backups/`에는 개인정보가 들어 있으므로 git에 올리지 않는다 (`.gitignore` 처리됨).
 - 데이터를 바꾸는 이전 스크립트는 기본이 dry-run이어야 하고, 실행 전에 반드시 `npm run backup`을 먼저 돌린다.
