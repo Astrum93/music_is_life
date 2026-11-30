@@ -6,6 +6,7 @@ import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
 import 'package:music_is_life/features/auth/presentation/join/join_controller.dart';
 import 'package:music_is_life/features/auth/presentation/widgets/auth_page.dart';
+import 'package:music_is_life/features/auth/presentation/widgets/phone_number_formatter.dart';
 
 /// 회원가입: 이름 · 이메일 · 비밀번호(+재확인) · 휴대전화 · [가입하기] · 로그인으로 가기
 class JoinScreen extends StatefulWidget {
@@ -115,6 +116,7 @@ class _JoinScreenState extends State<JoinScreen> {
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.telephoneNumber],
+                  inputFormatters: const [PhoneNumberFormatter()],
                   validator: _controller.validatePhoneNumber,
                   onSaved: (value) => _controller.phoneNumber = value!.trim(),
                   onFieldSubmitted: (_) => _submit(),
