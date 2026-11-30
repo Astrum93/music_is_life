@@ -21,6 +21,19 @@ Widget _wrap(Widget child) => MaterialApp(
     );
 
 void main() {
+  group('AlbumArt', () {
+    testWidgets('이미지가 없으면 공통 대체 이미지(음표)를 보여준다', (tester) async {
+      await tester.pumpWidget(_wrap(const AlbumArt(image: null)));
+      expect(find.byType(AlbumArtPlaceholder), findsOneWidget);
+      expect(find.byIcon(Icons.music_note_rounded), findsOneWidget);
+    });
+
+    testWidgets('이미지가 있으면 대체 이미지를 보여주지 않는다', (tester) async {
+      await tester.pumpWidget(_wrap(AlbumArt(image: _image)));
+      expect(find.byType(AlbumArtPlaceholder), findsNothing);
+    });
+  });
+
   group('Tier', () {
     test('기록 수에 맞는 칭호를 고른다', () {
       expect(Tier.fromCount(0), isNull);
