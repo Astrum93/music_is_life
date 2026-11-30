@@ -18,8 +18,6 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 UserProfile _person(String uid, String name, {String? song}) => UserProfile(
       uid: uid,
       userName: name,
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: song == null
           ? null
           : ProfileTrack(id: uid, name: song, artistsName: '가수', imageUrl: ''),

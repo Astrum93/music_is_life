@@ -74,8 +74,6 @@ class _FakeProfile implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
         uid: uid,
         userName: '정민',
-        profileImageUrl: '',
-        backgroundImageUrl: '',
         track: const ProfileTrack(
             id: 't1', name: '도시의 불빛', artistsName: '네온 라디오', imageUrl: ''),
       ));

@@ -50,8 +50,6 @@ void main() {
     const profile = UserProfile(
       uid: 'u1',
       userName: 'test',
-      profileImageUrl: 'p',
-      backgroundImageUrl: 'bg',
     );
     repository.profiles.add(profile);
     await Future<void>.delayed(Duration.zero);

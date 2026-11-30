@@ -79,8 +79,6 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester,
     const UserProfile(
       uid: 'neon',
       userName: 'night_neon',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: ProfileTrack(
           id: '1',
           name: '밤의 거리',
@@ -89,9 +87,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester,
     ),
     const UserProfile(
         uid: 'sea',
-        userName: 'morae_al',
-        profileImageUrl: '',
-        backgroundImageUrl: ''),
+        userName: 'morae_al',),
   ]);
   final messenger = _FakeMessengerRepository();
   Get.put(CreateChatController(messenger,

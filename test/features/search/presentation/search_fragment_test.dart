@@ -87,7 +87,7 @@ class _FakeFriendsRepository implements FriendsRepository {
 }
 
 UserProfile _user(String uid, String name) => UserProfile(
-    uid: uid, userName: name, profileImageUrl: '', backgroundImageUrl: '');
+    uid: uid, userName: name);
 
 Content _story(String id, String author, String title, DateTime at) => Content(
       id: id,

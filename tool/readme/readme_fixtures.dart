@@ -61,46 +61,32 @@ final profiles = <String, UserProfile>{
   me: UserProfile(
     uid: me,
     userName: '정민',
-    profileImageUrl: '',
-    backgroundImageUrl: '',
     introduction: '새벽엔 조용한 노래, 낮에는 재즈. 같은 노래로 위로받은 사람 찾는 중',
     track: _track('t-me', '빈 방', '늦은 봄', Covers.forest),
   ),
   'night_neon': UserProfile(
       uid: 'night_neon',
       userName: 'night_neon',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t1', '밤의 거리', '시그널', Covers.neon)),
   'morae_al': UserProfile(
       uid: 'morae_al',
       userName: 'morae_al',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t2', '수평선', '바다 편지', Covers.sage)),
   'haneul.forest': UserProfile(
       uid: 'haneul.forest',
       userName: 'haneul.forest',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t3', '괜찮은 척', '보라색 오후', Covers.plum)),
   'slow.afternoon': UserProfile(
       uid: 'slow.afternoon',
       userName: 'slow.afternoon',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t4', '마지막 인사', '졸업 앨범', Covers.rose)),
   'yeoreum_jam': UserProfile(
       uid: 'yeoreum_jam',
       userName: 'yeoreum_jam',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t5', '맑음', '구름 한 점', Covers.terra)),
   'banjjak': UserProfile(
       uid: 'banjjak',
       userName: 'banjjak',
-      profileImageUrl: '',
-      backgroundImageUrl: '',
       track: _track('t6', '새 신발', '첫 출근', Covers.morning)),
 };
 

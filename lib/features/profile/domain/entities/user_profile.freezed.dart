@@ -16,8 +16,6 @@ T _$identity<T>(T value) => value;
 mixin _$UserProfile {
   String get uid;
   String get userName;
-  String get profileImageUrl;
-  String get backgroundImageUrl;
   String get introduction;
 
   /// 프로필 대표곡. 설정하지 않았으면 null.
@@ -38,22 +36,18 @@ mixin _$UserProfile {
             (identical(other.uid, uid) || other.uid == uid) &&
             (identical(other.userName, userName) ||
                 other.userName == userName) &&
-            (identical(other.profileImageUrl, profileImageUrl) ||
-                other.profileImageUrl == profileImageUrl) &&
-            (identical(other.backgroundImageUrl, backgroundImageUrl) ||
-                other.backgroundImageUrl == backgroundImageUrl) &&
             (identical(other.introduction, introduction) ||
                 other.introduction == introduction) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, uid, userName, profileImageUrl,
-      backgroundImageUrl, introduction, track);
+  int get hashCode =>
+      Object.hash(runtimeType, uid, userName, introduction, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, profileImageUrl: $profileImageUrl, backgroundImageUrl: $backgroundImageUrl, introduction: $introduction, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, track: $track)';
   }
 }
 
@@ -64,12 +58,7 @@ abstract mixin class $UserProfileCopyWith<$Res> {
       _$UserProfileCopyWithImpl;
   @useResult
   $Res call(
-      {String uid,
-      String userName,
-      String profileImageUrl,
-      String backgroundImageUrl,
-      String introduction,
-      ProfileTrack? track});
+      {String uid, String userName, String introduction, ProfileTrack? track});
 
   $ProfileTrackCopyWith<$Res>? get track;
 }
@@ -88,8 +77,6 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
   $Res call({
     Object? uid = null,
     Object? userName = null,
-    Object? profileImageUrl = null,
-    Object? backgroundImageUrl = null,
     Object? introduction = null,
     Object? track = freezed,
   }) {
@@ -101,14 +88,6 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
       userName: null == userName
           ? _self.userName
           : userName // ignore: cast_nullable_to_non_nullable
-              as String,
-      profileImageUrl: null == profileImageUrl
-          ? _self.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
-              as String,
-      backgroundImageUrl: null == backgroundImageUrl
-          ? _self.backgroundImageUrl
-          : backgroundImageUrl // ignore: cast_nullable_to_non_nullable
               as String,
       introduction: null == introduction
           ? _self.introduction
@@ -229,12 +208,7 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(
-            String uid,
-            String userName,
-            String profileImageUrl,
-            String backgroundImageUrl,
-            String introduction,
+    TResult Function(String uid, String userName, String introduction,
             ProfileTrack? track)?
         $default, {
     required TResult orElse(),
@@ -242,8 +216,8 @@ extension UserProfilePatterns on UserProfile {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(_that.uid, _that.userName, _that.profileImageUrl,
-            _that.backgroundImageUrl, _that.introduction, _that.track);
+        return $default(
+            _that.uid, _that.userName, _that.introduction, _that.track);
       case _:
         return orElse();
     }
@@ -264,15 +238,15 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String uid, String userName, String profileImageUrl,
-            String backgroundImageUrl, String introduction, ProfileTrack? track)
+    TResult Function(String uid, String userName, String introduction,
+            ProfileTrack? track)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile():
-        return $default(_that.uid, _that.userName, _that.profileImageUrl,
-            _that.backgroundImageUrl, _that.introduction, _that.track);
+        return $default(
+            _that.uid, _that.userName, _that.introduction, _that.track);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -292,20 +266,15 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(
-            String uid,
-            String userName,
-            String profileImageUrl,
-            String backgroundImageUrl,
-            String introduction,
+    TResult? Function(String uid, String userName, String introduction,
             ProfileTrack? track)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(_that.uid, _that.userName, _that.profileImageUrl,
-            _that.backgroundImageUrl, _that.introduction, _that.track);
+        return $default(
+            _that.uid, _that.userName, _that.introduction, _that.track);
       case _:
         return null;
     }
@@ -318,8 +287,6 @@ class _UserProfile implements UserProfile {
   const _UserProfile(
       {required this.uid,
       required this.userName,
-      required this.profileImageUrl,
-      required this.backgroundImageUrl,
       this.introduction = '',
       this.track});
 
@@ -327,10 +294,6 @@ class _UserProfile implements UserProfile {
   final String uid;
   @override
   final String userName;
-  @override
-  final String profileImageUrl;
-  @override
-  final String backgroundImageUrl;
   @override
   @JsonKey()
   final String introduction;
@@ -355,22 +318,18 @@ class _UserProfile implements UserProfile {
             (identical(other.uid, uid) || other.uid == uid) &&
             (identical(other.userName, userName) ||
                 other.userName == userName) &&
-            (identical(other.profileImageUrl, profileImageUrl) ||
-                other.profileImageUrl == profileImageUrl) &&
-            (identical(other.backgroundImageUrl, backgroundImageUrl) ||
-                other.backgroundImageUrl == backgroundImageUrl) &&
             (identical(other.introduction, introduction) ||
                 other.introduction == introduction) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, uid, userName, profileImageUrl,
-      backgroundImageUrl, introduction, track);
+  int get hashCode =>
+      Object.hash(runtimeType, uid, userName, introduction, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, profileImageUrl: $profileImageUrl, backgroundImageUrl: $backgroundImageUrl, introduction: $introduction, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, track: $track)';
   }
 }
 
@@ -383,12 +342,7 @@ abstract mixin class _$UserProfileCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String uid,
-      String userName,
-      String profileImageUrl,
-      String backgroundImageUrl,
-      String introduction,
-      ProfileTrack? track});
+      {String uid, String userName, String introduction, ProfileTrack? track});
 
   @override
   $ProfileTrackCopyWith<$Res>? get track;
@@ -408,8 +362,6 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
   $Res call({
     Object? uid = null,
     Object? userName = null,
-    Object? profileImageUrl = null,
-    Object? backgroundImageUrl = null,
     Object? introduction = null,
     Object? track = freezed,
   }) {
@@ -421,14 +373,6 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
       userName: null == userName
           ? _self.userName
           : userName // ignore: cast_nullable_to_non_nullable
-              as String,
-      profileImageUrl: null == profileImageUrl
-          ? _self.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
-              as String,
-      backgroundImageUrl: null == backgroundImageUrl
-          ? _self.backgroundImageUrl
-          : backgroundImageUrl // ignore: cast_nullable_to_non_nullable
               as String,
       introduction: null == introduction
           ? _self.introduction

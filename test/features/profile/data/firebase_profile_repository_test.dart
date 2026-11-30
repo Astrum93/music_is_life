@@ -1,6 +1,5 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/constant/constants.dart';
 import 'package:music_is_life/features/profile/data/models/user_profile_mapper.dart';
 import 'package:music_is_life/features/profile/data/repositories/firebase_profile_repository.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
@@ -41,12 +40,6 @@ void main() {
       );
     });
 
-    test('사진 필드가 비어 있으면 기본 이미지를 쓴다', () {
-      final profile = userProfileFromFirestore(uid, {'userName': 'x', 'userProfileImage': ''});
-
-      expect(profile.profileImageUrl, baseProfileImage);
-      expect(profile.backgroundImageUrl, baseProfileBgImage);
-    });
   });
 
   group('FirebaseProfileRepository', () {

@@ -1,12 +1,9 @@
-import 'package:music_is_life/core/constant/constants.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
 
 /// UserInfo/{uid} 문서 필드 이름
 abstract final class UserInfoFields {
   static const uid = 'uid';
   static const userName = 'userName';
-  static const profileImage = 'userProfileImage';
-  static const backgroundImage = 'userProfileBgImage';
   static const introduction = 'userProfileInfo';
   static const trackId = 'userProfileTrackId';
   static const trackName = 'userProfileTrackName';
@@ -30,8 +27,6 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
   return UserProfile(
     uid: uid,
     userName: str(UserInfoFields.userName) ?? '',
-    profileImageUrl: str(UserInfoFields.profileImage) ?? baseProfileImage,
-    backgroundImageUrl: str(UserInfoFields.backgroundImage) ?? baseProfileBgImage,
     introduction: str(UserInfoFields.introduction) ?? '',
     track: trackId != null && trackName != null
         ? ProfileTrack(

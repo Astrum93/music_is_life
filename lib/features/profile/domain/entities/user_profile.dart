@@ -10,8 +10,6 @@ abstract class UserProfile with _$UserProfile {
   const factory UserProfile({
     required String uid,
     required String userName,
-    required String profileImageUrl,
-    required String backgroundImageUrl,
     @Default('') String introduction,
 
     /// 프로필 대표곡. 설정하지 않았으면 null.

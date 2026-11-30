@@ -110,8 +110,6 @@ Future<void> _pump(WidgetTester tester,
   final profile = UserProfile(
     uid: 'me',
     userName: '정민',
-    profileImageUrl: '',
-    backgroundImageUrl: '',
     introduction: '새벽엔 조용한 노래',
     track: track,
   );

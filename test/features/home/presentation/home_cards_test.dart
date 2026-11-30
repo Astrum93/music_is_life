@@ -45,9 +45,7 @@ class _FakeProfileRepository implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(
         UserProfile(
             uid: uid,
-            userName: uid,
-            profileImageUrl: '',
-            backgroundImageUrl: ''),
+            userName: uid,),
       );
 
   @override

@@ -35,7 +35,7 @@ class _FakeFriendsRepository implements FriendsRepository {
 }
 
 UserProfile _p(String uid, String name) =>
-    UserProfile(uid: uid, userName: name, profileImageUrl: '', backgroundImageUrl: '');
+    UserProfile(uid: uid, userName: name);
 
 class _FakeProfileRepository implements ProfileRepository {
   final all = [_p('me', '나'), _p('a', '뮤직러버'), _p('b', '음악광'), _p('c', '러버')];
