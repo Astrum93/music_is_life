@@ -7,7 +7,7 @@ import 'package:music_is_life/features/profile/domain/repositories/profile_repos
 
 /// 내 프로필 화면 상태
 class ProfileController extends GetxController {
-  ProfileController(this._profileRepository, this.uid);
+  ProfileController(this._profileRepository, {required this.uid});
 
   final ProfileRepository _profileRepository;
 

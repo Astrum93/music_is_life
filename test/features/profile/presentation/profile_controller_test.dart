@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     repository = _FakeProfileRepository();
-    controller = ProfileController(repository, 'u1')..onInit();
+    controller = ProfileController(repository, uid: 'u1')..onInit();
   });
 
   tearDown(() => controller.onClose());

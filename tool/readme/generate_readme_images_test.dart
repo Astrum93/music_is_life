@@ -115,7 +115,7 @@ void main() {
     Get.put(
         FriendsController(FakeFriendsRepository(), profileRepository, uid: me));
     Get.put(HomeController(profileRepository, uid: me));
-    Get.put(ProfileController(profileRepository, me));
+    Get.put(ProfileController(profileRepository, uid: me));
     Get.put(MessengerController(FakeMessengerRepository(), profileRepository,
         uid: me, userName: '정민'));
     Get.put(AppSearchController(profileRepository, contents));
