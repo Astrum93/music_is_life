@@ -209,8 +209,9 @@ void main() {
       // 이야기 2 · 받은 공감 5 · 팔로워 3
       expect(find.text('5'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
+      // 내 일기장(마이페이지)은 홈 오른쪽 위 앨범으로 들어가므로 메뉴에는 없다.
+      expect(find.text('내 일기장'), findsNothing);
       for (final label in [
-        '내 일기장',
         '친구 찾기',
         '친구 목록',
         '음악 컬렉션',
@@ -219,6 +220,33 @@ void main() {
       ]) {
         expect(find.text(label), findsOneWidget);
       }
+    });
+  });
+
+  group('메뉴 프로필', () {
+    testWidgets('앨범·이름 영역을 누르면 메뉴를 닫고 마이페이지로 간다', (tester) async {
+      _phone(tester);
+      _putControllers();
+      await tester.pumpWidget(GetMaterialApp(
+        initialRoute: '/start',
+        getPages: [
+          GetPage(
+              name: '/start',
+              page: () =>
+                  const Scaffold(drawer: HomeDrawer(), body: SizedBox())),
+          GetPage(
+              name: Routes.myPage,
+              page: () => const Scaffold(body: Text('MY PAGE'))),
+        ],
+      ));
+      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('정민'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('MY PAGE'), findsOneWidget);
+      expect(find.byType(HomeDrawer), findsNothing);
     });
   });
 

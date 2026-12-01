@@ -63,50 +63,69 @@ class _DrawerBody extends StatelessWidget {
             final days = StoryStats(mine).dayCountOf(home.uid, DateTime.now());
             final resonance = mine.fold<int>(0, (sum, s) => sum + s.likeCount);
             final followers = friends.relations.value.followers.length;
+            final subtitle = [
+              if (days > 0) formatDayCount(days),
+              if (me?.track != null) '♪ ${me!.track!.name}',
+            ].join(' · ');
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    AlbumArt(
-                      image: networkImageOrNull(me?.track?.imageUrl),
-                      size: 56,
-                      radius: AppRadius.m + 2,
-                      semanticLabel: me?.track == null ? null : '나의 인생곡 앨범',
-                    ),
-                    const SizedBox(width: AppSpacing.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                // 앨범·이름 영역을 누르면 메뉴를 닫고 마이페이지(내 일기장)로 간다.
+                Semantics(
+                  button: true,
+                  label: '마이페이지',
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      Get.toNamed(Routes.myPage);
+                    },
+                    borderRadius: AppRadius.borderM,
+                    child:
+                        // 앨범 옆의 이름·부제를 앨범 높이의 세로 가운데에 맞춘다.
+                        Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        AlbumArt(
+                          image: networkImageOrNull(me?.track?.imageUrl),
+                          size: 56,
+                          radius: AppRadius.m + 2,
+                          semanticLabel: me?.track == null ? null : '나의 인생곡 앨범',
+                        ),
+                        const SizedBox(width: AppSpacing.m),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Text(me?.userName ?? '',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: t.titleLarge),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(me?.userName ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.titleLarge),
+                                  ),
+                                  if (tier != null) ...[
+                                    const SizedBox(width: 6),
+                                    TierBadge(tier),
+                                  ],
+                                ],
                               ),
-                              if (tier != null) ...[
-                                const SizedBox(width: 6),
-                                TierBadge(tier),
-                              ],
+                              // 일수·인생곡이 없으면 빈 줄이 자리를 차지해 이름이 위로 치우치므로 그리지 않는다.
+                              if (subtitle.isNotEmpty)
+                                Text(
+                                  subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.labelMedium
+                                      ?.copyWith(fontWeight: FontWeight.w400),
+                                ),
                             ],
                           ),
-                          Text(
-                            [
-                              if (days > 0) formatDayCount(days),
-                              if (me?.track != null) '♪ ${me!.track!.name}',
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.labelMedium
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
                 if (mine.isNotEmpty) ...[
                   const SizedBox(height: 14),
@@ -133,14 +152,6 @@ class _DrawerBody extends StatelessWidget {
             );
           }),
           const SizedBox(height: 18),
-          _MenuItem(
-            icon: Icons.menu_book_rounded,
-            label: '내 일기장',
-            onTap: () {
-              Navigator.of(context).pop();
-              Get.toNamed(Routes.myPage);
-            },
-          ),
           _MenuItem(
             icon: Icons.person_add_alt_rounded,
             label: '친구 찾기',
