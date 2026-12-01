@@ -2,7 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/friends/data/repositories/firebase_friends_repository.dart';
+import 'package:music_is_life/data/repositories/firebase_friends_repository.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 
 void main() {

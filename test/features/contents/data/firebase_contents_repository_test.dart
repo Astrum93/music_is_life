@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/features/contents/data/models/content_mapper.dart';
-import 'package:music_is_life/features/contents/data/repositories/firebase_contents_repository.dart';
+import 'package:music_is_life/data/models/content_mapper.dart';
+import 'package:music_is_life/data/repositories/firebase_contents_repository.dart';
 import 'package:music_is_life/domain/models/content.dart';
 
 void main() {

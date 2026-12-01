@@ -2,10 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
-import 'package:music_is_life/features/music/data/repositories/firebase_playlist_repository.dart';
-import 'package:music_is_life/features/music/data/repositories/naver_youtube_repository.dart';
-import 'package:music_is_life/features/music/data/repositories/spotify_playback_repository.dart';
-import 'package:music_is_life/features/music/data/repositories/spotify_repository.dart';
+import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
+import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
+import 'package:music_is_life/data/repositories/spotify_playback_repository.dart';
+import 'package:music_is_life/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

@@ -5,7 +5,7 @@ import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/auth/data/repositories/firebase_auth_repository.dart';
+import 'package:music_is_life/data/repositories/firebase_auth_repository.dart';
 import 'package:music_is_life/domain/models/sign_up_params.dart';
 
 void main() {

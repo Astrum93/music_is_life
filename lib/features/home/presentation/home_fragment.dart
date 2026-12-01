@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_is_life/core/fcm/fcm_manager.dart';
+import 'package:music_is_life/data/services/fcm_manager.dart';
 import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/features/auth/presentation/widgets/logout_dialog.dart';
 import 'package:music_is_life/core/widgets/components/app_tab_bar.dart';
