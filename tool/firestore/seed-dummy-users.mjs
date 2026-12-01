@@ -137,17 +137,6 @@ const DAY = 24 * 60 * 60 * 1000;
 const batch = db.batch();
 for (const doc of oldDummyContents) batch.delete(doc.ref);
 for (const [i, u] of users.entries()) {
-  const [, , , songName, artist] = u.posts[0];
-  batch.set(db.collection('UserInfo').doc(u.uid), {
-    uid: u.uid,
-    userName: u.userName,
-    userProfileInfo: u.intro,
-    userProfileTrackId: `dummy-${u.key}`,
-    userProfileTrackName: songName,
-    userProfileTrackArtistsName: artist,
-    userProfileTrackImage: albumArt[i * 10].image,
-    isDummy: true,
-  });
   batch.set(db.collection('usernames').doc(u.userName), { uid: u.uid });
   batch.set(db.collection('UserPrivate').doc(u.uid), {
     email: emailOf(u.key),
@@ -161,10 +150,13 @@ for (const [i, u] of users.entries()) {
 
   const rand = seeded(i + 1);
   const others = users.filter((o) => o.uid !== u.uid).map((o) => o.uid);
+  let firstTime = null;
   for (const [j, [title, body, hashTags, name, artistsName]] of u.posts.entries()) {
-    // 45일 전부터 오늘까지 사용자마다 조금씩 다른 시간에 고르게 흩어 놓는다.
+    // 45일 전부터 오늘까지 사용자마다 조금씩 다른 시간에 고르게 흩어 놓는다. (j가 클수록 최근)
     const daysAgo = 45 - j * 4.5 - rand() * 3;
     const time = new Date(now - daysAgo * DAY - i * 2.5 * 60 * 60 * 1000);
+    firstTime ??= time;
+    const likedMember = others.filter(() => rand() < 0.5);
     batch.set(db.collection('UserContents').doc(), {
       authorUid: u.uid,
       name: u.userName,
@@ -173,13 +165,30 @@ for (const [i, u] of users.entries()) {
       contentsImage: '',
       time: Timestamp.fromDate(time),
       hashTags,
-      likedMember: others.filter(() => rand() < 0.5),
+      likedMember,
+      likeCount: likedMember.length,
+      storyNumber: j + 1,
       trackName: name,
       artistsName,
       trackImage: albumArt[i * 10 + j].image,
       isDummy: true,
     });
   }
+
+  // 작성자 기록(이야기 수·첫 이야기 날짜)도 앱이 쓰는 것과 같이 저장한다.
+  const [, , , songName, artist] = u.posts[0];
+  batch.set(db.collection('UserInfo').doc(u.uid), {
+    uid: u.uid,
+    userName: u.userName,
+    userProfileInfo: u.intro,
+    userProfileTrackId: `dummy-${u.key}`,
+    userProfileTrackName: songName,
+    userProfileTrackArtistsName: artist,
+    userProfileTrackImage: albumArt[i * 10].image,
+    storyCount: u.posts.length,
+    firstStoryAt: Timestamp.fromDate(firstTime),
+    isDummy: true,
+  });
 }
 await batch.commit();
 console.log(`\n완료: 사용자 ${users.length}명, 게시물 ${users.length * 10}개`);

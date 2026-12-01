@@ -27,6 +27,7 @@
 | `node remove-photo-data.mjs [--apply]` | 모든 UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)를 지우고 Storage를 비움. Storage는 지우기 전 `backups/storage-<시각>/`에 내려받음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node seed-dummy-users.mjs [--remove] [--apply]` | 더미 사용자 5명(비밀번호 123123)과 게시물 50개를 만들거나, `--remove`면 지움. 내용은 `seed/`에 있고 문서에 `isDummy: true`가 붙음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node backfill-usernames.mjs [--apply]` | 이미 가입한 사용자의 닉네임 선점 문서 `usernames/{이름}`을 채움. 빈 이름·`/`·중복 이름은 건너뛰고 알려 줌 (기본 dry-run, 재실행 안전) | `--apply` 시 |
+| `node backfill-story-records.mjs [--apply]` | 게시물의 순번(storyNumber)·공감 수(likeCount)와 사용자의 이야기 수(storyCount)·첫 이야기 날짜(firstStoryAt)를 채움 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 
 - `backups/`에는 개인정보가 들어 있으므로 git에 올리지 않는다 (`.gitignore` 처리됨).
 - 데이터를 바꾸는 이전 스크립트는 기본이 dry-run이어야 하고, 실행 전에 반드시 `npm run backup`을 먼저 돌린다.
