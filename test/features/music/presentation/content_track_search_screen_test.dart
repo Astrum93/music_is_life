@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/music/presentation/music_controller.dart';
-import 'package:music_is_life/features/music/presentation/screens/content_track_search_screen.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
+import 'package:music_is_life/presentation/music/widgets/content_track_search_screen.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 const _city =

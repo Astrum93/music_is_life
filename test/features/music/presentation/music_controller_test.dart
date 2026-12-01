@@ -5,7 +5,7 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/music/presentation/music_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
-import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
-import 'package:music_is_life/features/contents/presentation/screens/create_content_screen.dart';
+import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
+import 'package:music_is_life/presentation/content/widgets/create_content_screen.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/music/presentation/music_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

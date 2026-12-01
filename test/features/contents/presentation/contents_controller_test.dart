@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
-import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

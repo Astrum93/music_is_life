@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/theme/app_theme.dart';
-import 'package:music_is_life/core/theme/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/themes/app_theme.dart';
+import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
 void main() {
   group('AppTheme.light (리디자인 시안)', () {

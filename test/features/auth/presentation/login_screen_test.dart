@@ -8,8 +8,8 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/domain/models/auth_user.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
-import 'package:music_is_life/features/auth/presentation/login/login_controller.dart';
-import 'package:music_is_life/features/auth/presentation/login/login_screen.dart';
+import 'package:music_is_life/presentation/auth/login/controllers/login_controller.dart';
+import 'package:music_is_life/presentation/auth/login/widgets/login_screen.dart';
 
 class _FakeAuthRepository implements AuthRepository {
   Completer<Result<AuthUser>>? pending;

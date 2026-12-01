@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/data/repositories/firebase_auth_repository.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
-import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/session_controller.dart';
 import 'package:music_is_life/data/repositories/firebase_contents_repository.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/data/repositories/firebase_friends_repository.dart';

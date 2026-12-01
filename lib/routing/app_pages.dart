@@ -1,21 +1,21 @@
 import 'package:get/get.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/routing/auth_middleware.dart';
-import 'package:music_is_life/features/auth/presentation/join/join_binding.dart';
-import 'package:music_is_life/features/auth/presentation/join/join_screen.dart';
-import 'package:music_is_life/features/auth/presentation/login/login_binding.dart';
-import 'package:music_is_life/features/auth/presentation/login/login_screen.dart';
-import 'package:music_is_life/features/auth/presentation/welcome/welcome_screen.dart';
-import 'package:music_is_life/features/contents/presentation/contents_binding.dart';
-import 'package:music_is_life/features/friends/presentation/friends_binding.dart';
-import 'package:music_is_life/features/home/presentation/home_binding.dart';
-import 'package:music_is_life/features/search/presentation/search_binding.dart';
-import 'package:music_is_life/features/messenger/presentation/messenger_binding.dart';
-import 'package:music_is_life/features/messenger/presentation/screen/create_chat_screen.dart';
-import 'package:music_is_life/features/music/presentation/music_binding.dart';
-import 'package:music_is_life/features/profile/presentation/my_page_screen.dart';
-import 'package:music_is_life/features/profile/presentation/profile_binding.dart';
-import 'package:music_is_life/features/home/presentation/home_fragment.dart';
+import 'package:music_is_life/presentation/auth/join/bindings/join_binding.dart';
+import 'package:music_is_life/presentation/auth/join/widgets/join_screen.dart';
+import 'package:music_is_life/presentation/auth/login/bindings/login_binding.dart';
+import 'package:music_is_life/presentation/auth/login/widgets/login_screen.dart';
+import 'package:music_is_life/presentation/auth/welcome/widgets/welcome_screen.dart';
+import 'package:music_is_life/presentation/core/bindings/contents_binding.dart';
+import 'package:music_is_life/presentation/core/bindings/friends_binding.dart';
+import 'package:music_is_life/presentation/home/bindings/home_binding.dart';
+import 'package:music_is_life/presentation/search/bindings/search_binding.dart';
+import 'package:music_is_life/presentation/messenger/bindings/messenger_binding.dart';
+import 'package:music_is_life/presentation/messenger/widgets/create_chat_screen.dart';
+import 'package:music_is_life/presentation/core/bindings/music_binding.dart';
+import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
+import 'package:music_is_life/presentation/my_page/bindings/profile_binding.dart';
+import 'package:music_is_life/presentation/main/widgets/home_fragment.dart';
 
 /// 앱의 화면 목록.
 ///

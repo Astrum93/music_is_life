@@ -5,7 +5,7 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
-import 'package:music_is_life/features/profile/presentation/profile_controller.dart';
+import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 
 class _FakeProfileRepository implements ProfileRepository {
   final profiles = StreamController<UserProfile?>.broadcast();

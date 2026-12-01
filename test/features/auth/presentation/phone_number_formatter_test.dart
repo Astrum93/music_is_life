@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/features/auth/presentation/widgets/phone_number_formatter.dart';
+import 'package:music_is_life/presentation/auth/join/widgets/phone_number_formatter.dart';
 
 const _formatter = PhoneNumberFormatter();
 

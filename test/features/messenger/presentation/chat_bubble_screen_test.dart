@@ -7,8 +7,8 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/domain/repositories/messenger_repository.dart';
-import 'package:music_is_life/features/messenger/presentation/messenger_controller.dart';
-import 'package:music_is_life/features/messenger/presentation/screen/chat_bubble_screen.dart';
+import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
+import 'package:music_is_life/presentation/messenger/widgets/chat_bubble_screen.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

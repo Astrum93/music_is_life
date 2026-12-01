@@ -2,8 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/theme/app_theme.dart';
-import 'package:music_is_life/core/widgets/components/components.dart';
+import 'package:music_is_life/presentation/core/themes/app_theme.dart';
+import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
 
 /// 1x1 투명 PNG: 네트워크 없이 이미지 위젯을 그리기 위한 테스트용 이미지
 final _image = MemoryImage(Uint8List.fromList(const [

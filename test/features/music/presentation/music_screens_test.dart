@@ -7,10 +7,10 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/music/presentation/music_controller.dart';
-import 'package:music_is_life/features/music/presentation/screens/playlist_screen.dart';
-import 'package:music_is_life/features/music/presentation/screens/playlist_search_screen.dart';
-import 'package:music_is_life/features/music/presentation/screens/youtube_search_screen.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
+import 'package:music_is_life/presentation/music/widgets/playlist_screen.dart';
+import 'package:music_is_life/presentation/music/widgets/playlist_search_screen.dart';
+import 'package:music_is_life/presentation/music/widgets/youtube_search_screen.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 

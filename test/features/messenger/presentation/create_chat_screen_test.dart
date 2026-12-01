@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
-import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/domain/repositories/messenger_repository.dart';
-import 'package:music_is_life/features/messenger/presentation/create_chat_controller.dart';
-import 'package:music_is_life/features/messenger/presentation/screen/create_chat_screen.dart';
+import 'package:music_is_life/presentation/messenger/controllers/create_chat_controller.dart';
+import 'package:music_is_life/presentation/messenger/widgets/create_chat_screen.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
