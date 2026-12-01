@@ -22,6 +22,8 @@ class JoinController extends GetxController {
   String? validateName(String? value) {
     final v = value?.trim() ?? '';
     if (v.length < 2) return '이름을 2자 이상 입력해 주세요.';
+    // 이름이 닉네임 선점 문서(usernames/{이름})의 ID가 되므로 경로 구분자는 쓸 수 없다.
+    if (v.contains('/')) return '이름에 / 는 쓸 수 없어요.';
     return null;
   }
 

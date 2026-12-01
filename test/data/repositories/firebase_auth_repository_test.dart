@@ -105,12 +105,24 @@ void main() {
       expect(auth.currentUser?.displayName, '뮤직러버');
     });
 
+    test('usernames/{이름}에 내 uid로 닉네임을 선점한다', () async {
+      final result = await repository.signUp(params);
+
+      final username =
+          await firestore.collection('usernames').doc('뮤직러버').get();
+      expect(username.data(), {'uid': result.valueOrNull!.uid});
+    });
+
     test('이미 사용 중인 이름이면 실패하고 기존 사용자 데이터를 덮어쓰지 않는다', () async {
       await firestore.collection('UserInfo').doc('existing-uid').set({
         'uid': 'existing-uid',
         'userName': '뮤직러버',
         'userMail': 'original@example.com',
       });
+      await firestore
+          .collection('usernames')
+          .doc('뮤직러버')
+          .set({'uid': 'existing-uid'});
 
       final result = await repository.signUp(params);
 
@@ -123,6 +135,9 @@ void main() {
       expect(userInfo.docs.single.data()['userMail'], 'original@example.com');
       final friends = await firestore.collection('UserFriends').get();
       expect(friends.docs, isEmpty);
+      final username =
+          await firestore.collection('usernames').doc('뮤직러버').get();
+      expect(username.data(), {'uid': 'existing-uid'});
     });
 
     test('이미 가입된 메일이면 AuthFailure를 돌려주고 문서를 만들지 않는다', () async {

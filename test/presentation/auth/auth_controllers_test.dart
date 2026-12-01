@@ -84,6 +84,7 @@ void main() {
       expect(controller.validateName('a'), isNotNull);
       expect(controller.validateName(' a '), isNotNull);
       expect(controller.validateName('뮤직러버'), isNull);
+      expect(controller.validateName('뮤직/러버'), isNotNull);
     });
 
     test('전화번호는 000-0000-0000 형식이어야 한다', () {

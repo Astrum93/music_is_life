@@ -9,7 +9,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where,
-  arrayUnion, arrayRemove, writeBatch, serverTimestamp, Timestamp,
+  arrayUnion, arrayRemove, writeBatch, serverTimestamp, runTransaction, Timestamp,
 } from 'firebase/firestore';
 
 let env;
@@ -34,6 +34,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [] });
     await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [], following: [] });
     await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], time: Timestamp.fromDate(new Date(2026, 0, 1)) });
+    await setDoc(doc(db, 'usernames', 'alice'), { uid: ALICE });
     await setDoc(doc(db, 'UserChats', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
     await setDoc(doc(db, 'UserChats', 'chat1', 'messages', 'm1'), { sender: ALICE, senderName: 'alice', text: 'hi' });
   });
@@ -246,3 +247,30 @@ describe('UserChats', () => {
   });
 });
 
+describe('usernames', () => {
+  const signUp = (uid, name, profileName = name) => {
+    const db = as(uid);
+    return runTransaction(db, async (tx) => {
+      tx.set(doc(db, 'usernames', name), { uid });
+      tx.set(doc(db, 'UserInfo', uid), { uid, userName: profileName, userProfileInfo: '' });
+    });
+  };
+
+  test('회원가입: 내 UserInfo와 같은 이름으로 닉네임을 선점할 수 있다', async () => {
+    await assertSucceeds(signUp(EVE, 'eve'));
+  });
+
+  test('이미 선점된 닉네임은 덮어쓸 수 없다', async () => {
+    await assertFails(signUp(EVE, 'alice'));
+  });
+
+  test('내 프로필 이름이 아닌 닉네임은 선점할 수 없다', async () => {
+    await assertFails(signUp(EVE, 'eve', '다른이름'));
+  });
+
+  test('남의 uid로 선점할 수 없고, 남의 닉네임은 지울 수 없다', async () => {
+    await assertFails(setDoc(doc(as(EVE), 'usernames', 'eve'), { uid: BOB }));
+    await assertFails(deleteDoc(doc(as(EVE), 'usernames', 'alice')));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'usernames', 'alice')));
+  });
+});

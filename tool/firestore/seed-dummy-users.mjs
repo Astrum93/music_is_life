@@ -9,6 +9,7 @@
 // - 더미가 만든 문서에는 isDummy: true를 붙인다. 게시물 문서 id는 앱과 같이 자동 ID다.
 //   다시 실행하면 isDummy 게시물을 모두 지우고 새로 만든다. (사용자 문서는 uid라 덮어쓴다)
 // - 더미끼리 서로 팔로우하고 서로의 게시물에 공감한다. 진짜 사용자 문서는 만들 때 건드리지 않는다.
+// - 닉네임 선점 문서(usernames/{이름})도 함께 만들고 지운다.
 // - --remove: 더미 계정·문서를 지우고, 진짜 사용자 문서에 남은 더미 uid(팔로우·공감)도 뺀다.
 //
 // --apply 전에 반드시 `npm run backup`을 먼저 돌린다.
@@ -49,7 +50,7 @@ if (remove) {
   }
   const dummyContents = (await db.collection('UserContents').where('isDummy', '==', true).get()).docs;
   console.log(`UserContents: 더미 게시물 ${dummyContents.length}개 삭제`);
-  console.log(`UserInfo·UserPrivate·UserFriends: 더미 ${uids.length}명 문서 삭제`);
+  console.log(`UserInfo·UserPrivate·UserFriends·usernames: 더미 ${uids.length}명 문서 삭제`);
 
   // 진짜 사용자 문서에 남은 더미 uid
   const cleanups = [];
@@ -77,6 +78,9 @@ if (remove) {
   for (const doc of dummyContents) await doc.ref.delete();
   for (const uid of uids) {
     for (const col of ['UserInfo', 'UserPrivate', 'UserFriends']) await db.recursiveDelete(db.collection(col).doc(uid));
+  }
+  for (const doc of (await db.collection('usernames').get()).docs) {
+    if (uids.includes(doc.data().uid)) await doc.ref.delete();
   }
   for (const [ref, update] of cleanups) await ref.update(update);
   if (uids.length) await auth.deleteUsers(uids);
@@ -106,7 +110,7 @@ const oldDummyContents = (await db.collection('UserContents').where('isDummy', '
 
 if (!apply) {
   console.log(`\n기존 더미 게시물 ${oldDummyContents.length}개를 지우고 새로 만듭니다.`);
-  console.log(`UserInfo·UserPrivate·UserFriends 각 ${users.length}개, UserContents ${users.length * 10}개를 쓸 예정입니다.`);
+  console.log(`UserInfo·UserPrivate·UserFriends·usernames 각 ${users.length}개, UserContents ${users.length * 10}개를 쓸 예정입니다.`);
   for (const [i, u] of users.entries()) {
     console.log(`\n[${u.userName}] 대표곡: ${u.posts[0][4]} - ${u.posts[0][3]}`);
     for (const [j, p] of u.posts.entries()) {
@@ -144,6 +148,7 @@ for (const [i, u] of users.entries()) {
     userProfileTrackImage: albumArt[i * 10].image,
     isDummy: true,
   });
+  batch.set(db.collection('usernames').doc(u.userName), { uid: u.uid });
   batch.set(db.collection('UserPrivate').doc(u.uid), {
     email: emailOf(u.key),
     phoneNumber: '000-0000-0000',
