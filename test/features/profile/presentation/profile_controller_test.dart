@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
 import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
 import 'package:music_is_life/features/profile/presentation/profile_controller.dart';

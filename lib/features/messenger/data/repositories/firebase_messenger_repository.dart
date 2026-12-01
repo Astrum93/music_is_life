@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/messenger/data/models/chat_mapper.dart';
 import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
 import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';

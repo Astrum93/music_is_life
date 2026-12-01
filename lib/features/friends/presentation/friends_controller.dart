@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
 import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';

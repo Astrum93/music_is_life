@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
 import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
 

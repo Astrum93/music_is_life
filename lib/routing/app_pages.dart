@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:music_is_life/core/router/app_routes.dart';
-import 'package:music_is_life/core/router/auth_middleware.dart';
+import 'package:music_is_life/routing/app_routes.dart';
+import 'package:music_is_life/routing/auth_middleware.dart';
 import 'package:music_is_life/features/auth/presentation/join/join_binding.dart';
 import 'package:music_is_life/features/auth/presentation/join/join_screen.dart';
 import 'package:music_is_life/features/auth/presentation/login/login_binding.dart';

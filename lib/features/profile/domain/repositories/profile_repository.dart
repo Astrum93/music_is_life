@@ -1,4 +1,4 @@
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
 
 /// 프로필 Repository

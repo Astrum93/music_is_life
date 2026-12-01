@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/router/app_routes.dart';
+import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
 
 /// 로그인이 필요한 화면에 붙이는 미들웨어.

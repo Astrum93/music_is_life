@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/features/contents/domain/entities/content.dart';
 import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';

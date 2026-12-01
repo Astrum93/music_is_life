@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 
 void main() {
   group('Result', () {

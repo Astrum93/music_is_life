@@ -1,4 +1,4 @@
-import 'package:music_is_life/core/error/failure.dart';
+import 'package:music_is_life/common/failure.dart';
 
 /// 성공 또는 실패를 담는 결과 타입.
 ///

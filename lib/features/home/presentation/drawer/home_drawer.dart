@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/router/app_routes.dart';
+import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/features/auth/presentation/widgets/logout_dialog.dart';

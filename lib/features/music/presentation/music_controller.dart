@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/music/domain/entities/track.dart';
 import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
 import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';

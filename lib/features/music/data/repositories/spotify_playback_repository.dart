@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
 

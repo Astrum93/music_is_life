@@ -1,4 +1,4 @@
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
 
 /// 친구·팔로우 Repository

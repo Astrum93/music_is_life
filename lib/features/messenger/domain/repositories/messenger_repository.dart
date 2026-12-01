@@ -1,4 +1,4 @@
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
 
 /// 메신저 Repository

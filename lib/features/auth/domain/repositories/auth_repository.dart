@@ -1,4 +1,4 @@
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
 import 'package:music_is_life/features/auth/domain/entities/sign_up_params.dart';
 

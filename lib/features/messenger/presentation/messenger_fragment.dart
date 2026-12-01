@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/result/result.dart';
-import 'package:music_is_life/core/router/app_routes.dart';
+import 'package:music_is_life/common/result.dart';
+import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/router/app_routes.dart';
+import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/features/auth/presentation/welcome/welcome_screen.dart';
 
 Future<void> _pump(WidgetTester tester, Size size) async {

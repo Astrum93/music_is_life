@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/core/error/failure.dart';
-import 'package:music_is_life/core/result/result.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:music_is_life/features/auth/domain/entities/sign_up_params.dart';
 
