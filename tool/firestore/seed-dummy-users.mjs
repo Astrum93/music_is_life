@@ -6,8 +6,8 @@
 //
 // - 내용은 seed/dummy-data.mjs, 앨범 아트 주소는 seed/dummy-album-art.json에 있다.
 // - 더미 계정 메일은 dummy-<key>@example.com, 비밀번호는 모두 123123 (앱에서 더미로 로그인해 볼 수 있게).
-// - 더미가 만든 문서에는 isDummy: true를 붙이고, 게시물 문서 id는 dummy-<key>-<번호>로 고정한다.
-//   다시 실행하면 같은 문서를 덮어쓴다.
+// - 더미가 만든 문서에는 isDummy: true를 붙인다. 게시물 문서 id는 앱과 같이 자동 ID다.
+//   다시 실행하면 isDummy 게시물을 모두 지우고 새로 만든다. (사용자 문서는 uid라 덮어쓴다)
 // - 더미끼리 서로 팔로우하고 서로의 게시물에 공감한다. 진짜 사용자 문서는 만들 때 건드리지 않는다.
 // - --remove: 더미 계정·문서를 지우고, 진짜 사용자 문서에 남은 더미 uid(팔로우·공감)도 뺀다.
 //
@@ -102,8 +102,11 @@ for (const u of DUMMY_USERS) {
   console.log(`${u.userName} (${emailOf(u.key)}): ${uid ? `이미 있음 ${uid}` : '새로 만듦'}`);
 }
 
+const oldDummyContents = (await db.collection('UserContents').where('isDummy', '==', true).get()).docs;
+
 if (!apply) {
-  console.log(`\nUserInfo·UserPrivate·UserFriends 각 ${users.length}개, UserContents ${users.length * 10}개를 쓸 예정입니다.`);
+  console.log(`\n기존 더미 게시물 ${oldDummyContents.length}개를 지우고 새로 만듭니다.`);
+  console.log(`UserInfo·UserPrivate·UserFriends 각 ${users.length}개, UserContents ${users.length * 10}개를 쓸 예정입니다.`);
   for (const [i, u] of users.entries()) {
     console.log(`\n[${u.userName}] 대표곡: ${u.posts[0][4]} - ${u.posts[0][3]}`);
     for (const [j, p] of u.posts.entries()) {
@@ -128,6 +131,7 @@ for (const u of users) {
 const now = Date.now();
 const DAY = 24 * 60 * 60 * 1000;
 const batch = db.batch();
+for (const doc of oldDummyContents) batch.delete(doc.ref);
 for (const [i, u] of users.entries()) {
   const [, , , songName, artist] = u.posts[0];
   batch.set(db.collection('UserInfo').doc(u.uid), {
@@ -156,7 +160,7 @@ for (const [i, u] of users.entries()) {
     // 45일 전부터 오늘까지 사용자마다 조금씩 다른 시간에 고르게 흩어 놓는다.
     const daysAgo = 45 - j * 4.5 - rand() * 3;
     const time = new Date(now - daysAgo * DAY - i * 2.5 * 60 * 60 * 1000);
-    batch.set(db.collection('UserContents').doc(`dummy-${u.key}-${String(j + 1).padStart(2, '0')}`), {
+    batch.set(db.collection('UserContents').doc(), {
       authorUid: u.uid,
       name: u.userName,
       title,
