@@ -35,6 +35,8 @@ abstract class Content with _$Content {
 @freezed
 abstract class ContentTrack with _$ContentTrack {
   const factory ContentTrack({
+    /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+    @Default('') String id,
     required String name,
     required String artistsName,
     required String imageUrl,

@@ -19,7 +19,7 @@ class _FakeMessengerRepository implements MessengerRepository {
   Future<Result<ChatRoom>> createRoom({
     required String name,
     required Map<String, String> members,
-    required String managerEmail,
+    required String managerUid,
   }) async {
     created.add((name: name, members: members));
     return Success(
@@ -91,7 +91,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester,
   ]);
   final messenger = _FakeMessengerRepository();
   Get.put(CreateChatController(messenger,
-      uid: 'me', userName: '정민', email: 'me@example.com'));
+      uid: 'me', userName: '정민'));
   Get.put(
       FriendsController(_FakeFriendsRepository(friends), profiles, uid: 'me'));
 

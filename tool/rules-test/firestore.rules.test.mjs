@@ -9,7 +9,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where,
-  arrayUnion, arrayRemove, writeBatch,
+  arrayUnion, arrayRemove, writeBatch, serverTimestamp, Timestamp,
 } from 'firebase/firestore';
 
 let env;
@@ -33,7 +33,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'UserInfo', BOB), { uid: BOB, userName: 'bob', userProfileInfo: '' });
     await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [] });
     await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [], following: [] });
-    await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [] });
+    await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], time: Timestamp.fromDate(new Date(2026, 0, 1)) });
     await setDoc(doc(db, 'UserChats', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
     await setDoc(doc(db, 'UserChats', 'chat1', 'messages', 'm1'), { sender: ALICE, senderName: 'alice', text: 'hi' });
   });
@@ -157,11 +157,21 @@ describe('UserFriends', () => {
 
 describe('UserContents', () => {
   test('내 이름(authorUid)으로 게시물을 쓸 수 있다', async () => {
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: BOB, name: 'bob', likedMember: [] }));
+    await assertSucceeds(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: BOB, name: 'bob', likedMember: [], time: serverTimestamp() }));
   });
 
   test('다른 사람 이름으로 게시물을 쓸 수 없다', async () => {
-    await assertFails(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: ALICE, name: 'alice', likedMember: [] }));
+    await assertFails(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: ALICE, name: 'alice', likedMember: [], time: serverTimestamp() }));
+  });
+
+  test('작성 시간은 서버 시간만 받는다 (기기 시계·빈 값 거부)', async () => {
+    await assertFails(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: BOB, name: 'bob', likedMember: [], time: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+    await assertFails(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: BOB, name: 'bob', likedMember: [] }));
+  });
+
+  test('작성자도 작성 시간은 바꿀 수 없다', async () => {
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { title: '고친 글' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { time: serverTimestamp() }));
   });
 
   test('좋아요: 남의 게시물에 내 uid를 추가·제거할 수 있다', async () => {
@@ -202,8 +212,13 @@ describe('UserChats', () => {
   });
 
   test('채팅방 생성: 내가 멤버에 포함돼야 한다', async () => {
-    await assertSucceeds(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [] }));
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new2'), { member: [ALICE, BOB], likedMember: [] }));
+    await assertSucceeds(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new2'), { member: [ALICE, BOB], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+  });
+
+  test('채팅방 생성: 방장은 나여야 하고, 만든 시간은 서버 시간이어야 한다', async () => {
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: ALICE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: Timestamp.fromDate(new Date(2020, 0, 1)) }));
   });
 
   test('멤버는 채팅방 좋아요를 누를 수 있고, 멤버가 아니면 못 한다', async () => {
@@ -217,8 +232,10 @@ describe('UserChats', () => {
 
   test('메시지: 멤버만 읽고, 내 uid로만 보낼 수 있다', async () => {
     await assertSucceeds(getDocs(collection(as(BOB), 'UserChats', 'chat1', 'messages')));
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo' }));
-    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭' }));
+    await assertSucceeds(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo', timestamp: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭', timestamp: serverTimestamp() }));
+    // 기기 시계로 보낸 시간은 거부한다.
+    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm5'), { sender: BOB, text: 'yo', timestamp: Timestamp.fromDate(new Date(2020, 0, 1)) }));
     await assertFails(getDocs(collection(as(EVE), 'UserChats', 'chat1', 'messages')));
     await assertFails(setDoc(doc(as(EVE), 'UserChats', 'chat1', 'messages', 'm4'), { sender: EVE, text: '침입' }));
   });
@@ -228,3 +245,4 @@ describe('UserChats', () => {
     await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1')));
   });
 });
+

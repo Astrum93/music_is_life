@@ -90,7 +90,7 @@ void main() {
           title: '  같은 제목  ',
           body: '본문',
           hashTags: [' 태그 ', '', ''],
-          track: ContentTrack(name: '곡', artistsName: '가수', imageUrl: 'ti'),
+          track: ContentTrack(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'ti'),
         ),
       );
 
@@ -106,7 +106,10 @@ void main() {
       expect(doc.data()!['name'], 'NA');
       expect(doc.data()!['likedMember'], isEmpty);
       expect(doc.data()!['trackName'], '곡');
-      expect((doc.data()!['time'] as Timestamp).toDate(), DateTime(2026, 11, 17, 12));
+      expect(doc.data()!['trackId'], 't1');
+      // 작성 시간은 주입한 시계가 아니라 서버 시간으로 저장한다.
+      final savedAt = (doc.data()!['time'] as Timestamp).toDate();
+      expect(DateTime.now().difference(savedAt).inMinutes, lessThan(1));
     });
 
     test('같은 제목으로 두 번 써도 서로 덮어쓰지 않는다', () async {

@@ -616,6 +616,8 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
 
 /// @nodoc
 mixin _$ContentTrack {
+  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  String get id;
   String get name;
   String get artistsName;
   String get imageUrl;
@@ -633,6 +635,7 @@ mixin _$ContentTrack {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ContentTrack &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.artistsName, artistsName) ||
                 other.artistsName == artistsName) &&
@@ -641,11 +644,11 @@ mixin _$ContentTrack {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, artistsName, imageUrl);
+  int get hashCode => Object.hash(runtimeType, id, name, artistsName, imageUrl);
 
   @override
   String toString() {
-    return 'ContentTrack(name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
+    return 'ContentTrack(id: $id, name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
   }
 }
 
@@ -655,7 +658,7 @@ abstract mixin class $ContentTrackCopyWith<$Res> {
           ContentTrack value, $Res Function(ContentTrack) _then) =
       _$ContentTrackCopyWithImpl;
   @useResult
-  $Res call({String name, String artistsName, String imageUrl});
+  $Res call({String id, String name, String artistsName, String imageUrl});
 }
 
 /// @nodoc
@@ -670,11 +673,16 @@ class _$ContentTrackCopyWithImpl<$Res> implements $ContentTrackCopyWith<$Res> {
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? id = null,
     Object? name = null,
     Object? artistsName = null,
     Object? imageUrl = null,
   }) {
     return _then(_self.copyWith(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -784,14 +792,16 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(String name, String artistsName, String imageUrl)?
+    TResult Function(
+            String id, String name, String artistsName, String imageUrl)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _ContentTrack() when $default != null:
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         return orElse();
     }
@@ -812,12 +822,15 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String name, String artistsName, String imageUrl) $default,
+    TResult Function(
+            String id, String name, String artistsName, String imageUrl)
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ContentTrack():
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -837,13 +850,15 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(String name, String artistsName, String imageUrl)?
+    TResult? Function(
+            String id, String name, String artistsName, String imageUrl)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ContentTrack() when $default != null:
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         return null;
     }
@@ -854,8 +869,15 @@ extension ContentTrackPatterns on ContentTrack {
 
 class _ContentTrack implements ContentTrack {
   const _ContentTrack(
-      {required this.name, required this.artistsName, required this.imageUrl});
+      {this.id = '',
+      required this.name,
+      required this.artistsName,
+      required this.imageUrl});
 
+  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  @override
+  @JsonKey()
+  final String id;
   @override
   final String name;
   @override
@@ -876,6 +898,7 @@ class _ContentTrack implements ContentTrack {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _ContentTrack &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.artistsName, artistsName) ||
                 other.artistsName == artistsName) &&
@@ -884,11 +907,11 @@ class _ContentTrack implements ContentTrack {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, artistsName, imageUrl);
+  int get hashCode => Object.hash(runtimeType, id, name, artistsName, imageUrl);
 
   @override
   String toString() {
-    return 'ContentTrack(name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
+    return 'ContentTrack(id: $id, name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
   }
 }
 
@@ -900,7 +923,7 @@ abstract mixin class _$ContentTrackCopyWith<$Res>
       __$ContentTrackCopyWithImpl;
   @override
   @useResult
-  $Res call({String name, String artistsName, String imageUrl});
+  $Res call({String id, String name, String artistsName, String imageUrl});
 }
 
 /// @nodoc
@@ -916,11 +939,16 @@ class __$ContentTrackCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
+    Object? id = null,
     Object? name = null,
     Object? artistsName = null,
     Object? imageUrl = null,
   }) {
     return _then(_ContentTrack(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable

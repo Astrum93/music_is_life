@@ -11,6 +11,7 @@ abstract final class ContentFields {
   static const createdAt = 'time';
   static const hashTags = 'hashTags';
   static const likedBy = 'likedMember';
+  static const trackId = 'trackId';
   static const trackName = 'trackName';
   static const trackArtistsName = 'artistsName';
   static const trackImage = 'trackImage';
@@ -23,6 +24,8 @@ Content contentFromFirestore(String id, Map<String, dynamic> data) {
       ? (data[key] as List).whereType<String>().toList()
       : const <String>[];
 
+  // 서버 시간(serverTimestamp)이 아직 확정되지 않은 내 게시물은 null로 온다.
+  // 그동안은 지금 시각으로 보여 줘야 목록 맨 아래로 갔다가 튀지 않는다.
   final createdAt = data[ContentFields.createdAt];
   final trackName = str(ContentFields.trackName);
 
@@ -33,14 +36,13 @@ Content contentFromFirestore(String id, Map<String, dynamic> data) {
     title: str(ContentFields.title),
     body: str(ContentFields.body),
     imageUrl: str(ContentFields.imageUrl),
-    createdAt: createdAt is Timestamp
-        ? createdAt.toDate()
-        : DateTime.fromMillisecondsSinceEpoch(0),
+    createdAt: createdAt is Timestamp ? createdAt.toDate() : DateTime.now(),
     hashTags: strList(ContentFields.hashTags),
     likedBy: strList(ContentFields.likedBy),
     track: trackName.isEmpty
         ? null
         : ContentTrack(
+            id: str(ContentFields.trackId),
             name: trackName,
             artistsName: str(ContentFields.trackArtistsName),
             imageUrl: str(ContentFields.trackImage),
@@ -58,6 +60,7 @@ Map<String, dynamic> contentToFirestore(Content content) => {
       ContentFields.hashTags: content.hashTags,
       ContentFields.likedBy: content.likedBy,
       if (content.track != null) ...{
+        if (content.track!.id.isNotEmpty) ContentFields.trackId: content.track!.id,
         ContentFields.trackName: content.track!.name,
         ContentFields.trackArtistsName: content.track!.artistsName,
         ContentFields.trackImage: content.track!.imageUrl,

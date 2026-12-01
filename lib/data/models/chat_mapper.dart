@@ -35,7 +35,7 @@ ChatMessage chatMessageFromFirestore(String id, Map<String, dynamic> data) {
     senderUid: sender,
     senderName: senderName.isEmpty ? sender : senderName,
     text: _str(data['text']),
-    sentAt:
-        ts is Timestamp ? ts.toDate() : DateTime.fromMillisecondsSinceEpoch(0),
+    // 보낸 직후 서버 시간이 확정되기 전에는 null로 온다. 그동안은 지금 시각으로 보여 준다.
+    sentAt: ts is Timestamp ? ts.toDate() : DateTime.now(),
   );
 }

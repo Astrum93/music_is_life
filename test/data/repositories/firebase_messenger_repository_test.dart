@@ -12,10 +12,7 @@ void main() {
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
-    repository = FirebaseMessengerRepository(
-      firestore,
-      now: () => DateTime(2026, 11, 17, 9, 30),
-    );
+    repository = FirebaseMessengerRepository(firestore);
   });
 
   group('mapper', () {
@@ -63,7 +60,8 @@ void main() {
     expect(messages.single.senderUid, 'me');
     expect(messages.single.senderName, '나');
     expect(messages.single.text, '안녕');
-    expect(messages.single.sentAt, DateTime(2026, 11, 17, 9, 30));
+    // 기기 시계가 아니라 서버 시간으로 저장한다.
+    expect(DateTime.now().difference(messages.single.sentAt).inMinutes, lessThan(1));
   });
 
   test('빈 메시지는 보내지 않는다', () async {
@@ -87,7 +85,7 @@ void main() {
     final result = await repository.createRoom(
       name: ' 같은 이름 ',
       members: {'me': '나', 'you': '너'},
-      managerEmail: 'me@example.com',
+      managerUid: 'me',
     );
 
     final room = result.valueOrNull!;
@@ -97,13 +95,16 @@ void main() {
     expect(doc.data()!['member'], ['me', 'you']);
     expect(doc.data()!['memberNames'], {'me': '나', 'you': '너'});
     expect(doc.data()!['likedMember'], isEmpty);
+    expect(doc.data()!['managerUid'], 'me');
+    expect(doc.data()!.containsKey('manager'), isFalse);
+    expect(doc.data()!['createdAt'], isA<Timestamp>());
   });
 
   test('이름이 비어 있으면 채팅방을 만들지 않는다', () async {
     final result = await repository.createRoom(
       name: '  ',
       members: {'me': '나'},
-      managerEmail: '',
+      managerUid: 'me',
     );
 
     expect(result.isFailed, isTrue);

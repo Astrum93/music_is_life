@@ -55,7 +55,11 @@ class FirebaseContentsRepository implements ContentsRepository {
         hashTags: content.hashTags.map((t) => t.trim()).toList(),
         track: content.track,
       );
-      await doc.set(contentToFirestore(created));
+      // 작성 시간은 기기 시계가 아니라 서버 시간으로 저장한다. (보안 규칙이 request.time과 같은지 확인)
+      await doc.set({
+        ...contentToFirestore(created),
+        ContentFields.createdAt: FieldValue.serverTimestamp(),
+      });
       return Success(created);
     } on FirebaseException catch (e) {
       return Failed(ServerFailure('게시물을 올리지 못했습니다.', code: e.code));

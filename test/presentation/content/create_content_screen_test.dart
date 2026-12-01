@@ -198,6 +198,7 @@ void main() {
     expect(
         posted.track,
         const ContentTrack(
+            id: 't1',
             name: '도시의 불빛',
             artistsName: '네온 라디오',
             imageUrl: 'https://example.com/a.jpg'));
