@@ -6,11 +6,9 @@ import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 
 class FirebaseMessengerRepository implements MessengerRepository {
-  FirebaseMessengerRepository(this._firestore, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+  FirebaseMessengerRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
-  final DateTime Function() _now;
 
   CollectionReference<Map<String, dynamic>> get _rooms =>
       _firestore.collection('UserChats');
@@ -51,7 +49,8 @@ class FirebaseMessengerRepository implements MessengerRepository {
         'sender': senderUid,
         'senderName': senderName,
         'text': trimmed,
-        'timestamp': Timestamp.fromDate(_now()),
+        // 기기 시계가 아니라 서버 시간으로 저장한다. (보안 규칙이 request.time과 같은지 확인)
+        'timestamp': FieldValue.serverTimestamp(),
       });
       return const Success(null);
     } on FirebaseException catch (e) {
@@ -65,7 +64,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
   Future<Result<ChatRoom>> createRoom({
     required String name,
     required Map<String, String> members,
-    required String managerEmail,
+    required String managerUid,
   }) async {
     if (name.trim().isEmpty || members.isEmpty) {
       return const Failed(
@@ -78,11 +77,12 @@ class FirebaseMessengerRepository implements MessengerRepository {
         'chatName': name.trim(),
         // 개인 사진은 올리지 않는다. 예전 채팅방과 형식을 맞추려고 필드는 빈 문자열로 남긴다.
         'chatImage': '',
-        'manager': managerEmail,
+        // 예전에는 방장 메일(manager)을 저장했다. 공개되는 문서라 uid로 바꿨다.
+        'managerUid': managerUid,
         'member': members.keys.toList(),
         'memberNames': members,
         'likedMember': <String>[],
-        'createdAt': Timestamp.fromDate(_now()),
+        'createdAt': FieldValue.serverTimestamp(),
       });
       return Success(ChatRoom(
         id: doc.id,

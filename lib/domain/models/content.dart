@@ -23,6 +23,10 @@ abstract class Content with _$Content {
 
     /// 좋아요를 누른 사용자 uid
     @Default(<String>[]) List<String> likedBy,
+
+    /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+    /// 저장하기 전의 예전 게시물은 0이다.
+    @Default(0) int storyNumber,
     ContentTrack? track,
   }) = _Content;
 
@@ -35,6 +39,8 @@ abstract class Content with _$Content {
 @freezed
 abstract class ContentTrack with _$ContentTrack {
   const factory ContentTrack({
+    /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+    @Default('') String id,
     required String name,
     required String artistsName,
     required String imageUrl,

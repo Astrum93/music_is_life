@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// UserInfo/{uid} 문서 필드 이름
@@ -9,6 +10,8 @@ abstract final class UserInfoFields {
   static const trackName = 'userProfileTrackName';
   static const trackArtistsName = 'userProfileTrackArtistsName';
   static const trackImage = 'userProfileTrackImage';
+  static const storyCount = 'storyCount';
+  static const firstStoryAt = 'firstStoryAt';
 }
 
 /// Firestore 문서를 [UserProfile]로 바꾼다.
@@ -28,6 +31,12 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
     uid: uid,
     userName: str(UserInfoFields.userName) ?? '',
     introduction: str(UserInfoFields.introduction) ?? '',
+    storyCount: data[UserInfoFields.storyCount] is int
+        ? data[UserInfoFields.storyCount] as int
+        : 0,
+    firstStoryAt: data[UserInfoFields.firstStoryAt] is Timestamp
+        ? (data[UserInfoFields.firstStoryAt] as Timestamp).toDate()
+        : null,
     track: trackId != null && trackName != null
         ? ProfileTrack(
             id: trackId,

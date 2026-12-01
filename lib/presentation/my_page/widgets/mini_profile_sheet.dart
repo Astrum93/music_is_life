@@ -45,8 +45,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
   // 스트림을 build마다 새로 만들지 않도록 한 번만 만든다.
   late final Stream<FriendRelations> _relations =
       _friends.watchRelationsOf(widget.profile.uid);
-  late final Stream<List<Content>> _stories =
-      Get.find<ContentsController>().watchContentsOf(widget.profile.uid);
+  // 스펙트럼은 최근 이야기만 그린다. 기록 수·칭호·D+는 프로필에 저장된 값을 쓴다.
+  late final Stream<List<Content>> _stories = Get.find<ContentsController>()
+      .watchContentsOf(widget.profile.uid,
+          limit: ContentsController.spectrumLimit);
 
   bool get _isMe => widget.profile.uid == _friends.uid;
 
@@ -79,10 +81,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             builder: (context, snapshot) {
               final stories = [...?snapshot.data]
                 ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-              final stats = StoryStats(stories);
-              final count = stories.length;
-              final tier = Tier.fromCount(count);
-              final days = stats.dayCountOf(profile.uid, DateTime.now());
+              final count = profile.storyCount;
+              final tier = profile.tier;
+              final days = profile.dayCount(DateTime.now());
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

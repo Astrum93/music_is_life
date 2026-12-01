@@ -16,13 +16,13 @@ abstract interface class MessengerRepository {
     required String text,
   });
 
-  /// 채팅방을 만든다. [members]는 uid -> 이름이고, 만드는 사람도 포함해야 한다.
+  /// 채팅방을 만든다. [members]는 uid -> 이름이고, 만드는 사람([managerUid])도 포함해야 한다.
   ///
   /// 개인 사진은 올리지 않으므로 채팅방 사진은 없다. 목록에서는 상대 멤버의 인생곡 앨범을 보여준다.
   Future<Result<ChatRoom>> createRoom({
     required String name,
     required Map<String, String> members,
-    required String managerEmail,
+    required String managerUid,
   });
 
   /// 채팅방 즐겨찾기를 켜거나 끈다.

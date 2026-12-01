@@ -5,11 +5,9 @@ import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
 
 class FirebasePlaylistRepository implements PlaylistRepository {
-  FirebasePlaylistRepository(this._firestore, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+  FirebasePlaylistRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
-  final DateTime Function() _now;
 
   CollectionReference<Map<String, dynamic>> _playlist(String uid) =>
       _firestore.collection('UserInfo').doc(uid).collection('UserPlayList');
@@ -31,7 +29,7 @@ class FirebasePlaylistRepository implements PlaylistRepository {
         'trackName': track.name,
         'artistsName': track.artistsName,
         'trackImage': track.imageUrl,
-        'time': Timestamp.fromDate(_now()),
+        'time': FieldValue.serverTimestamp(),
       });
       return const Success(null);
     } on FirebaseException catch (e) {
@@ -65,6 +63,7 @@ PlaylistEntry _entryFromFirestore(String docId, Map<String, dynamic> data) {
       artistsName: str('artistsName'),
       imageUrl: str('trackImage'),
     ),
-    addedAt: time is Timestamp ? time.toDate() : DateTime.fromMillisecondsSinceEpoch(0),
+    // 담은 직후 서버 시간이 확정되기 전에는 null로 온다. 그동안은 지금 시각으로 보여 준다.
+    addedAt: time is Timestamp ? time.toDate() : DateTime.now(),
   );
 }

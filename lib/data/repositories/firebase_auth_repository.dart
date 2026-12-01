@@ -17,6 +17,8 @@ class FirebaseAuthRepository implements AuthRepository {
   static const _userFriendsCollection = 'UserFriends';
   // 메일·전화번호 같은 비공개 정보. 보안 규칙상 본인만 읽을 수 있다.
   static const _userPrivateCollection = 'UserPrivate';
+  // 닉네임 선점 문서 (usernames/{닉네임} = {uid}). 닉네임 중복을 트랜잭션으로 막는다.
+  static const _usernamesCollection = 'usernames';
 
   @override
   Stream<AuthUser?> authStateChanges() =>
@@ -67,33 +69,33 @@ class FirebaseAuthRepository implements AuthRepository {
     // 계정은 만들어졌으므로, 이후 단계가 실패하면 계정을 지워서 되돌린다.
     try {
       // 이름은 화면 표시·친구 검색에 쓰이므로 중복을 막는다.
-      // (클라이언트 트랜잭션은 쿼리를 지원하지 않아 완전한 동시성 보장은 아니다.)
-      final sameName = await _firestore
-          .collection(_userInfoCollection)
-          .where('userName', isEqualTo: name)
-          .limit(1)
-          .get();
-      if (sameName.docs.isNotEmpty) {
-        throw const _NameAlreadyInUse();
-      }
-
-      final batch = _firestore.batch()
-        ..set(_firestore.collection(_userInfoCollection).doc(user.uid), {
-          'uid': user.uid,
-          'userName': name,
-          'userProfileInfo': '',
-        })
-        ..set(_firestore.collection(_userPrivateCollection).doc(user.uid), {
-          'email': params.email.trim(),
-          'phoneNumber': params.phoneNumber.trim(),
-        })
-        // 마이페이지·홈 화면이 follower/following 필드를 바로 읽으므로 빈 배열로 만들어 둔다.
-        ..set(_firestore.collection(_userFriendsCollection).doc(user.uid), {
-          'friends': <String>[],
-          'follower': <String>[],
-          'following': <String>[],
-        });
-      await batch.commit();
+      // 예전에는 같은 이름을 쿼리로 찾은 뒤 저장해서, 두 사람이 동시에 가입하면 둘 다 통과할 수 있었다.
+      // 이제 usernames/{이름} 문서를 사용자 문서와 한 트랜잭션에서 만든다.
+      // (보안 규칙도 usernames 문서는 새로 만들기만 허용해서, 이미 있으면 덮어쓰지 못한다)
+      final usernameRef =
+          _firestore.collection(_usernamesCollection).doc(name);
+      await _firestore.runTransaction((tx) async {
+        if ((await tx.get(usernameRef)).exists) {
+          throw const _NameAlreadyInUse();
+        }
+        tx
+          ..set(usernameRef, {'uid': user.uid})
+          ..set(_firestore.collection(_userInfoCollection).doc(user.uid), {
+            'uid': user.uid,
+            'userName': name,
+            'userProfileInfo': '',
+          })
+          ..set(_firestore.collection(_userPrivateCollection).doc(user.uid), {
+            'email': params.email.trim(),
+            'phoneNumber': params.phoneNumber.trim(),
+          })
+          // 마이페이지·홈 화면이 follower/following 필드를 바로 읽으므로 빈 배열로 만들어 둔다.
+          ..set(_firestore.collection(_userFriendsCollection).doc(user.uid), {
+            'friends': <String>[],
+            'follower': <String>[],
+            'following': <String>[],
+          });
+      });
 
       await user.updateDisplayName(name);
       await user.reload();

@@ -10,7 +10,6 @@ class CreateChatController extends GetxController {
     this._messengerRepository, {
     required this.uid,
     required this.userName,
-    required this.email,
   });
 
   final MessengerRepository _messengerRepository;
@@ -18,7 +17,6 @@ class CreateChatController extends GetxController {
   /// 방을 만드는 나 (항상 멤버에 포함되고 뺄 수 없다)
   final String uid;
   final String userName;
-  final String email;
 
   final name = ''.obs;
 
@@ -62,7 +60,7 @@ class CreateChatController extends GetxController {
       return await _messengerRepository.createRoom(
         name: name.value,
         members: Map.of(members),
-        managerEmail: email,
+        managerUid: uid,
       );
     } finally {
       isCreating.value = false;

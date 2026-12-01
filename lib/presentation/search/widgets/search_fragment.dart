@@ -148,10 +148,9 @@ class _SearchFragmentState extends State<SearchFragment> {
                               subtitle: '다른 단어로 찾아보세요.',
                             );
                           }
-                          final stats = StoryStats(
-                              Get.find<ContentsController>()
-                                  .allContents
-                                  .toList());
+                          // 검색 화면은 열 때 모든 게시물을 한 번 읽으므로, 그 목록으로 기록을 계산한다.
+                          final stats =
+                              StoryStats(_search.allContents.toList());
                           return _tab == 0
                               ? _UserResults(users: users, stats: stats)
                               : _StoryResults(contents: contents, stats: stats);
@@ -167,6 +166,13 @@ class _SearchFragmentState extends State<SearchFragment> {
       ),
     );
   }
+}
+
+List<Content> _recent(List<Content> oldestFirst) {
+  const limit = ContentsController.spectrumLimit;
+  return oldestFirst.length <= limit
+      ? oldestFirst
+      : oldestFirst.sublist(oldestFirst.length - limit);
 }
 
 class _UserResults extends StatelessWidget {
@@ -187,7 +193,9 @@ class _UserResults extends StatelessWidget {
         final user = users[index];
         return UserResultCard(
           user: user,
-          stories: stats.storiesOf(user.uid),
+          // 스펙트럼은 다른 화면과 같이 최근 이야기만 보여 준다.
+          stories: _recent(stats.storiesOf(user.uid)),
+          storyCount: stats.countOf(user.uid),
           dayCount: stats.dayCountOf(user.uid, now),
           showFollow: user.uid != me,
         );
@@ -202,14 +210,18 @@ class UserResultCard extends StatelessWidget {
     super.key,
     required this.user,
     required this.stories,
+    required this.storyCount,
     required this.dayCount,
     required this.showFollow,
   });
 
   final UserProfile user;
 
-  /// 이 사용자의 이야기 (오래된 순)
+  /// 스펙트럼에 그릴 이 사용자의 최근 이야기 (오래된 순)
   final List<Content> stories;
+
+  /// 이 사용자가 남긴 이야기 수 (칭호·숫자). 스펙트럼은 최근 것만 그리므로 따로 받는다.
+  final int storyCount;
   final int dayCount;
   final bool showFollow;
 
@@ -217,7 +229,7 @@ class UserResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    final tier = Tier.fromCount(stories.length);
+    final tier = Tier.fromCount(storyCount);
     return Material(
       color: c.surface,
       borderRadius: AppRadius.borderL,
@@ -269,7 +281,7 @@ class UserResultCard extends StatelessWidget {
                             if (stories.isNotEmpty)
                               TextSpan(
                                   text:
-                                      ' · 이야기 ${formatCount(stories.length)}개'),
+                                      ' · 이야기 ${formatCount(storyCount)}개'),
                           ]),
                           style: t.labelMedium
                               ?.copyWith(fontWeight: FontWeight.w400),
@@ -286,7 +298,7 @@ class UserResultCard extends StatelessWidget {
                 height: 10,
                 radius: 4,
                 semanticLabel:
-                    '${user.userName}님의 인생 스펙트럼, 기록 ${stories.length}개',
+                    '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
               ),
             ],
           ),

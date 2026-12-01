@@ -61,15 +61,36 @@ void main() {
           'contentsImage': 'img',
           'time': Timestamp.fromDate(time),
           'likedMember': liked,
+          'likeCount': liked.length,
         });
 
-    test('watchAll은 최신순으로 내보낸다', () async {
+    test('watchRecent는 최신순으로 limit개만 내보낸다', () async {
+      await seed('old', 'u1', DateTime(2024));
+      await seed('mid', 'u2', DateTime(2024, 6));
+      await seed('new', 'u2', DateTime(2025));
+
+      final contents = await repository.watchRecent(limit: 2).first;
+
+      expect(contents.map((c) => c.id), ['new', 'mid']);
+    });
+
+    test('watchHot은 공감 많은 순으로 limit개만 내보낸다', () async {
+      await seed('few', 'u1', DateTime(2025), liked: ['a']);
+      await seed('many', 'u1', DateTime(2024), liked: ['a', 'b', 'c']);
+      await seed('none', 'u1', DateTime(2026));
+
+      final contents = await repository.watchHot(limit: 2).first;
+
+      expect(contents.map((c) => c.id), ['many', 'few']);
+    });
+
+    test('fetchAll은 모든 게시물을 최신순으로 한 번 읽는다', () async {
       await seed('old', 'u1', DateTime(2024));
       await seed('new', 'u2', DateTime(2025));
 
-      final contents = await repository.watchAll().first;
+      final result = await repository.fetchAll();
 
-      expect(contents.map((c) => c.id), ['new', 'old']);
+      expect(result.valueOrNull!.map((c) => c.id), ['new', 'old']);
     });
 
     test('watchByAuthor는 해당 작성자의 게시물만 최신순으로 내보낸다', () async {
@@ -80,9 +101,33 @@ void main() {
       final contents = await repository.watchByAuthor('u1').first;
 
       expect(contents.map((c) => c.id), ['a2', 'a1']);
+      final recent = await repository.watchByAuthor('u1', limit: 1).first;
+      expect(recent.map((c) => c.id), ['a2']);
+    });
+
+    test('create는 작성자의 몇 번째 이야기인지 정하고 작성자 기록을 늘린다', () async {
+      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
+      const input = NewContent(
+        title: '제목',
+        body: '',
+        track: ContentTrack(name: '곡', artistsName: '', imageUrl: ''),
+      );
+
+      final first = await repository.create(authorUid: 'u1', authorName: 'NA', content: input);
+      final second = await repository.create(authorUid: 'u1', authorName: 'NA', content: input);
+
+      expect(first.valueOrNull!.storyNumber, 1);
+      expect(second.valueOrNull!.storyNumber, 2);
+      final saved = await firestore.collection('UserContents').doc(second.valueOrNull!.id).get();
+      expect(saved.data()!['storyNumber'], 2);
+      expect(saved.data()!['likeCount'], 0);
+      final author = (await firestore.collection('UserInfo').doc('u1').get()).data()!;
+      expect(author['storyCount'], 2);
+      expect(author['firstStoryAt'], isA<Timestamp>());
     });
 
     test('create는 자동 ID로 저장하고, 사진을 올리지 않아 사진 주소는 빈 문자열이다', () async {
+      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
       final result = await repository.create(
         authorUid: 'u1',
         authorName: 'NA',
@@ -90,7 +135,7 @@ void main() {
           title: '  같은 제목  ',
           body: '본문',
           hashTags: [' 태그 ', '', ''],
-          track: ContentTrack(name: '곡', artistsName: '가수', imageUrl: 'ti'),
+          track: ContentTrack(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'ti'),
         ),
       );
 
@@ -106,10 +151,14 @@ void main() {
       expect(doc.data()!['name'], 'NA');
       expect(doc.data()!['likedMember'], isEmpty);
       expect(doc.data()!['trackName'], '곡');
-      expect((doc.data()!['time'] as Timestamp).toDate(), DateTime(2026, 11, 17, 12));
+      expect(doc.data()!['trackId'], 't1');
+      // 작성 시간은 주입한 시계가 아니라 서버 시간으로 저장한다.
+      final savedAt = (doc.data()!['time'] as Timestamp).toDate();
+      expect(DateTime.now().difference(savedAt).inMinutes, lessThan(1));
     });
 
     test('같은 제목으로 두 번 써도 서로 덮어쓰지 않는다', () async {
+      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
       const input = NewContent(
         title: '같은 제목',
         body: '',
@@ -123,16 +172,27 @@ void main() {
       expect(all.docs, hasLength(2));
     });
 
-    test('setLiked는 내 uid를 넣고 빼고, 다른 사람 좋아요는 유지한다', () async {
+    test('setLiked는 내 uid를 넣고 빼고, 다른 사람 좋아요는 유지한다 (공감 수도 함께)', () async {
       await seed('c1', 'u1', DateTime(2024), liked: ['u3']);
 
       await repository.setLiked(contentId: 'c1', uid: 'u2', liked: true);
       var doc = await firestore.collection('UserContents').doc('c1').get();
       expect(doc.data()!['likedMember'], ['u3', 'u2']);
+      expect(doc.data()!['likeCount'], 2);
 
       await repository.setLiked(contentId: 'c1', uid: 'u2', liked: false);
       doc = await firestore.collection('UserContents').doc('c1').get();
       expect(doc.data()!['likedMember'], ['u3']);
+      expect(doc.data()!['likeCount'], 1);
+    });
+
+    test('이미 누른 공감을 또 눌러도 공감 수가 두 번 늘지 않는다', () async {
+      await seed('c1', 'u1', DateTime(2024), liked: ['u2']);
+
+      await repository.setLiked(contentId: 'c1', uid: 'u2', liked: true);
+
+      final doc = await firestore.collection('UserContents').doc('c1').get();
+      expect(doc.data()!['likeCount'], 1);
     });
 
     test('없는 게시물에 좋아요를 누르면 실패를 돌려준다', () async {

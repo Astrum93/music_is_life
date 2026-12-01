@@ -31,7 +31,6 @@ class CreateChatBinding extends Bindings {
         Get.find<MessengerRepository>(),
         uid: user.uid,
         userName: user.displayName ?? '',
-        email: user.email ?? '',
       ),
     );
   }

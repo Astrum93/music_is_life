@@ -39,10 +39,17 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> stories;
 
   @override
-  Stream<List<Content>> watchAll() => Stream.value(stories);
+  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(stories);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) =>
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
       Stream.value(stories.where((s) => s.authorUid == authorUid).toList());
 
   @override
@@ -138,11 +145,14 @@ void main() {
   tearDown(Get.reset);
 
   group('미니 프로필', () {
-    const other = UserProfile(
+    // 기록 수·D+는 프로필에 저장된 값으로 보여 준다. (이야기 1개, 나흘 전이 DAY 1)
+    final other = UserProfile(
       uid: 'other',
       userName: '여름바다',
       introduction: '여름 바다에서 들은 노래를 모아요.',
-      track: ProfileTrack(
+      storyCount: 1,
+      firstStoryAt: DateTime.now().subtract(const Duration(days: 4)),
+      track: const ProfileTrack(
           id: 't', name: '파도 소리', artistsName: '해변의 오후', imageUrl: ''),
     );
 
@@ -209,8 +219,9 @@ void main() {
       // 이야기 2 · 받은 공감 5 · 팔로워 3
       expect(find.text('5'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
+      // 내 일기장(마이페이지)은 홈 오른쪽 위 앨범으로 들어가므로 메뉴에는 없다.
+      expect(find.text('내 일기장'), findsNothing);
       for (final label in [
-        '내 일기장',
         '친구 찾기',
         '친구 목록',
         '음악 컬렉션',
@@ -219,6 +230,33 @@ void main() {
       ]) {
         expect(find.text(label), findsOneWidget);
       }
+    });
+  });
+
+  group('메뉴 프로필', () {
+    testWidgets('앨범·이름 영역을 누르면 메뉴를 닫고 마이페이지로 간다', (tester) async {
+      _phone(tester);
+      _putControllers();
+      await tester.pumpWidget(GetMaterialApp(
+        initialRoute: '/start',
+        getPages: [
+          GetPage(
+              name: '/start',
+              page: () =>
+                  const Scaffold(drawer: HomeDrawer(), body: SizedBox())),
+          GetPage(
+              name: Routes.myPage,
+              page: () => const Scaffold(body: Text('MY PAGE'))),
+        ],
+      ));
+      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('정민'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('MY PAGE'), findsOneWidget);
+      expect(find.byType(HomeDrawer), findsNothing);
     });
   });
 

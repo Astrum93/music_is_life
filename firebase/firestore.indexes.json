@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "UserContents",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "authorUid", "order": "ASCENDING" },
+        { "fieldPath": "time", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

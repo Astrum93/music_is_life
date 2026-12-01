@@ -16,11 +16,23 @@ class _FakeContentsRepository implements ContentsRepository {
   final created = <({String uid, String name, NewContent content})>[];
   Completer<Result<Content>>? pendingCreate;
 
-  @override
-  Stream<List<Content>> watchAll() => all.stream;
+  final recentLimits = <int>[];
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) {
+  Stream<List<Content>> watchRecent({int limit = 20}) {
+    recentLimits.add(limit);
+    return all.stream;
+  }
+
+  @override
+  Stream<List<Content>> watchHot({int limit = 10}) => all.stream;
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) {
     watchedAuthor = authorUid;
     return mine.stream;
   }
@@ -76,14 +88,30 @@ void main() {
 
   tearDown(() => controller.onClose());
 
-  test('전체 게시물과 내 게시물을 각각 구독한다', () async {
+  test('최근 피드·공감 많은 게시물·내 게시물을 각각 구독한다', () async {
     repository.all.add([_content('a'), _content('b')]);
     repository.mine.add([_content('a')]);
     await Future<void>.delayed(Duration.zero);
 
     expect(repository.watchedAuthor, 'me');
-    expect(controller.allContents.map((c) => c.id), ['a', 'b']);
+    expect(controller.recentContents.map((c) => c.id), ['a', 'b']);
+    expect(controller.hotContents.map((c) => c.id), ['a', 'b']);
     expect(controller.myContents.map((c) => c.id), ['a']);
+  });
+
+  test('피드를 더 불러오면 20개씩 늘려 다시 구독하고, 다 읽었으면 멈춘다', () async {
+    expect(repository.recentLimits, [20]);
+    repository.all.add(List.generate(20, (i) => _content('c$i')));
+    await Future<void>.delayed(Duration.zero);
+
+    controller.loadMoreFeed();
+    expect(repository.recentLimits, [20, 40]);
+
+    // 40개를 요청했는데 25개만 왔으면 더 없다.
+    repository.all.add(List.generate(25, (i) => _content('c$i')));
+    await Future<void>.delayed(Duration.zero);
+    controller.loadMoreFeed();
+    expect(repository.recentLimits, [20, 40]);
   });
 
   test('좋아요를 누르지 않았으면 누르고, 눌렀으면 취소한다', () async {

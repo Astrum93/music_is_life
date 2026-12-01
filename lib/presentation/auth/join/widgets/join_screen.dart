@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
@@ -69,11 +70,17 @@ class _JoinScreenState extends State<JoinScreen> {
                   keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.nickname],
-                  maxLength: 20,
+                  maxLength: JoinController.nameMaxLength,
+                  inputFormatters: [
+                    // 한글·영문·숫자만 입력된다. 한글을 조합하는 중에는 자모(ㄱ, ㅏ 등)가 잠깐 들어오므로
+                    // 자모 범위도 허용하고, 완성형인지는 validateName이 검사한다.
+                    FilteringTextInputFormatter.allow(RegExp(
+                        r'[a-zA-Z0-9\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]')),
+                  ],
                   validator: _controller.validateName,
                   onSaved: (value) => _controller.name = value!.trim(),
                   decoration: const InputDecoration(
-                    hintText: '2자 이상',
+                    hintText: '한글·영문·숫자 2~15자',
                     helperText: '다른 사람에게 보이는 이름이에요.',
                     counterText: '',
                   ),

@@ -46,7 +46,7 @@ class _FakeMessengerRepository implements MessengerRepository {
   Future<Result<ChatRoom>> createRoom(
           {required String name,
           required Map<String, String> members,
-          required String managerEmail}) =>
+          required String managerUid}) =>
       throw UnimplementedError();
 }
 

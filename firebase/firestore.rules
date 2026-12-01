@@ -7,6 +7,8 @@ rules_version = '2';
 // - 내 문서는 나만 수정한다. (문서 ID = uid)
 // - 다른 사람 문서에는 "내 uid를 배열에 넣고 빼는 것"만 허용한다. (팔로우, 좋아요)
 // - 채팅방과 메시지는 멤버만 읽고 쓴다.
+// - 작성 시간은 기기 시계가 아니라 서버 시간(request.time)만 받는다.
+// - 닉네임은 usernames/{이름} 문서로 선점한다. (먼저 만든 사람만 쓸 수 있다)
 //
 // 테스트: tool/rules-test (Firebase 에뮬레이터)
 service cloud.firestore {
@@ -30,7 +32,35 @@ service cloud.firestore {
             || before.difference(after) == me && after.difference(before).size() == 0);
     }
 
+    // 게시물 공감: likedMember에 내 uid 하나를 넣거나 빼고, likeCount는 그만큼만(±1) 바꾼다.
+    function togglesMyLike() {
+      let before = resource.data.get('likedMember', []).toSet();
+      let after = request.resource.data.get('likedMember', []).toSet();
+      let me = [request.auth.uid].toSet();
+      let countBefore = resource.data.get('likeCount', resource.data.get('likedMember', []).size());
+      let countAfter = request.resource.data.get('likeCount', 0);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedMember', 'likeCount'])
+        && (after.difference(before) == me && before.difference(after).size() == 0 && countAfter == countBefore + 1
+            || before.difference(after) == me && after.difference(before).size() == 0 && countAfter == countBefore - 1);
+    }
+
+    // 작성자 기록(UserInfo): 이야기 수는 한 번에 1까지만 늘고, 첫 이야기 날짜는 한 번 정하면 바꿀 수 없다.
+    function storyRecordOk() {
+      let countBefore = resource.data.get('storyCount', 0);
+      let countAfter = request.resource.data.get('storyCount', 0);
+      let firstBefore = resource.data.get('firstStoryAt', null);
+      let firstAfter = request.resource.data.get('firstStoryAt', null);
+      return (countAfter == countBefore || countAfter == countBefore + 1)
+        && ((firstBefore != null && firstAfter == firstBefore)
+            || (firstBefore == null && (firstAfter == null || firstAfter == request.time)));
+    }
+
     // 공개 프로필에는 메일·전화번호를 담을 수 없다. (UserPrivate에 저장)
+    // 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자 (앱의 JoinController.namePattern과 같다)
+    function isValidName(name) {
+      return name is string && name.matches('^[가-힣a-zA-Z0-9]{2,15}$');
+    }
+
     function hasNoPrivateFields() {
       return !request.resource.data.keys().hasAny(['userMail', 'userPhoneNumber', 'email', 'phoneNumber']);
     }
@@ -38,8 +68,14 @@ service cloud.firestore {
     // 사용자 프로필 (로그인한 누구나 읽는 공개 정보)
     match /UserInfo/{uid} {
       allow read: if signedIn();
-      allow create: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields();
-      allow update: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields();
+      allow create: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
+        && isValidName(request.resource.data.userName)
+        && request.resource.data.get('storyCount', 0) == 0;
+      // 규칙이 생기기 전에 만든 이름(예: 이모지)도 프로필은 고칠 수 있게, 이름을 바꿀 때만 검사한다.
+      allow update: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
+        && (request.resource.data.get('userName', '') == resource.data.get('userName', '')
+            || isValidName(request.resource.data.userName))
+        && storyRecordOk();
       allow delete: if false;
 
       // 내 플레이리스트
@@ -47,6 +83,20 @@ service cloud.firestore {
         allow read: if signedIn();
         allow write: if isMe(uid);
       }
+    }
+
+    // 닉네임 선점: usernames/{이름} = { uid }
+    // 회원가입 트랜잭션에서 내 UserInfo와 함께 만든다. 내 프로필 이름과 같은 이름만 선점할 수 있고,
+    // 이미 있는 문서는 덮어쓸 수 없다. (create만 허용)
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && isValidName(name)
+        && getAfter(/databases/$(database)/documents/UserInfo/$(request.auth.uid)).data.userName == name;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // 비공개 정보 (메일, 전화번호): 본인만 읽고 쓴다.
@@ -67,11 +117,22 @@ service cloud.firestore {
     // 게시물
     match /UserContents/{contentId} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
-      // 작성자는 수정하고(작성자 변경 불가), 다른 사람은 좋아요만 누른다.
+      // 몇 번째 이야기(storyNumber)는 작성자 기록의 다음 번호여야 하고, 같은 쓰기에서 기록도 그 번호로 늘려야 한다.
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.time == request.time
+        && request.resource.data.get('likedMember', []).size() == 0
+        && request.resource.data.get('likeCount', 0) == 0
+        && request.resource.data.storyNumber
+             == get(/databases/$(database)/documents/UserInfo/$(request.auth.uid)).data.get('storyCount', 0) + 1
+        && getAfter(/databases/$(database)/documents/UserInfo/$(request.auth.uid)).data.storyCount
+             == request.resource.data.storyNumber;
+      // 작성자는 수정하고(작성자·작성 시간·순번·공감 수 변경 불가), 누구나 내 공감만 넣고 뺀다.
       allow update: if (isMe(resource.data.authorUid)
-                        && request.resource.data.authorUid == resource.data.authorUid)
-                    || (signedIn() && onlyTogglesMyUid('likedMember'));
+                        && request.resource.data.authorUid == resource.data.authorUid
+                        && request.resource.data.time == resource.data.time
+                        && request.resource.data.get('storyNumber', 0) == resource.data.get('storyNumber', 0)
+                        && request.resource.data.get('likeCount', 0) == resource.data.get('likeCount', 0))
+                    || (signedIn() && togglesMyLike());
       allow delete: if isMe(resource.data.authorUid);
     }
 
@@ -82,7 +143,9 @@ service cloud.firestore {
       }
 
       allow read: if isMember(resource.data);
-      allow create: if isMember(request.resource.data);
+      allow create: if isMember(request.resource.data)
+        && request.resource.data.managerUid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
       allow update: if isMember(resource.data) && isMember(request.resource.data);
       allow delete: if false;
 
@@ -93,7 +156,8 @@ service cloud.firestore {
         }
 
         allow read: if isChatMember();
-        allow create: if isChatMember() && request.resource.data.sender == request.auth.uid;
+        allow create: if isChatMember() && request.resource.data.sender == request.auth.uid
+          && request.resource.data.timestamp == request.time;
         allow update, delete: if false;
       }
     }

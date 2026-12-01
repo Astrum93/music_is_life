@@ -138,7 +138,7 @@ void main() {
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
-      repository = FirebasePlaylistRepository(firestore, now: () => DateTime(2026, 11, 17));
+      repository = FirebasePlaylistRepository(firestore);
     });
 
     const track = Track(id: 'track-1', name: '같은 제목', artistsName: 'A', imageUrl: 'img');
@@ -169,9 +169,9 @@ void main() {
     });
 
     test('최근에 담은 순으로 내보낸다', () async {
-      repository = FirebasePlaylistRepository(firestore, now: () => DateTime(2024));
+      // 담은 시간은 서버 시간으로 저장된다.
       await repository.add('me', track);
-      repository = FirebasePlaylistRepository(firestore, now: () => DateTime(2025));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
       await repository.add('me', track.copyWith(id: 'newer'));
 
       final entries = await repository.watch('me').first;

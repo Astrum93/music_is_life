@@ -127,12 +127,14 @@ class MilestoneCard extends StatelessWidget {
   const MilestoneCard({
     super.key,
     required this.milestone,
-    required this.stats,
+    required this.stories,
     required this.author,
   });
 
   final Milestone milestone;
-  final StoryStats stats;
+
+  /// 작성자의 최근 이야기 (오래된 순). 기념 이야기까지의 스펙트럼을 그린다.
+  final List<Content> stories;
 
   /// 작성자 프로필 (인생곡 앨범). 아직 불러오지 못했으면 null.
   final UserProfile? author;
@@ -143,9 +145,8 @@ class MilestoneCard extends StatelessWidget {
     final t = context.textStyles;
     final content = milestone.content;
     final tier = milestone.reachedTier;
-    final colors = stats
-        .storiesOf(content.authorUid)
-        .take(milestone.index)
+    final colors = stories
+        .where((s) => !s.createdAt.isAfter(content.createdAt))
         .map(spectrumColorOf)
         .toList();
     final onDark =
@@ -235,14 +236,12 @@ class HomeStoryCard extends StatelessWidget {
   const HomeStoryCard({
     super.key,
     required this.content,
-    required this.stats,
     required this.now,
   });
 
   static const width = 334.0;
 
   final Content content;
-  final StoryStats stats;
   final DateTime now;
 
   ContentsController get _contents => Get.find<ContentsController>();
@@ -277,9 +276,10 @@ class HomeStoryCard extends StatelessWidget {
                 return AuthorHeader(
                   name: content.authorName,
                   avatar: networkImageOrNull(profile?.track?.imageUrl),
-                  storyIndex: stats.indexOf(content),
-                  dayCount: stats.dayCountOf(content.authorUid, now),
-                  tier: stats.tierOf(content.authorUid),
+                  // 피드는 일부만 읽으므로 작성자 기록은 프로필에 저장된 값으로 보여 준다.
+                  storyIndex: storyIndexOf(content),
+                  dayCount: profile.dayCount(now),
+                  tier: profile.tier,
                   trailing:
                       isMine ? null : FollowButton(uid: content.authorUid),
                   onTap: profile == null

@@ -19,10 +19,17 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> mine;
 
   @override
-  Stream<List<Content>> watchAll() => Stream.value(all);
+  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(all);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) => Stream.value(mine);
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => Stream.value(mine);
 
   @override
   Future<Result<void>> setLiked(

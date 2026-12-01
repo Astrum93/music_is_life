@@ -18,10 +18,17 @@ class _FakeContentsRepository implements ContentsRepository {
   final likes = <({String id, bool liked})>[];
 
   @override
-  Stream<List<Content>> watchAll() => const Stream.empty();
+  Stream<List<Content>> watchRecent({int limit = 20}) => const Stream.empty();
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) => const Stream.empty();
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
 
   @override
   Future<Result<void>> setLiked(
@@ -43,9 +50,12 @@ class _FakeContentsRepository implements ContentsRepository {
 class _FakeProfileRepository implements ProfileRepository {
   @override
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(
+        // 작성자 기록은 프로필에 저장된 값으로 보여 준다. (이야기 2개, 11월 1일이 DAY 1)
         UserProfile(
             uid: uid,
-            userName: uid,),
+            userName: uid,
+            storyCount: 2,
+            firstStoryAt: DateTime(2026, 11, 1)),
       );
 
   @override
@@ -90,8 +100,10 @@ class _FakeFriendsRepository implements FriendsRepository {
       const Success(null);
 }
 
-Content _story(String id, String author, DateTime at, {int likes = 0}) =>
+Content _story(String id, String author, DateTime at,
+        {int likes = 0, int storyNumber = 0}) =>
     Content(
+      storyNumber: storyNumber,
       id: id,
       authorUid: author,
       authorName: author,
@@ -133,13 +145,13 @@ void main() {
     final now = DateTime(2026, 11, 24);
     final stories = [
       _story('first', 'night_neon', DateTime(2026, 11, 1)),
-      _story('second', 'night_neon', DateTime(2026, 11, 20), likes: 1284),
+      _story('second', 'night_neon', DateTime(2026, 11, 20),
+          likes: 1284, storyNumber: 2),
     ];
-    final stats = StoryStats(stories);
 
     await tester.pumpWidget(_wrap(SizedBox(
       height: 470,
-      child: HomeStoryCard(content: stories[1], stats: stats, now: now),
+      child: HomeStoryCard(content: stories[1], now: now),
     )));
     await tester.pump();
 
@@ -163,10 +175,7 @@ void main() {
     final mine = _story('m', 'me', DateTime(2026, 11, 20));
     await tester.pumpWidget(_wrap(SizedBox(
       height: 470,
-      child: HomeStoryCard(
-          content: mine,
-          stats: StoryStats([mine]),
-          now: DateTime(2026, 11, 24)),
+      child: HomeStoryCard(content: mine, now: DateTime(2026, 11, 24)),
     )));
     await tester.pump();
     expect(find.text('팔로우'), findsNothing);
@@ -195,7 +204,7 @@ void main() {
     final milestone = pickRecentMilestone(stories, stats, now)!;
 
     await tester.pumpWidget(_wrap(
-        MilestoneCard(milestone: milestone, stats: stats, author: null),
+        MilestoneCard(milestone: milestone, stories: stories, author: null),
         width: 358));
     expect(tester.takeException(), isNull);
     expect(find.text('아카이비스트 달성'), findsOneWidget);

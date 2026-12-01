@@ -29,6 +29,10 @@ mixin _$Content {
 
   /// 좋아요를 누른 사용자 uid
   List<String> get likedBy;
+
+  /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+  /// 저장하기 전의 예전 게시물은 0이다.
+  int get storyNumber;
   ContentTrack? get track;
 
   /// Create a copy of Content
@@ -56,6 +60,8 @@ mixin _$Content {
                 other.createdAt == createdAt) &&
             const DeepCollectionEquality().equals(other.hashTags, hashTags) &&
             const DeepCollectionEquality().equals(other.likedBy, likedBy) &&
+            (identical(other.storyNumber, storyNumber) ||
+                other.storyNumber == storyNumber) &&
             (identical(other.track, track) || other.track == track));
   }
 
@@ -71,11 +77,12 @@ mixin _$Content {
       createdAt,
       const DeepCollectionEquality().hash(hashTags),
       const DeepCollectionEquality().hash(likedBy),
+      storyNumber,
       track);
 
   @override
   String toString() {
-    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, track: $track)';
+    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, storyNumber: $storyNumber, track: $track)';
   }
 }
 
@@ -94,6 +101,7 @@ abstract mixin class $ContentCopyWith<$Res> {
       DateTime createdAt,
       List<String> hashTags,
       List<String> likedBy,
+      int storyNumber,
       ContentTrack? track});
 
   $ContentTrackCopyWith<$Res>? get track;
@@ -120,6 +128,7 @@ class _$ContentCopyWithImpl<$Res> implements $ContentCopyWith<$Res> {
     Object? createdAt = null,
     Object? hashTags = null,
     Object? likedBy = null,
+    Object? storyNumber = null,
     Object? track = freezed,
   }) {
     return _then(_self.copyWith(
@@ -159,6 +168,10 @@ class _$ContentCopyWithImpl<$Res> implements $ContentCopyWith<$Res> {
           ? _self.likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      storyNumber: null == storyNumber
+          ? _self.storyNumber
+          : storyNumber // ignore: cast_nullable_to_non_nullable
+              as int,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable
@@ -284,6 +297,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)?
         $default, {
     required TResult orElse(),
@@ -301,6 +315,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         return orElse();
@@ -332,6 +347,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)
         $default,
   ) {
@@ -348,6 +364,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         throw StateError('Unexpected subclass');
@@ -378,6 +395,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)?
         $default,
   ) {
@@ -394,6 +412,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         return null;
@@ -414,6 +433,7 @@ class _Content extends Content {
       required this.createdAt,
       final List<String> hashTags = const <String>[],
       final List<String> likedBy = const <String>[],
+      this.storyNumber = 0,
       this.track})
       : _hashTags = hashTags,
         _likedBy = likedBy,
@@ -458,6 +478,11 @@ class _Content extends Content {
     return EqualUnmodifiableListView(_likedBy);
   }
 
+  /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+  /// 저장하기 전의 예전 게시물은 0이다.
+  @override
+  @JsonKey()
+  final int storyNumber;
   @override
   final ContentTrack? track;
 
@@ -487,6 +512,8 @@ class _Content extends Content {
                 other.createdAt == createdAt) &&
             const DeepCollectionEquality().equals(other._hashTags, _hashTags) &&
             const DeepCollectionEquality().equals(other._likedBy, _likedBy) &&
+            (identical(other.storyNumber, storyNumber) ||
+                other.storyNumber == storyNumber) &&
             (identical(other.track, track) || other.track == track));
   }
 
@@ -502,11 +529,12 @@ class _Content extends Content {
       createdAt,
       const DeepCollectionEquality().hash(_hashTags),
       const DeepCollectionEquality().hash(_likedBy),
+      storyNumber,
       track);
 
   @override
   String toString() {
-    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, track: $track)';
+    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, storyNumber: $storyNumber, track: $track)';
   }
 }
 
@@ -526,6 +554,7 @@ abstract mixin class _$ContentCopyWith<$Res> implements $ContentCopyWith<$Res> {
       DateTime createdAt,
       List<String> hashTags,
       List<String> likedBy,
+      int storyNumber,
       ContentTrack? track});
 
   @override
@@ -553,6 +582,7 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
     Object? createdAt = null,
     Object? hashTags = null,
     Object? likedBy = null,
+    Object? storyNumber = null,
     Object? track = freezed,
   }) {
     return _then(_Content(
@@ -592,6 +622,10 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
           ? _self._likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      storyNumber: null == storyNumber
+          ? _self.storyNumber
+          : storyNumber // ignore: cast_nullable_to_non_nullable
+              as int,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable
@@ -616,6 +650,8 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
 
 /// @nodoc
 mixin _$ContentTrack {
+  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  String get id;
   String get name;
   String get artistsName;
   String get imageUrl;
@@ -633,6 +669,7 @@ mixin _$ContentTrack {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ContentTrack &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.artistsName, artistsName) ||
                 other.artistsName == artistsName) &&
@@ -641,11 +678,11 @@ mixin _$ContentTrack {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, artistsName, imageUrl);
+  int get hashCode => Object.hash(runtimeType, id, name, artistsName, imageUrl);
 
   @override
   String toString() {
-    return 'ContentTrack(name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
+    return 'ContentTrack(id: $id, name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
   }
 }
 
@@ -655,7 +692,7 @@ abstract mixin class $ContentTrackCopyWith<$Res> {
           ContentTrack value, $Res Function(ContentTrack) _then) =
       _$ContentTrackCopyWithImpl;
   @useResult
-  $Res call({String name, String artistsName, String imageUrl});
+  $Res call({String id, String name, String artistsName, String imageUrl});
 }
 
 /// @nodoc
@@ -670,11 +707,16 @@ class _$ContentTrackCopyWithImpl<$Res> implements $ContentTrackCopyWith<$Res> {
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? id = null,
     Object? name = null,
     Object? artistsName = null,
     Object? imageUrl = null,
   }) {
     return _then(_self.copyWith(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -784,14 +826,16 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(String name, String artistsName, String imageUrl)?
+    TResult Function(
+            String id, String name, String artistsName, String imageUrl)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _ContentTrack() when $default != null:
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         return orElse();
     }
@@ -812,12 +856,15 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String name, String artistsName, String imageUrl) $default,
+    TResult Function(
+            String id, String name, String artistsName, String imageUrl)
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ContentTrack():
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -837,13 +884,15 @@ extension ContentTrackPatterns on ContentTrack {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(String name, String artistsName, String imageUrl)?
+    TResult? Function(
+            String id, String name, String artistsName, String imageUrl)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ContentTrack() when $default != null:
-        return $default(_that.name, _that.artistsName, _that.imageUrl);
+        return $default(
+            _that.id, _that.name, _that.artistsName, _that.imageUrl);
       case _:
         return null;
     }
@@ -854,8 +903,15 @@ extension ContentTrackPatterns on ContentTrack {
 
 class _ContentTrack implements ContentTrack {
   const _ContentTrack(
-      {required this.name, required this.artistsName, required this.imageUrl});
+      {this.id = '',
+      required this.name,
+      required this.artistsName,
+      required this.imageUrl});
 
+  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  @override
+  @JsonKey()
+  final String id;
   @override
   final String name;
   @override
@@ -876,6 +932,7 @@ class _ContentTrack implements ContentTrack {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _ContentTrack &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.artistsName, artistsName) ||
                 other.artistsName == artistsName) &&
@@ -884,11 +941,11 @@ class _ContentTrack implements ContentTrack {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, artistsName, imageUrl);
+  int get hashCode => Object.hash(runtimeType, id, name, artistsName, imageUrl);
 
   @override
   String toString() {
-    return 'ContentTrack(name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
+    return 'ContentTrack(id: $id, name: $name, artistsName: $artistsName, imageUrl: $imageUrl)';
   }
 }
 
@@ -900,7 +957,7 @@ abstract mixin class _$ContentTrackCopyWith<$Res>
       __$ContentTrackCopyWithImpl;
   @override
   @useResult
-  $Res call({String name, String artistsName, String imageUrl});
+  $Res call({String id, String name, String artistsName, String imageUrl});
 }
 
 /// @nodoc
@@ -916,11 +973,16 @@ class __$ContentTrackCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
+    Object? id = null,
     Object? name = null,
     Object? artistsName = null,
     Object? imageUrl = null,
   }) {
     return _then(_ContentTrack(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
       name: null == name
           ? _self.name
           : name // ignore: cast_nullable_to_non_nullable

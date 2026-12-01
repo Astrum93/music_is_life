@@ -86,6 +86,7 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
       body: _body.text,
       hashTags: parseHashTags(_tags.text),
       track: ContentTrack(
+        id: track.id,
         name: track.name,
         artistsName: track.artistsName,
         imageUrl: track.imageUrl,

@@ -9,7 +9,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where,
-  arrayUnion, arrayRemove, writeBatch,
+  arrayUnion, arrayRemove, writeBatch, serverTimestamp, runTransaction, Timestamp, increment,
 } from 'firebase/firestore';
 
 let env;
@@ -29,11 +29,12 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'UserInfo', ALICE), { uid: ALICE, userName: 'alice', userProfileInfo: '' });
+    await setDoc(doc(db, 'UserInfo', ALICE), { uid: ALICE, userName: 'alice', userProfileInfo: '', storyCount: 1, firstStoryAt: Timestamp.fromDate(new Date(2026, 0, 1)) });
     await setDoc(doc(db, 'UserInfo', BOB), { uid: BOB, userName: 'bob', userProfileInfo: '' });
     await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [] });
     await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [], following: [] });
-    await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [] });
+    await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], likeCount: 0, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
+    await setDoc(doc(db, 'usernames', 'alice'), { uid: ALICE });
     await setDoc(doc(db, 'UserChats', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
     await setDoc(doc(db, 'UserChats', 'chat1', 'messages', 'm1'), { sender: ALICE, senderName: 'alice', text: 'hi' });
   });
@@ -156,29 +157,77 @@ describe('UserFriends', () => {
 });
 
 describe('UserContents', () => {
+  // 앱처럼 게시물과 작성자 기록(storyCount·firstStoryAt)을 한 번에 쓴다.
+  const post = (uid, data, { storyNumber = 1, storyCount = storyNumber, first = true } = {}) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'UserContents', 'new'), { likedMember: [], likeCount: 0, storyNumber, time: serverTimestamp(), ...data });
+    batch.update(doc(db, 'UserInfo', uid), { storyCount, ...(first ? { firstStoryAt: serverTimestamp() } : {}) });
+    return batch.commit();
+  };
+
   test('내 이름(authorUid)으로 게시물을 쓸 수 있다', async () => {
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: BOB, name: 'bob', likedMember: [] }));
+    await assertSucceeds(post(BOB, { authorUid: BOB, name: 'bob' }));
   });
 
   test('다른 사람 이름으로 게시물을 쓸 수 없다', async () => {
-    await assertFails(setDoc(doc(as(BOB), 'UserContents', 'new'), { authorUid: ALICE, name: 'alice', likedMember: [] }));
+    await assertFails(post(BOB, { authorUid: ALICE, name: 'alice' }));
   });
 
-  test('좋아요: 남의 게시물에 내 uid를 추가·제거할 수 있다', async () => {
+  test('작성 시간은 서버 시간만 받는다 (기기 시계·빈 값 거부)', async () => {
+    await assertFails(post(BOB, { authorUid: BOB, name: 'bob', time: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+    await assertFails(post(BOB, { authorUid: BOB, name: 'bob', time: null }));
+  });
+
+  test('몇 번째 이야기는 작성자 기록의 다음 번호여야 하고, 기록도 같이 늘려야 한다', async () => {
+    // alice는 이미 이야기 1개 → 다음은 2번째
+    await assertSucceeds(post(ALICE, { authorUid: ALICE, name: 'alice' }, { storyNumber: 2, first: false }));
+  });
+
+  test('순번을 건너뛰거나, 기록을 늘리지 않거나, 공감을 미리 채워 쓸 수 없다', async () => {
+    await assertFails(post(BOB, { authorUid: BOB, name: 'bob' }, { storyNumber: 5 }));
+    await assertFails(post(BOB, { authorUid: BOB, name: 'bob' }, { storyNumber: 1, storyCount: 0 }));
+    await assertFails(post(BOB, { authorUid: BOB, name: 'bob', likedMember: [EVE], likeCount: 1 }));
+  });
+
+  test('작성자 기록: 이야기 수를 한 번에 여러 개 늘리거나, 첫 이야기 날짜를 바꿀 수 없다', async () => {
+    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { storyCount: 10 }));
+    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { firstStoryAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { userProfileInfo: '안녕' }));
+  });
+
+  test('작성자도 작성 시간은 바꿀 수 없다', async () => {
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { title: '고친 글' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { time: serverTimestamp() }));
+  });
+
+  test('좋아요: 남의 게시물에 내 uid를 추가·제거하고, 공감 수도 그만큼만 바꾼다', async () => {
     const ref = doc(as(BOB), 'UserContents', 'post1');
-    await assertSucceeds(updateDoc(ref, { likedMember: arrayUnion(BOB) }));
-    await assertSucceeds(updateDoc(ref, { likedMember: arrayRemove(BOB) }));
+    await assertSucceeds(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
+    await assertSucceeds(updateDoc(ref, { likedMember: arrayRemove(BOB), likeCount: increment(-1) }));
+  });
+
+  test('공감 수를 함께 바꾸지 않거나, 더 크게 바꿀 수 없다', async () => {
+    const ref = doc(as(BOB), 'UserContents', 'post1');
+    await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB) }));
+    await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(100) }));
+    await assertFails(updateDoc(ref, { likeCount: increment(1) }));
   });
 
   test('작성자도 자기 글에 좋아요를 누를 수 있다', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { likedMember: arrayUnion(ALICE) }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { likedMember: arrayUnion(ALICE), likeCount: increment(1) }));
+  });
+
+  test('작성자도 순번과 공감 수는 직접 바꿀 수 없다', async () => {
+    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { storyNumber: 99 }));
+    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { likeCount: 1000 }));
   });
 
   test('남의 게시물 내용·작성자는 바꿀 수 없고, 남의 uid로 좋아요도 안 된다', async () => {
     const ref = doc(as(BOB), 'UserContents', 'post1');
     await assertFails(updateDoc(ref, { title: '해킹' }));
     await assertFails(updateDoc(ref, { authorUid: BOB }));
-    await assertFails(updateDoc(ref, { likedMember: arrayUnion(EVE) }));
+    await assertFails(updateDoc(ref, { likedMember: arrayUnion(EVE), likeCount: increment(1) }));
   });
 
   test('작성자는 작성자를 바꿀 수 없다', async () => {
@@ -202,8 +251,13 @@ describe('UserChats', () => {
   });
 
   test('채팅방 생성: 내가 멤버에 포함돼야 한다', async () => {
-    await assertSucceeds(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [] }));
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new2'), { member: [ALICE, BOB], likedMember: [] }));
+    await assertSucceeds(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new2'), { member: [ALICE, BOB], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+  });
+
+  test('채팅방 생성: 방장은 나여야 하고, 만든 시간은 서버 시간이어야 한다', async () => {
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: ALICE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: Timestamp.fromDate(new Date(2020, 0, 1)) }));
   });
 
   test('멤버는 채팅방 좋아요를 누를 수 있고, 멤버가 아니면 못 한다', async () => {
@@ -217,8 +271,10 @@ describe('UserChats', () => {
 
   test('메시지: 멤버만 읽고, 내 uid로만 보낼 수 있다', async () => {
     await assertSucceeds(getDocs(collection(as(BOB), 'UserChats', 'chat1', 'messages')));
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo' }));
-    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭' }));
+    await assertSucceeds(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo', timestamp: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭', timestamp: serverTimestamp() }));
+    // 기기 시계로 보낸 시간은 거부한다.
+    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm5'), { sender: BOB, text: 'yo', timestamp: Timestamp.fromDate(new Date(2020, 0, 1)) }));
     await assertFails(getDocs(collection(as(EVE), 'UserChats', 'chat1', 'messages')));
     await assertFails(setDoc(doc(as(EVE), 'UserChats', 'chat1', 'messages', 'm4'), { sender: EVE, text: '침입' }));
   });
@@ -226,5 +282,51 @@ describe('UserChats', () => {
   test('메시지는 수정·삭제할 수 없다', async () => {
     await assertFails(updateDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1'), { text: '수정' }));
     await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1')));
+  });
+});
+
+describe('usernames', () => {
+  const signUp = (uid, name, profileName = name) => {
+    const db = as(uid);
+    return runTransaction(db, async (tx) => {
+      tx.set(doc(db, 'usernames', name), { uid });
+      tx.set(doc(db, 'UserInfo', uid), { uid, userName: profileName, userProfileInfo: '' });
+    });
+  };
+
+  test('회원가입: 내 UserInfo와 같은 이름으로 닉네임을 선점할 수 있다', async () => {
+    await assertSucceeds(signUp(EVE, 'eve'));
+  });
+
+  test('이미 선점된 닉네임은 덮어쓸 수 없다', async () => {
+    await assertFails(signUp(EVE, 'alice'));
+  });
+
+  test('내 프로필 이름이 아닌 닉네임은 선점할 수 없다', async () => {
+    await assertFails(signUp(EVE, 'eve', '다른이름'));
+  });
+
+  test('남의 uid로 선점할 수 없고, 남의 닉네임은 지울 수 없다', async () => {
+    await assertFails(setDoc(doc(as(EVE), 'usernames', 'eve'), { uid: BOB }));
+    await assertFails(deleteDoc(doc(as(EVE), 'usernames', 'alice')));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'usernames', 'alice')));
+  });
+
+  test('닉네임은 한글·영문·숫자 2~15자만 쓸 수 있다', async () => {
+    await assertSucceeds(signUp(EVE, '이브Eve2'));
+  });
+
+  for (const bad of ['이 브', 'eve😎', 'e', 'e'.repeat(16), 'ㅇㅂ']) {
+    test(`규칙에 맞지 않는 닉네임은 가입할 수 없다: "${bad}"`, async () => {
+      await assertFails(signUp(EVE, bad));
+    });
+  }
+
+  test('규칙 이전의 이름(이모지)도 이름을 바꾸지 않으면 프로필을 고칠 수 있다', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'UserInfo', EVE), { uid: EVE, userName: 'EVE😎', userProfileInfo: '' }));
+    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userProfileInfo: '안녕' }));
+    await assertFails(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새 이름😎' }));
+    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새이름' }));
   });
 });

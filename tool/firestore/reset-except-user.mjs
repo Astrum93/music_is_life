@@ -10,6 +10,7 @@
 //   - UserInfo/{uid}, UserPrivate/{uid} 문서 (하위 컬렉션은 지운다. 예: UserPlayList)
 //     UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)도 지운다. (앱이 더 이상 쓰지 않음)
 //   - UserFriends/{uid} 문서 (빈 목록으로 비운다. 팔로우가 update()라 문서가 있어야 한다)
+//   - usernames/{이름} 중 그 계정의 닉네임 선점 문서
 // 나머지 Firestore 문서, 다른 Auth 사용자, Storage 파일(앱이 Storage를 쓰지 않으므로 전부)은 모두 지운다.
 //
 // --apply 전에 반드시 `npm run backup`을 먼저 돌린다.
@@ -63,6 +64,8 @@ for (const col of await db.listCollections()) {
         deleteSubcollections.push(sub);
         console.log(`  - ${col.id}/${uid}/${sub.id}: 하위 컬렉션 ${n}개 문서 삭제`);
       }
+    } else if (col.id === 'usernames' && (await ref.get()).data()?.uid === uid) {
+      kept++; // 남길 계정의 닉네임 선점 문서
     } else if (ref.id === uid && RESET_DOCS[col.id]) {
       kept++;
       resetRefs.push(ref);

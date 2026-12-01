@@ -18,6 +18,12 @@ mixin _$UserProfile {
   String get userName;
   String get introduction;
 
+  /// 남긴 이야기 수. 게시물을 쓸 때 함께 1 늘린다. (칭호 계산)
+  int get storyCount;
+
+  /// 첫 이야기를 남긴 때 (D+일수 계산). 아직 없으면 null.
+  DateTime? get firstStoryAt;
+
   /// 프로필 대표곡. 설정하지 않았으면 null.
   ProfileTrack? get track;
 
@@ -38,16 +44,20 @@ mixin _$UserProfile {
                 other.userName == userName) &&
             (identical(other.introduction, introduction) ||
                 other.introduction == introduction) &&
+            (identical(other.storyCount, storyCount) ||
+                other.storyCount == storyCount) &&
+            (identical(other.firstStoryAt, firstStoryAt) ||
+                other.firstStoryAt == firstStoryAt) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, uid, userName, introduction, track);
+  int get hashCode => Object.hash(runtimeType, uid, userName, introduction,
+      storyCount, firstStoryAt, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, track: $track)';
   }
 }
 
@@ -58,7 +68,12 @@ abstract mixin class $UserProfileCopyWith<$Res> {
       _$UserProfileCopyWithImpl;
   @useResult
   $Res call(
-      {String uid, String userName, String introduction, ProfileTrack? track});
+      {String uid,
+      String userName,
+      String introduction,
+      int storyCount,
+      DateTime? firstStoryAt,
+      ProfileTrack? track});
 
   $ProfileTrackCopyWith<$Res>? get track;
 }
@@ -78,6 +93,8 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
     Object? uid = null,
     Object? userName = null,
     Object? introduction = null,
+    Object? storyCount = null,
+    Object? firstStoryAt = freezed,
     Object? track = freezed,
   }) {
     return _then(_self.copyWith(
@@ -93,6 +110,14 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
           ? _self.introduction
           : introduction // ignore: cast_nullable_to_non_nullable
               as String,
+      storyCount: null == storyCount
+          ? _self.storyCount
+          : storyCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      firstStoryAt: freezed == firstStoryAt
+          ? _self.firstStoryAt
+          : firstStoryAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable
@@ -209,15 +234,15 @@ extension UserProfilePatterns on UserProfile {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
     TResult Function(String uid, String userName, String introduction,
-            ProfileTrack? track)?
+            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(
-            _that.uid, _that.userName, _that.introduction, _that.track);
+        return $default(_that.uid, _that.userName, _that.introduction,
+            _that.storyCount, _that.firstStoryAt, _that.track);
       case _:
         return orElse();
     }
@@ -239,14 +264,14 @@ extension UserProfilePatterns on UserProfile {
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
     TResult Function(String uid, String userName, String introduction,
-            ProfileTrack? track)
+            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile():
-        return $default(
-            _that.uid, _that.userName, _that.introduction, _that.track);
+        return $default(_that.uid, _that.userName, _that.introduction,
+            _that.storyCount, _that.firstStoryAt, _that.track);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -267,14 +292,14 @@ extension UserProfilePatterns on UserProfile {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(String uid, String userName, String introduction,
-            ProfileTrack? track)?
+            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(
-            _that.uid, _that.userName, _that.introduction, _that.track);
+        return $default(_that.uid, _that.userName, _that.introduction,
+            _that.storyCount, _that.firstStoryAt, _that.track);
       case _:
         return null;
     }
@@ -288,6 +313,8 @@ class _UserProfile implements UserProfile {
       {required this.uid,
       required this.userName,
       this.introduction = '',
+      this.storyCount = 0,
+      this.firstStoryAt,
       this.track});
 
   @override
@@ -297,6 +324,15 @@ class _UserProfile implements UserProfile {
   @override
   @JsonKey()
   final String introduction;
+
+  /// 남긴 이야기 수. 게시물을 쓸 때 함께 1 늘린다. (칭호 계산)
+  @override
+  @JsonKey()
+  final int storyCount;
+
+  /// 첫 이야기를 남긴 때 (D+일수 계산). 아직 없으면 null.
+  @override
+  final DateTime? firstStoryAt;
 
   /// 프로필 대표곡. 설정하지 않았으면 null.
   @override
@@ -320,16 +356,20 @@ class _UserProfile implements UserProfile {
                 other.userName == userName) &&
             (identical(other.introduction, introduction) ||
                 other.introduction == introduction) &&
+            (identical(other.storyCount, storyCount) ||
+                other.storyCount == storyCount) &&
+            (identical(other.firstStoryAt, firstStoryAt) ||
+                other.firstStoryAt == firstStoryAt) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, uid, userName, introduction, track);
+  int get hashCode => Object.hash(runtimeType, uid, userName, introduction,
+      storyCount, firstStoryAt, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, track: $track)';
   }
 }
 
@@ -342,7 +382,12 @@ abstract mixin class _$UserProfileCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String uid, String userName, String introduction, ProfileTrack? track});
+      {String uid,
+      String userName,
+      String introduction,
+      int storyCount,
+      DateTime? firstStoryAt,
+      ProfileTrack? track});
 
   @override
   $ProfileTrackCopyWith<$Res>? get track;
@@ -363,6 +408,8 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
     Object? uid = null,
     Object? userName = null,
     Object? introduction = null,
+    Object? storyCount = null,
+    Object? firstStoryAt = freezed,
     Object? track = freezed,
   }) {
     return _then(_UserProfile(
@@ -378,6 +425,14 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
           ? _self.introduction
           : introduction // ignore: cast_nullable_to_non_nullable
               as String,
+      storyCount: null == storyCount
+          ? _self.storyCount
+          : storyCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      firstStoryAt: freezed == firstStoryAt
+          ? _self.firstStoryAt
+          : firstStoryAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable
