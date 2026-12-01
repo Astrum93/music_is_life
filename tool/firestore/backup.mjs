@@ -3,14 +3,12 @@
 // 사용법:
 //   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run backup
 //
-// 결과는 tool/firestore/backups/에 저장된다. 개인정보가 들어 있으므로 git에 올리지 않는다.
+// 결과는 저장소 밖의 백업 폴더(lib/paths.mjs의 backupDir)에 저장된다. 개인정보가 들어 있다.
 import { mkdirSync, writeFileSync, chmodSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { db, auth, dumpCollection } from './lib/admin.mjs';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = join(here, 'backups');
+import { backupDir } from './lib/paths.mjs';
+const outDir = backupDir;
 mkdirSync(outDir, { recursive: true, mode: 0o700 });
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');

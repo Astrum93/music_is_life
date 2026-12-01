@@ -14,13 +14,13 @@
 // 나머지 Firestore 문서, 다른 Auth 사용자, Storage 파일(앱이 Storage를 쓰지 않으므로 전부)은 모두 지운다.
 //
 // --apply 전에 반드시 `npm run backup`을 먼저 돌린다.
-// Storage는 backup에 들어가지 않으므로 --apply 때 지우기 전에 backups/storage-<시각>/에 내려받는다.
+// Storage는 backup에 들어가지 않으므로 --apply 때 지우기 전에 <백업 폴더>/storage-<시각>/에 내려받는다.
 import { mkdirSync, chmodSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { getStorage } from 'firebase-admin/storage';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db, auth } from './lib/admin.mjs';
+import { backupDir } from './lib/paths.mjs';
 
 const BUCKET = 'musicislife-naspace.appspot.com';
 const KEEP_DOCS = ['UserInfo', 'UserPrivate'];
@@ -106,10 +106,9 @@ if (!apply) {
 }
 
 // ---- 실행 ----
-const here = dirname(fileURLToPath(import.meta.url));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 if (!skipStorage) {
-const storageDir = join(here, 'backups', `storage-${stamp}`);
+const storageDir = join(backupDir, `storage-${stamp}`);
 mkdirSync(storageDir, { recursive: true, mode: 0o700 });
 console.log(`\nStorage 내려받는 중 → ${storageDir}`);
 for (const [i, f] of files.entries()) {
