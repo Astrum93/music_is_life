@@ -99,7 +99,7 @@ flutter:
     # Config
     - assets/config/.env
 
-  # 디자인 토큰 글꼴 (lib/core/theme/tokens/app_typography.dart), 둘 다 SIL OFL 1.1
+  # 디자인 토큰 글꼴 (lib/presentation/core/themes/tokens/app_typography.dart), 둘 다 SIL OFL 1.1
   fonts:
     - family: Pretendard
       fonts:

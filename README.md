@@ -99,7 +99,7 @@
   <img src="docs/readme/design.png" width="830" alt="색: 바탕·카드·글자·강조·칭호·기록 중, 글꼴: Pretendard와 Bricolage Grotesque">
 </p>
 
-색·글자·간격·모서리는 디자인 토큰(`lib/core/theme/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/core/widgets/components/`에 있어요.
+색·글자·간격·모서리는 디자인 토큰(`lib/presentation/core/themes/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/presentation/core/widgets/`에 있어요.
 
 ## 기술 스택
 
@@ -111,17 +111,19 @@
 | 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
 | 테스트 | flutter_test · fake_cloud_firestore |
 
-기능마다 `domain / data / presentation`으로 나눈 클린 아키텍처예요. 자세한 내용은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있어요.
+`domain / data / presentation` 3계층으로 나눈 클린 아키텍처예요. 화면 코드는 큰 화면마다 `controllers / bindings / widgets`로 나눴어요. 자세한 내용은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있어요.
 
 ```
 lib/
-├── core/           # 테마·디자인 토큰, 공용 컴포넌트, 라우터, Result/Failure
-└── features/
-    ├── auth/       # 웰컴·로그인·회원가입
-    ├── contents/   # 이야기(게시물)·라운지
-    ├── home/       # 홈 피드
-    ├── profile/    # 내 일기장(마이페이지)
-    └── search/ · messenger/ · friends/ · music/
+├── common/         # Result/Failure (모든 계층이 쓰는 공용 코드)
+├── config/         # 전역 의존성 등록
+├── routing/        # 라우트·로그인 미들웨어
+├── domain/         # Entity, Repository 인터페이스
+├── data/           # Repository 구현 (Firebase·Spotify·YouTube), 매퍼
+└── presentation/
+    ├── core/       # 테마·디자인 토큰, 공용 컴포넌트, 공유 Controller
+    └── auth/ · main/ · home/ · search/ · lounge/ · messenger/
+        my_page/ · friends/ · content/ · music/
 ```
 
 README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이 바뀌면 `flutter test tool/readme --update-goldens`로 다시 만들 수 있어요.

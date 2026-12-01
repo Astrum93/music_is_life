@@ -6,18 +6,18 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
-import 'package:music_is_life/core/result/result.dart';
-import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/common/result.dart';
+import 'package:music_is_life/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/chat.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 예시 앨범 커버 (tool/readme/covers/*.jpg). 주소는 가짜 HTTP 클라이언트가 파일로 돌려준다.
 abstract final class Covers {

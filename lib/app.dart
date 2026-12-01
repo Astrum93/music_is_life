@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/core/di/initial_binding.dart';
-import 'package:music_is_life/core/router/app_pages.dart';
-import 'package:music_is_life/core/theme/app_theme.dart';
+import 'package:music_is_life/config/dependencies.dart';
+import 'package:music_is_life/routing/app_pages.dart';
+import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 
 /// 앱 루트: 테마, 전역 의존성(InitialBinding), 라우트(AppPages)
 class MusicIsLifeApp extends StatelessWidget {
