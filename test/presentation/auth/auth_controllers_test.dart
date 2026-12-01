@@ -84,7 +84,18 @@ void main() {
       expect(controller.validateName('a'), isNotNull);
       expect(controller.validateName(' a '), isNotNull);
       expect(controller.validateName('뮤직러버'), isNull);
-      expect(controller.validateName('뮤직/러버'), isNotNull);
+    });
+
+    test('이름은 한글·영문 대소문자·숫자만, 15자까지 쓸 수 있다', () {
+      final controller = JoinController(repository);
+
+      expect(controller.validateName('퇴근길DJ'), isNull);
+      expect(controller.validateName('Music2Life'), isNull);
+      expect(controller.validateName('가' * 15), isNull);
+      expect(controller.validateName('가' * 16), isNotNull);
+      for (final bad in ['뮤직 러버', '뮤직/러버', 'NA😎', 'na_na', 'ㄱㄴㄷ', '뮤직!']) {
+        expect(controller.validateName(bad), isNotNull, reason: bad);
+      }
     });
 
     test('전화번호는 000-0000-0000 형식이어야 한다', () {

@@ -19,11 +19,16 @@ class JoinController extends GetxController {
 
   static final _phonePattern = RegExp(r'^\d{2,3}-\d{3,4}-\d{4}$');
 
+  /// 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자. 보안 규칙(firestore.rules)도 같은 규칙을 검사한다.
+  /// 닉네임은 usernames/{이름} 문서 ID가 되므로 공백·기호를 받지 않는다.
+  static final namePattern = RegExp(r'^[가-힣a-zA-Z0-9]{2,15}$');
+  static const nameMaxLength = 15;
+
   String? validateName(String? value) {
     final v = value?.trim() ?? '';
     if (v.length < 2) return '이름을 2자 이상 입력해 주세요.';
-    // 이름이 닉네임 선점 문서(usernames/{이름})의 ID가 되므로 경로 구분자는 쓸 수 없다.
-    if (v.contains('/')) return '이름에 / 는 쓸 수 없어요.';
+    if (v.length > nameMaxLength) return '이름은 $nameMaxLength자까지 쓸 수 있어요.';
+    if (!namePattern.hasMatch(v)) return '이름은 한글, 영문, 숫자만 쓸 수 있어요.';
     return null;
   }
 

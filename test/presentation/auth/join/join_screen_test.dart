@@ -105,6 +105,16 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
   });
 
+  testWidgets('이름 칸은 공백·기호·이모지를 걸러내고 15자까지만 받는다', (tester) async {
+    await _pump(tester);
+
+    await tester.enterText(_field(0), '뮤직 러버!😎');
+    expect(find.text('뮤직러버'), findsOneWidget);
+
+    await tester.enterText(_field(0), 'a' * 20);
+    expect(find.text('a' * 15), findsOneWidget);
+  });
+
   testWidgets('휴대전화를 숫자만 입력해도 하이픈을 넣어 보여주고 그대로 가입한다', (tester) async {
     final repository = await _pump(tester);
 

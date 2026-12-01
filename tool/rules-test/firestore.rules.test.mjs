@@ -273,4 +273,22 @@ describe('usernames', () => {
     await assertFails(deleteDoc(doc(as(EVE), 'usernames', 'alice')));
     await assertSucceeds(deleteDoc(doc(as(ALICE), 'usernames', 'alice')));
   });
+
+  test('닉네임은 한글·영문·숫자 2~15자만 쓸 수 있다', async () => {
+    await assertSucceeds(signUp(EVE, '이브Eve2'));
+  });
+
+  for (const bad of ['이 브', 'eve😎', 'e', 'e'.repeat(16), 'ㅇㅂ']) {
+    test(`규칙에 맞지 않는 닉네임은 가입할 수 없다: "${bad}"`, async () => {
+      await assertFails(signUp(EVE, bad));
+    });
+  }
+
+  test('규칙 이전의 이름(이모지)도 이름을 바꾸지 않으면 프로필을 고칠 수 있다', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'UserInfo', EVE), { uid: EVE, userName: 'EVE😎', userProfileInfo: '' }));
+    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userProfileInfo: '안녕' }));
+    await assertFails(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새 이름😎' }));
+    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새이름' }));
+  });
 });
