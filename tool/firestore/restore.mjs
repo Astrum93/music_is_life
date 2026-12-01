@@ -1,8 +1,8 @@
 // backup.mjs로 만든 백업 파일로 Firestore를 되돌린다.
 //
 // 사용법:
-//   GOOGLE_APPLICATION_CREDENTIALS=... node restore.mjs backups/backup-XXXX.json            # dry-run
-//   GOOGLE_APPLICATION_CREDENTIALS=... node restore.mjs backups/backup-XXXX.json --apply    # 실제 복원
+//   GOOGLE_APPLICATION_CREDENTIALS=... node restore.mjs ../../../firestore_backups/music_is_life/backup-XXXX.json            # dry-run
+//   GOOGLE_APPLICATION_CREDENTIALS=... node restore.mjs ../../../firestore_backups/music_is_life/backup-XXXX.json --apply    # 실제 복원
 //
 // 동작: 백업에 있는 컬렉션(UserInfo 등)의 현재 문서를 모두 지운 뒤 백업 내용을 그대로 다시 쓴다.
 // 백업 이후 새로 생긴 문서도 지워지므로 주의한다. Auth 계정은 복원하지 않는다.
