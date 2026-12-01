@@ -86,9 +86,8 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final all = _contents.allContents.toList();
-      final stats = StoryStats(all);
-      final stories = all.where((c) => c.track != null).toList();
+      final stories =
+          _contents.recentContents.where((c) => c.track != null).toList();
       final now = DateTime.now();
 
       if (stories.isEmpty) {
@@ -107,13 +106,16 @@ class _LoungeFeedState extends State<_LoungeFeed> {
             scrollDirection: Axis.vertical,
             padEnds: false,
             itemCount: stories.length,
-            onPageChanged: (i) => setState(() => _current = i),
+            onPageChanged: (i) {
+              setState(() => _current = i);
+              // 끝에서 세 번째 카드에 오면 다음 게시물을 미리 불러온다.
+              if (i >= stories.length - 3) _contents.loadMoreFeed();
+            },
             itemBuilder: (context, index) => Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 16, 10),
               child: LoungeStoryPage(
                 key: ValueKey(stories[index].id),
                 content: stories[index],
-                stats: stats,
                 now: now,
               ),
             ),

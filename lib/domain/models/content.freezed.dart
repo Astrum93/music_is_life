@@ -29,6 +29,10 @@ mixin _$Content {
 
   /// 좋아요를 누른 사용자 uid
   List<String> get likedBy;
+
+  /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+  /// 저장하기 전의 예전 게시물은 0이다.
+  int get storyNumber;
   ContentTrack? get track;
 
   /// Create a copy of Content
@@ -56,6 +60,8 @@ mixin _$Content {
                 other.createdAt == createdAt) &&
             const DeepCollectionEquality().equals(other.hashTags, hashTags) &&
             const DeepCollectionEquality().equals(other.likedBy, likedBy) &&
+            (identical(other.storyNumber, storyNumber) ||
+                other.storyNumber == storyNumber) &&
             (identical(other.track, track) || other.track == track));
   }
 
@@ -71,11 +77,12 @@ mixin _$Content {
       createdAt,
       const DeepCollectionEquality().hash(hashTags),
       const DeepCollectionEquality().hash(likedBy),
+      storyNumber,
       track);
 
   @override
   String toString() {
-    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, track: $track)';
+    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, storyNumber: $storyNumber, track: $track)';
   }
 }
 
@@ -94,6 +101,7 @@ abstract mixin class $ContentCopyWith<$Res> {
       DateTime createdAt,
       List<String> hashTags,
       List<String> likedBy,
+      int storyNumber,
       ContentTrack? track});
 
   $ContentTrackCopyWith<$Res>? get track;
@@ -120,6 +128,7 @@ class _$ContentCopyWithImpl<$Res> implements $ContentCopyWith<$Res> {
     Object? createdAt = null,
     Object? hashTags = null,
     Object? likedBy = null,
+    Object? storyNumber = null,
     Object? track = freezed,
   }) {
     return _then(_self.copyWith(
@@ -159,6 +168,10 @@ class _$ContentCopyWithImpl<$Res> implements $ContentCopyWith<$Res> {
           ? _self.likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      storyNumber: null == storyNumber
+          ? _self.storyNumber
+          : storyNumber // ignore: cast_nullable_to_non_nullable
+              as int,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable
@@ -284,6 +297,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)?
         $default, {
     required TResult orElse(),
@@ -301,6 +315,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         return orElse();
@@ -332,6 +347,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)
         $default,
   ) {
@@ -348,6 +364,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         throw StateError('Unexpected subclass');
@@ -378,6 +395,7 @@ extension ContentPatterns on Content {
             DateTime createdAt,
             List<String> hashTags,
             List<String> likedBy,
+            int storyNumber,
             ContentTrack? track)?
         $default,
   ) {
@@ -394,6 +412,7 @@ extension ContentPatterns on Content {
             _that.createdAt,
             _that.hashTags,
             _that.likedBy,
+            _that.storyNumber,
             _that.track);
       case _:
         return null;
@@ -414,6 +433,7 @@ class _Content extends Content {
       required this.createdAt,
       final List<String> hashTags = const <String>[],
       final List<String> likedBy = const <String>[],
+      this.storyNumber = 0,
       this.track})
       : _hashTags = hashTags,
         _likedBy = likedBy,
@@ -458,6 +478,11 @@ class _Content extends Content {
     return EqualUnmodifiableListView(_likedBy);
   }
 
+  /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+  /// 저장하기 전의 예전 게시물은 0이다.
+  @override
+  @JsonKey()
+  final int storyNumber;
   @override
   final ContentTrack? track;
 
@@ -487,6 +512,8 @@ class _Content extends Content {
                 other.createdAt == createdAt) &&
             const DeepCollectionEquality().equals(other._hashTags, _hashTags) &&
             const DeepCollectionEquality().equals(other._likedBy, _likedBy) &&
+            (identical(other.storyNumber, storyNumber) ||
+                other.storyNumber == storyNumber) &&
             (identical(other.track, track) || other.track == track));
   }
 
@@ -502,11 +529,12 @@ class _Content extends Content {
       createdAt,
       const DeepCollectionEquality().hash(_hashTags),
       const DeepCollectionEquality().hash(_likedBy),
+      storyNumber,
       track);
 
   @override
   String toString() {
-    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, track: $track)';
+    return 'Content(id: $id, authorUid: $authorUid, authorName: $authorName, title: $title, body: $body, imageUrl: $imageUrl, createdAt: $createdAt, hashTags: $hashTags, likedBy: $likedBy, storyNumber: $storyNumber, track: $track)';
   }
 }
 
@@ -526,6 +554,7 @@ abstract mixin class _$ContentCopyWith<$Res> implements $ContentCopyWith<$Res> {
       DateTime createdAt,
       List<String> hashTags,
       List<String> likedBy,
+      int storyNumber,
       ContentTrack? track});
 
   @override
@@ -553,6 +582,7 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
     Object? createdAt = null,
     Object? hashTags = null,
     Object? likedBy = null,
+    Object? storyNumber = null,
     Object? track = freezed,
   }) {
     return _then(_Content(
@@ -592,6 +622,10 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
           ? _self._likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      storyNumber: null == storyNumber
+          ? _self.storyNumber
+          : storyNumber // ignore: cast_nullable_to_non_nullable
+              as int,
       track: freezed == track
           ? _self.track
           : track // ignore: cast_nullable_to_non_nullable

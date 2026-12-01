@@ -39,10 +39,17 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> stories;
 
   @override
-  Stream<List<Content>> watchAll() => Stream.value(stories);
+  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(stories);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) =>
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
       Stream.value(stories.where((s) => s.authorUid == authorUid).toList());
 
   @override
@@ -138,11 +145,14 @@ void main() {
   tearDown(Get.reset);
 
   group('미니 프로필', () {
-    const other = UserProfile(
+    // 기록 수·D+는 프로필에 저장된 값으로 보여 준다. (이야기 1개, 나흘 전이 DAY 1)
+    final other = UserProfile(
       uid: 'other',
       userName: '여름바다',
       introduction: '여름 바다에서 들은 노래를 모아요.',
-      track: ProfileTrack(
+      storyCount: 1,
+      firstStoryAt: DateTime.now().subtract(const Duration(days: 4)),
+      track: const ProfileTrack(
           id: 't', name: '파도 소리', artistsName: '해변의 오후', imageUrl: ''),
     );
 

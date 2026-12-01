@@ -23,6 +23,10 @@ abstract class Content with _$Content {
 
     /// 좋아요를 누른 사용자 uid
     @Default(<String>[]) List<String> likedBy,
+
+    /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.
+    /// 저장하기 전의 예전 게시물은 0이다.
+    @Default(0) int storyNumber,
     ContentTrack? track,
   }) = _Content;
 

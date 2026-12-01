@@ -21,13 +21,20 @@ class _FakeContentsRepository implements ContentsRepository {
   final _all = StreamController<List<Content>>.broadcast();
 
   @override
-  Stream<List<Content>> watchAll() async* {
+  Stream<List<Content>> watchRecent({int limit = 20}) async* {
     yield _stories;
     yield* _all.stream;
   }
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) => const Stream.empty();
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
 
   @override
   Future<Result<void>> setLiked(
@@ -86,8 +93,12 @@ class _FakeFriendsRepository implements FriendsRepository {
 }
 
 Content _story(String id, DateTime at,
-        {ContentTrack? track, List<String> tags = const [], int likes = 0}) =>
+        {ContentTrack? track,
+        List<String> tags = const [],
+        int likes = 0,
+        int storyNumber = 0}) =>
     Content(
+      storyNumber: storyNumber,
       id: id,
       authorUid: 'night_neon',
       authorName: 'night_neon',
@@ -127,7 +138,7 @@ void main() {
   testWidgets('작성자·순번, SIDE B 곡 정보, SIDE A 본문 전체와 해시태그를 보여준다', (tester) async {
     final first = _story('s1', DateTime(2026, 11, 1));
     final second = _story('s2', DateTime(2026, 11, 20),
-        track: _track, tags: const ['새벽', '', '위로'], likes: 3);
+        track: _track, tags: const ['새벽', '', '위로'], likes: 3, storyNumber: 2);
     await _pump(tester, [second, first], second);
 
     expect(tester.takeException(), isNull);

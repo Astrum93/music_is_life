@@ -18,12 +18,10 @@ class LoungeStoryPage extends StatelessWidget {
   const LoungeStoryPage({
     super.key,
     required this.content,
-    required this.stats,
     required this.now,
   });
 
   final Content content;
-  final StoryStats stats;
   final DateTime now;
 
   ContentsController get _contents => Get.find<ContentsController>();
@@ -90,9 +88,9 @@ class LoungeStoryPage extends StatelessWidget {
                         name: content.authorName,
                         avatar:
                             networkImageOrNull(snapshot.data?.track?.imageUrl),
-                        storyIndex: stats.indexOf(content),
-                        dayCount: stats.dayCountOf(content.authorUid, now),
-                        tier: stats.tierOf(content.authorUid),
+                        storyIndex: storyIndexOf(content),
+                        dayCount: snapshot.data.dayCount(now),
+                        tier: snapshot.data.tier,
                         onImage: true,
                         trailing: isMine
                             ? null

@@ -15,9 +15,13 @@ import 'package:music_is_life/presentation/core/controllers/friends_controller.d
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
-UserProfile _person(String uid, String name, {String? song}) => UserProfile(
+UserProfile _person(String uid, String name,
+        {String? song, int storyCount = 0, DateTime? firstStoryAt}) =>
+    UserProfile(
       uid: uid,
       userName: name,
+      storyCount: storyCount,
+      firstStoryAt: firstStoryAt,
       track: song == null
           ? null
           : ProfileTrack(id: uid, name: song, artistsName: '가수', imageUrl: ''),
@@ -26,7 +30,11 @@ UserProfile _person(String uid, String name, {String? song}) => UserProfile(
 final _people = [
   _person('me', '정민'),
   _person('a', '노을빛', song: '해 질 녘'),
-  _person('b', '여름바다', song: '파도 소리'),
+  // 기록 수·D+는 프로필에 저장된 값으로 보여 준다. (이야기 3개, 열흘 전이 DAY 1)
+  _person('b', '여름바다',
+      song: '파도 소리',
+      storyCount: 3,
+      firstStoryAt: DateTime.now().subtract(const Duration(days: 10))),
   _person('c', '반짝'),
 ];
 
@@ -77,7 +85,7 @@ class _FakeFriends implements FriendsRepository {
 
 class _FakeContents implements ContentsRepository {
   @override
-  Stream<List<Content>> watchAll() => Stream.value([
+  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value([
         for (var i = 0; i < 3; i++)
           Content(
             id: 'b$i',
@@ -91,7 +99,14 @@ class _FakeContents implements ContentsRepository {
       ]);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) => const Stream.empty();
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

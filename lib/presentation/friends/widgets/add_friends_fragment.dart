@@ -6,8 +6,8 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/core/widgets/recent_stories_builder.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
-import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
@@ -171,7 +171,6 @@ class FriendCandidateCard extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     final friends = Get.find<FriendsController>();
-    final contents = Get.find<ContentsController>();
     return Material(
       color: c.surface,
       borderRadius: AppRadius.borderL,
@@ -180,84 +179,86 @@ class FriendCandidateCard extends StatelessWidget {
         borderRadius: AppRadius.borderL,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.m),
-          child: Obx(() {
-            final stats = StoryStats(contents.allContents.toList());
-            final stories = stats.storiesOf(profile.uid);
-            final count = stories.length;
-            final tier = stats.tierOf(profile.uid);
-            final days = stats.dayCountOf(profile.uid, DateTime.now());
-            final isFriend = friends.relations.value.isFriend(profile.uid);
-            final track = profile.track;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    AlbumArt(
-                        image: networkImageOrNull(track?.imageUrl),
-                        size: 48,
-                        radius: 13),
-                    const SizedBox(width: AppSpacing.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(profile.userName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: t.titleMedium),
-                              ),
-                              if (tier != null) ...[
-                                const SizedBox(width: 6),
-                                TierBadge(tier),
+          // 기록 수·칭호·D+는 프로필에 저장된 값, 스펙트럼은 최근 이야기로 그린다.
+          child: RecentStoriesBuilder(
+            uid: profile.uid,
+            builder: (context, stories) => Obx(() {
+              final count = profile.storyCount;
+              final tier = profile.tier;
+              final days = profile.dayCount(DateTime.now());
+              final isFriend = friends.relations.value.isFriend(profile.uid);
+              final track = profile.track;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      AlbumArt(
+                          image: networkImageOrNull(track?.imageUrl),
+                          size: 48,
+                          radius: 13),
+                      const SizedBox(width: AppSpacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(profile.userName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.titleMedium),
+                                ),
+                                if (tier != null) ...[
+                                  const SizedBox(width: 6),
+                                  TierBadge(tier),
+                                ],
                               ],
-                            ],
-                          ),
-                          Text(
-                            count > 0
-                                ? '${formatDayCount(days)} · 이야기 ${formatCount(count)}개'
-                                : track != null
-                                    ? '♪ ${track.name} · ${track.artistsName}'
-                                    : '아직 남긴 이야기가 없어요',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.labelMedium
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                        ],
+                            ),
+                            Text(
+                              count > 0
+                                  ? '${formatDayCount(days)} · 이야기 ${formatCount(count)}개'
+                                  : track != null
+                                      ? '♪ ${track.name} · ${track.artistsName}'
+                                      : '아직 남긴 이야기가 없어요',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.labelMedium
+                                  ?.copyWith(fontWeight: FontWeight.w400),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.s),
-                    FilledButton(
-                      onPressed: isFriend ? null : () => _add(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 34),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadius.borderS),
-                        disabledBackgroundColor: c.background,
-                        disabledForegroundColor: c.textSecondary,
-                        textStyle: t.labelLarge?.copyWith(fontSize: 13),
+                      const SizedBox(width: AppSpacing.s),
+                      FilledButton(
+                        onPressed: isFriend ? null : () => _add(context),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 34),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: const RoundedRectangleBorder(
+                              borderRadius: AppRadius.borderS),
+                          disabledBackgroundColor: c.background,
+                          disabledForegroundColor: c.textSecondary,
+                          textStyle: t.labelLarge?.copyWith(fontSize: 13),
+                        ),
+                        child: Text(isFriend ? '친구' : '친구 추가'),
                       ),
-                      child: Text(isFriend ? '친구' : '친구 추가'),
+                    ],
+                  ),
+                  if (count > 0) ...[
+                    const SizedBox(height: 10),
+                    LifeSpectrum(
+                      colors: [for (final s in stories) spectrumColorOf(s)],
+                      height: 10,
+                      radius: 4,
+                      semanticLabel: '${profile.userName}님의 인생 스펙트럼',
                     ),
                   ],
-                ),
-                if (count > 0) ...[
-                  const SizedBox(height: 10),
-                  LifeSpectrum(
-                    colors: [for (final s in stories) spectrumColorOf(s)],
-                    height: 10,
-                    radius: 4,
-                    semanticLabel: '${profile.userName}님의 인생 스펙트럼',
-                  ),
                 ],
-              ],
-            );
-          }),
+              );
+            }),
+          ),
         ),
       ),
     );

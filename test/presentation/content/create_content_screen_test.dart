@@ -16,10 +16,17 @@ class _FakeContentsRepository implements ContentsRepository {
   final created = <NewContent>[];
 
   @override
-  Stream<List<Content>> watchAll() => Stream.value(const []);
+  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(const []);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid) =>
+  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+
+  @override
+  Future<Result<List<Content>>> fetchAll() async =>
+      Success(await watchRecent().first);
+
+  @override
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
       Stream.value(const []);
 
   @override

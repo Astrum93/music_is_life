@@ -19,7 +19,9 @@ class AppSearchController extends GetxController {
   final contentResults = <Content>[].obs;
 
   List<UserProfile> _allUsers = const [];
-  List<Content> _allContents = const [];
+
+  /// 화면을 열 때 한 번 읽은 모든 게시물. 사용자 카드의 기록·스펙트럼도 이것으로 계산한다.
+  final allContents = <Content>[].obs;
   String _keyword = '';
 
   @override
@@ -31,7 +33,9 @@ class AppSearchController extends GetxController {
   Future<void> load() async {
     final users = await _profileRepository.fetchAllProfiles();
     if (users case Success(:final value)) _allUsers = value;
-    _allContents = await _contentsRepository.watchAll().first;
+    // Firestore는 '중간 글자 포함' 검색을 못 해서, 검색 화면을 열 때만 한 번 전체를 읽는다. (실시간 아님)
+    final contents = await _contentsRepository.fetchAll();
+    if (contents case Success(:final value)) allContents.assignAll(value);
     search(_keyword);
   }
 
@@ -46,6 +50,6 @@ class AppSearchController extends GetxController {
     userResults.assignAll(
         _allUsers.where((u) => u.userName.toLowerCase().contains(k)));
     contentResults.assignAll(
-        _allContents.where((c) => c.title.toLowerCase().contains(k)));
+        allContents.where((c) => c.title.toLowerCase().contains(k)));
   }
 }

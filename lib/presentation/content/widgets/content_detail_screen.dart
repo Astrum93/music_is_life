@@ -42,10 +42,13 @@ class ContentDetailScreen extends StatelessWidget {
           builder: (context) => Scaffold(
             body: SafeArea(
               child: Obx(() {
-                final all = _contents.allContents.toList();
-                final current =
-                    all.firstWhereOrNull((c) => c.id == content.id) ?? content;
-                final stats = StoryStats(all.isEmpty ? [current] : all);
+                // 공감 수가 바뀌면 다시 그리도록 피드·내 게시물에서 최신 값을 찾는다.
+                final current = [
+                      ..._contents.recentContents,
+                      ..._contents.hotContents,
+                      ..._contents.myContents,
+                    ].firstWhereOrNull((c) => c.id == content.id) ??
+                    content;
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                   children: [
@@ -56,10 +59,9 @@ class ContentDetailScreen extends StatelessWidget {
                         name: current.authorName,
                         avatar:
                             networkImageOrNull(snapshot.data?.track?.imageUrl),
-                        storyIndex: stats.indexOf(current),
-                        dayCount:
-                            stats.dayCountOf(current.authorUid, DateTime.now()),
-                        tier: stats.tierOf(current.authorUid),
+                        storyIndex: storyIndexOf(current),
+                        dayCount: snapshot.data.dayCount(DateTime.now()),
+                        tier: snapshot.data.tier,
                         trailing: current.authorUid == _contents.uid
                             ? null
                             : FollowButton(uid: current.authorUid),

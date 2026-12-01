@@ -1,8 +1,13 @@
 import 'package:flutter/painting.dart';
 import 'package:music_is_life/presentation/core/widgets/tier_badge.dart';
 import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 게시물 목록에서 작성자별 기록(몇 번째 이야기, 기록 수, DAY 1)을 계산한다.
+///
+/// 목록에 작성자의 게시물이 전부 있을 때만 맞는 값이 나온다. (내 게시물, 검색 화면)
+/// 피드처럼 일부만 읽은 목록에서 다른 사람의 기록은 [ProfileStoryRecord]로 프로필에서 읽는다.
+/// 몇 번째 이야기인지는 게시물에 저장된 storyNumber를 먼저 쓴다.
 ///
 /// 사용자 데이터에 가입일이 없어서, 지금은 첫 이야기를 남긴 날을 DAY 1로 본다.
 /// TODO(redesign): 프로필에 가입일(joinedAt)을 저장하면 그 날짜로 바꾼다.
@@ -22,8 +27,10 @@ class StoryStats {
   final _byAuthor = <String, List<Content>>{};
   final _indexById = <String, int>{};
 
-  /// 작성자의 몇 번째 이야기인지 (1부터)
-  int indexOf(Content content) => _indexById[content.id] ?? 1;
+  /// 작성자의 몇 번째 이야기인지 (1부터). 저장된 storyNumber가 있으면 그 값을 쓴다.
+  int indexOf(Content content) => content.storyNumber > 0
+      ? content.storyNumber
+      : _indexById[content.id] ?? 1;
 
   /// 작성자가 남긴 이야기 수
   int countOf(String authorUid) => _byAuthor[authorUid]?.length ?? 0;
@@ -38,14 +45,30 @@ class StoryStats {
   int dayCountOf(String authorUid, DateTime now) {
     final stories = _byAuthor[authorUid];
     if (stories == null || stories.isEmpty) return 0;
-    return _dateOnly(now)
-            .difference(_dateOnly(stories.first.createdAt))
-            .inDays +
-        1;
+    return dayCountSince(stories.first.createdAt, now);
   }
 }
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// 게시물에 저장된 "몇 번째 이야기" (예전 게시물처럼 값이 없으면 1)
+int storyIndexOf(Content content) =>
+    content.storyNumber > 0 ? content.storyNumber : 1;
+
+/// [first]부터 [now]까지의 날 수. [first] 당일이 D+1이다. [first]가 없으면 0.
+int dayCountSince(DateTime? first, DateTime now) => first == null
+    ? 0
+    : _dateOnly(now).difference(_dateOnly(first)).inDays + 1;
+
+/// 프로필에 저장된 작성자 기록(storyCount·firstStoryAt). 게시물을 쓸 때 함께 갱신된다.
+/// 프로필을 아직 불러오지 못했으면(null) 기록이 없는 것으로 본다.
+extension ProfileStoryRecord on UserProfile? {
+  int get storyCount => this?.storyCount ?? 0;
+
+  Tier? get tier => Tier.fromCount(storyCount);
+
+  int dayCount(DateTime now) => dayCountSince(this?.firstStoryAt, now);
+}
 
 /// 홈 "지금 공감받는 이야기": 곡이 붙은 이야기 중 공감이 많은 순 (같으면 최신순)
 List<Content> pickHotStories(List<Content> contents, {int limit = 10}) {

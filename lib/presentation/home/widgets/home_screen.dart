@@ -5,6 +5,7 @@ import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/core/widgets/recent_stories_builder.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/content/widgets/create_content_screen.dart';
 import 'package:music_is_life/presentation/home/widgets/home_drawer.dart';
@@ -48,14 +49,15 @@ class _HomeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final all = _contents.allContents.toList();
+      final feed = _contents.recentContents.toList();
       final mine = _contents.myContents.toList();
       final me = _home.me.value;
       final now = DateTime.now();
-      final stats = StoryStats(all);
-      final hot = pickHotStories(all);
+      // 내 게시물은 전부 받으므로 내 기록은 목록으로 계산한다.
+      final myStats = StoryStats(mine);
+      final hot = pickHotStories(_contents.hotContents.toList());
       final memory = pickMemory(mine, now);
-      final milestone = pickRecentMilestone(all, stats, now);
+      final milestone = pickRecentMilestone(feed, StoryStats(feed), now);
 
       return ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
@@ -67,14 +69,14 @@ class _HomeBody extends StatelessWidget {
               children: [
                 MyDiaryCard(
                   storyCount: mine.length,
-                  dayCount: stats.dayCountOf(_contents.uid, now),
+                  dayCount: myStats.dayCountOf(_contents.uid, now),
                   onWrite: () => _write(context),
                 ),
                 if (memory != null) ...[
                   const SizedBox(height: AppSpacing.s + 2),
                   MemoryCard(
                     content: memory,
-                    storyIndex: stats.indexOf(memory),
+                    storyIndex: myStats.indexOf(memory),
                     now: now,
                   ),
                 ],
@@ -82,10 +84,13 @@ class _HomeBody extends StatelessWidget {
                   const SizedBox(height: AppSpacing.s + 2),
                   StreamBuilder<UserProfile?>(
                     stream: _contents.watchAuthor(milestone.content.authorUid),
-                    builder: (context, snapshot) => MilestoneCard(
-                      milestone: milestone,
-                      stats: stats,
-                      author: snapshot.data,
+                    builder: (context, snapshot) => RecentStoriesBuilder(
+                      uid: milestone.content.authorUid,
+                      builder: (context, stories) => MilestoneCard(
+                        milestone: milestone,
+                        stories: stories,
+                        author: snapshot.data,
+                      ),
                     ),
                   ),
                 ],
@@ -124,7 +129,6 @@ class _HomeBody extends StatelessWidget {
                   child: HomeStoryCard(
                     key: ValueKey(hot[index].id),
                     content: hot[index],
-                    stats: stats,
                     now: now,
                   ),
                 ),
