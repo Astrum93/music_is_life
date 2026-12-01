@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/chat.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 내 채팅방 목록과 채팅방 화면 상태
 class MessengerController extends GetxController {

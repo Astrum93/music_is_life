@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 상단 검색 (사용자 이름 / 게시물 제목)
 ///

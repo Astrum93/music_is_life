@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 import 'package:music_is_life/features/profile/presentation/profile_controller.dart';
 
 class ProfileBinding extends Bindings {

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/features/music/presentation/screens/content_track_search_screen.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 const _city =
     Track(id: 't1', name: '도시의 불빛', artistsName: '네온 라디오', imageUrl: '');

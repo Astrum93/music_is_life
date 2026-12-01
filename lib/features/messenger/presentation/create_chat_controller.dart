@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/models/chat.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 
 /// 새 채팅방 만들기 화면 상태 (예전 ChatData)
 class CreateChatController extends GetxController {

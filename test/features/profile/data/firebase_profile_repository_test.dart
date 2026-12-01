@@ -2,7 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/features/profile/data/models/user_profile_mapper.dart';
 import 'package:music_is_life/features/profile/data/repositories/firebase_profile_repository.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 void main() {
   const uid = 'u1';

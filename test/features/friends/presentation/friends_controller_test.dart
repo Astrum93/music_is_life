@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 class _FakeFriendsRepository implements FriendsRepository {
   final relations = StreamController<FriendRelations>.broadcast();

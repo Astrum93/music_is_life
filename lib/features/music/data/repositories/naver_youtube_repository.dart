@@ -2,7 +2,7 @@ import 'package:beautiful_soup_dart/beautiful_soup.dart';
 import 'package:http/http.dart' as http;
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
 
 /// 네이버 동영상 검색 결과에서 첫 번째 유튜브 영상을 찾는다.
 ///

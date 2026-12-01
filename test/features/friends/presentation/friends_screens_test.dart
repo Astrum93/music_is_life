@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/friends/presentation/add_friends/add_friends_fragment.dart';
 import 'package:music_is_life/features/friends/presentation/favorites/favorites_fragment.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 UserProfile _person(String uid, String name, {String? song}) => UserProfile(
       uid: uid,

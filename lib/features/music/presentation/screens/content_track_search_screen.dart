@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/features/music/presentation/widgets/spotify_track_search.dart';
 

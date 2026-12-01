@@ -6,12 +6,12 @@ import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/features/music/presentation/screens/playlist_search_screen.dart';
 import 'package:music_is_life/features/music/presentation/widgets/spotify_track_search.dart';
 import 'package:music_is_life/features/music/presentation/widgets/track_player_sheet.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 음악 컬렉션: 나의 인생곡 카드 · 담아 둔 곡 (길게 눌러 인생곡으로, 왼쪽으로 밀어 지우기)
 class MusicCollectionScreen extends StatefulWidget {

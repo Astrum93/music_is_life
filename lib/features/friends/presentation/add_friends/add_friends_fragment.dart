@@ -10,7 +10,7 @@ import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/features/profile/presentation/widgets/mini_profile_sheet.dart';
 
 /// 친구 찾기: [추천 | 이름으로 찾기]

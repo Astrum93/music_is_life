@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:oauth2_client/oauth2_helper.dart';
 import 'package:oauth2_client/spotify_oauth2_client.dart';
 

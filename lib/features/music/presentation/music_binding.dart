@@ -7,7 +7,7 @@ import 'package:music_is_life/features/music/data/repositories/naver_youtube_rep
 import 'package:music_is_life/features/music/data/repositories/spotify_playback_repository.dart';
 import 'package:music_is_life/features/music/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 홈(유튜브 검색)과 마이페이지(마이 뮤직, 대표곡, 게시물 곡 선택)에서 쓰는 음악 의존성
 ///

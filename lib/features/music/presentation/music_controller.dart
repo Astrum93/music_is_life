@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// Spotify 연결·곡 검색·마이 뮤직·대표곡·게시물 곡 선택·재생·유튜브 검색 상태
 class MusicController extends GetxController {

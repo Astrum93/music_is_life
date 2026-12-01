@@ -1,5 +1,5 @@
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 
 /// 게시물 Repository
 abstract interface class ContentsRepository {

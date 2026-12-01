@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 홈(피드·라운지)과 마이페이지(내 게시물·작성)에서 쓰는 게시물 의존성
 class ContentsBinding extends Bindings {

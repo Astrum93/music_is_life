@@ -6,9 +6,9 @@ import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/features/music/presentation/screens/content_track_search_screen.dart';
 

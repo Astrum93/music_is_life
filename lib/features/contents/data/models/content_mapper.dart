@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 
 /// UserContents 문서 필드 이름 (기존 데이터와 호환되도록 예전 이름을 유지)
 abstract final class ContentFields {

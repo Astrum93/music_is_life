@@ -9,7 +9,7 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/music/data/repositories/firebase_playlist_repository.dart';
 import 'package:music_is_life/features/music/data/repositories/naver_youtube_repository.dart';
 import 'package:music_is_life/features/music/data/repositories/spotify_repository.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 import 'package:oauth2_client/access_token_response.dart';
 import 'package:oauth2_client/oauth2_helper.dart';
 import 'package:oauth2_client/spotify_oauth2_client.dart';

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/auth/data/repositories/firebase_auth_repository.dart';
-import 'package:music_is_life/features/auth/domain/entities/sign_up_params.dart';
+import 'package:music_is_life/domain/models/sign_up_params.dart';
 
 void main() {
   late MockFirebaseAuth auth;

@@ -8,7 +8,7 @@ import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
 import 'package:music_is_life/features/messenger/presentation/create_chat_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 새 채팅방: 채팅방 이름 → 함께할 친구 고르기 → [만들기]
 ///

@@ -5,20 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
-import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
-import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/models/auth_user.dart';
+import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
 import 'package:music_is_life/features/auth/presentation/widgets/logout_dialog.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
 import 'package:music_is_life/features/home/presentation/drawer/home_drawer.dart';
 import 'package:music_is_life/features/home/presentation/home_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 import 'package:music_is_life/features/profile/presentation/widgets/mini_profile_sheet.dart';
 
 Content _story(String id, String author, DateTime at, {int likes = 0}) =>

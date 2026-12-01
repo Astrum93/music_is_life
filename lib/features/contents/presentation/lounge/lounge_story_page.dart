@@ -6,12 +6,12 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
 import 'package:music_is_life/features/friends/presentation/widgets/follow_button.dart';
 import 'package:music_is_life/features/music/presentation/widgets/track_player_sheet.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 라운지 몰입형 카드 한 장: 흐린 앨범 배경 · 작성자 · 앨범과 LP · 이야기 · B면 듣기 · 반응
 class LoungeStoryPage extends StatelessWidget {

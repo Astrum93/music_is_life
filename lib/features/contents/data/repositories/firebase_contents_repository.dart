@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/features/contents/data/models/content_mapper.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
 
 class FirebaseContentsRepository implements ContentsRepository {
   FirebaseContentsRepository(this._firestore, {DateTime Function()? now})

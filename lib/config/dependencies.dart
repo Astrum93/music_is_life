@@ -2,16 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/features/auth/data/repositories/firebase_auth_repository.dart';
-import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/features/auth/presentation/session/session_controller.dart';
 import 'package:music_is_life/features/contents/data/repositories/firebase_contents_repository.dart';
-import 'package:music_is_life/features/contents/domain/repositories/contents_repository.dart';
+import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/features/friends/data/repositories/firebase_friends_repository.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/messenger/data/repositories/firebase_messenger_repository.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 import 'package:music_is_life/features/profile/data/repositories/firebase_profile_repository.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 앱 시작 시 한 번 등록하는 전역 의존성.
 ///

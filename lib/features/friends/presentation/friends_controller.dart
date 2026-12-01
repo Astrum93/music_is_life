@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 /// 내 친구·팔로우 관계와 친구 찾기 상태
 class FriendsController extends GetxController {

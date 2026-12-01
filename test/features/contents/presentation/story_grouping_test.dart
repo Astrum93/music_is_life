@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
 
 Content _story(String id, DateTime at) => Content(

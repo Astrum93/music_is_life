@@ -9,11 +9,11 @@ import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
+import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/features/messenger/presentation/messenger_controller.dart';
 import 'package:music_is_life/features/messenger/presentation/screen/chat_bubble_screen.dart';
 import 'package:music_is_life/features/music/presentation/widgets/track_player_sheet.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 메신저: 친구들의 인생곡 · 채팅방 목록
 ///

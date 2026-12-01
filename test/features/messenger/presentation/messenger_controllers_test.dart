@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/models/chat.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 import 'package:music_is_life/features/messenger/presentation/create_chat_controller.dart';
 import 'package:music_is_life/features/messenger/presentation/messenger_controller.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 class _FakeMessengerRepository implements MessengerRepository {
   final rooms = StreamController<List<ChatRoom>>.broadcast();

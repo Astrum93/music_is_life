@@ -1,5 +1,5 @@
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
+import 'package:music_is_life/domain/models/chat.dart';
 
 /// 메신저 Repository
 abstract interface class MessengerRepository {

@@ -6,7 +6,7 @@ import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
 import 'package:music_is_life/features/friends/presentation/widgets/follow_button.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/features/profile/presentation/widgets/mini_profile_sheet.dart';
 
 /// 친구 목록: [팔로잉 N | 팔로워 N]

@@ -19,9 +19,9 @@ import 'package:music_is_life/features/auth/presentation/login/login_controller.
 import 'package:music_is_life/features/auth/presentation/login/login_screen.dart';
 import 'package:music_is_life/features/contents/presentation/screens/content_detail_screen.dart';
 import 'package:music_is_life/features/contents/presentation/screens/create_content_screen.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
+import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/features/messenger/presentation/screen/chat_bubble_screen.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
 import 'package:music_is_life/features/music/presentation/screens/playlist_screen.dart';
 import 'package:music_is_life/features/profile/presentation/widgets/mini_profile_sheet.dart';

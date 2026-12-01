@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
-import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/models/auth_user.dart';
+import 'package:music_is_life/domain/repositories/auth_repository.dart';
 
 /// 앱 전역 로그인 상태.
 ///

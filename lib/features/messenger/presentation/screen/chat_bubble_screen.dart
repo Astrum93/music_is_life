@@ -6,9 +6,9 @@ import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
+import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/features/messenger/presentation/messenger_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
-import 'package:music_is_life/features/friends/domain/repositories/friends_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
-import 'package:music_is_life/features/messenger/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/domain/models/chat.dart';
+import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 import 'package:music_is_life/features/messenger/presentation/create_chat_controller.dart';
 import 'package:music_is_life/features/messenger/presentation/screen/create_chat_screen.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 class _FakeMessengerRepository implements MessengerRepository {
   final created = <({String name, Map<String, String> members})>[];

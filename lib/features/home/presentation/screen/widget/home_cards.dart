@@ -4,13 +4,13 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
 import 'package:music_is_life/features/friends/presentation/widgets/follow_button.dart';
 import 'package:music_is_life/features/profile/presentation/widgets/mini_profile_sheet.dart';
 import 'package:music_is_life/features/music/presentation/widgets/track_player_sheet.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 홈 맨 위: "D+412 · 오늘은 288번째 이야기를 남겨볼까요?"
 class MyDiaryCard extends StatelessWidget {

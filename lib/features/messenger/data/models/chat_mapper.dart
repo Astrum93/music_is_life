@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:music_is_life/features/messenger/domain/entities/chat.dart';
+import 'package:music_is_life/domain/models/chat.dart';
 
 List<String> _strList(Object? v) =>
     v is List ? v.whereType<String>().toList() : const <String>[];

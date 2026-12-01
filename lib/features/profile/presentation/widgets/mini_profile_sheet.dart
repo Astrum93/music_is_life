@@ -5,13 +5,13 @@ import 'package:music_is_life/core/theme/app_theme.dart';
 import 'package:music_is_life/core/theme/tokens/tokens.dart';
 import 'package:music_is_life/core/widgets/components/components.dart';
 import 'package:music_is_life/core/widgets/scaffold/app_snackbar.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/features/contents/presentation/contents_controller.dart';
 import 'package:music_is_life/features/contents/presentation/story_stats.dart';
-import 'package:music_is_life/features/friends/domain/entities/friend_relations.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/features/friends/presentation/friends_controller.dart';
 import 'package:music_is_life/features/music/presentation/widgets/track_player_sheet.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 홈·검색에서 사람을 누르면 아래에서 올라오는 미니 프로필
 Future<void> showMiniProfile(BuildContext context, UserProfile profile) {

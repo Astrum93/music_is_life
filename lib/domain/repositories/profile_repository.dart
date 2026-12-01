@@ -1,5 +1,5 @@
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 프로필 Repository
 abstract interface class ProfileRepository {

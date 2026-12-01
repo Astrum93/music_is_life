@@ -6,8 +6,8 @@ import 'package:get/get.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
-import 'package:music_is_life/features/auth/domain/entities/auth_user.dart';
-import 'package:music_is_life/features/auth/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/models/auth_user.dart';
+import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/features/auth/presentation/login/login_controller.dart';
 import 'package:music_is_life/features/auth/presentation/login/login_screen.dart';
 

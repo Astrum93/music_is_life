@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:music_is_life/core/widgets/components/tier_badge.dart';
-import 'package:music_is_life/features/contents/domain/entities/content.dart';
+import 'package:music_is_life/domain/models/content.dart';
 
 /// 게시물 목록에서 작성자별 기록(몇 번째 이야기, 기록 수, DAY 1)을 계산한다.
 ///

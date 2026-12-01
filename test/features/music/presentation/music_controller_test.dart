@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
-import 'package:music_is_life/features/music/domain/repositories/music_repositories.dart';
+import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:music_is_life/features/music/presentation/music_controller.dart';
-import 'package:music_is_life/features/profile/domain/entities/user_profile.dart';
-import 'package:music_is_life/features/profile/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 const _track = Track(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img');
 

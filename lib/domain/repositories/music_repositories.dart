@@ -1,5 +1,5 @@
 import 'package:music_is_life/common/result.dart';
-import 'package:music_is_life/features/music/domain/entities/track.dart';
+import 'package:music_is_life/domain/models/track.dart';
 
 /// 내 Spotify 계정 연결 (PKCE 로그인)
 ///
