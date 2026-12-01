@@ -32,6 +32,29 @@ service cloud.firestore {
             || before.difference(after) == me && after.difference(before).size() == 0);
     }
 
+    // 게시물 공감: likedMember에 내 uid 하나를 넣거나 빼고, likeCount는 그만큼만(±1) 바꾼다.
+    function togglesMyLike() {
+      let before = resource.data.get('likedMember', []).toSet();
+      let after = request.resource.data.get('likedMember', []).toSet();
+      let me = [request.auth.uid].toSet();
+      let countBefore = resource.data.get('likeCount', resource.data.get('likedMember', []).size());
+      let countAfter = request.resource.data.get('likeCount', 0);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedMember', 'likeCount'])
+        && (after.difference(before) == me && before.difference(after).size() == 0 && countAfter == countBefore + 1
+            || before.difference(after) == me && after.difference(before).size() == 0 && countAfter == countBefore - 1);
+    }
+
+    // 작성자 기록(UserInfo): 이야기 수는 한 번에 1까지만 늘고, 첫 이야기 날짜는 한 번 정하면 바꿀 수 없다.
+    function storyRecordOk() {
+      let countBefore = resource.data.get('storyCount', 0);
+      let countAfter = request.resource.data.get('storyCount', 0);
+      let firstBefore = resource.data.get('firstStoryAt', null);
+      let firstAfter = request.resource.data.get('firstStoryAt', null);
+      return (countAfter == countBefore || countAfter == countBefore + 1)
+        && ((firstBefore != null && firstAfter == firstBefore)
+            || (firstBefore == null && (firstAfter == null || firstAfter == request.time)));
+    }
+
     // 공개 프로필에는 메일·전화번호를 담을 수 없다. (UserPrivate에 저장)
     // 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자 (앱의 JoinController.namePattern과 같다)
     function isValidName(name) {
@@ -46,11 +69,13 @@ service cloud.firestore {
     match /UserInfo/{uid} {
       allow read: if signedIn();
       allow create: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
-        && isValidName(request.resource.data.userName);
+        && isValidName(request.resource.data.userName)
+        && request.resource.data.get('storyCount', 0) == 0;
       // 규칙이 생기기 전에 만든 이름(예: 이모지)도 프로필은 고칠 수 있게, 이름을 바꿀 때만 검사한다.
       allow update: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
         && (request.resource.data.get('userName', '') == resource.data.get('userName', '')
-            || isValidName(request.resource.data.userName));
+            || isValidName(request.resource.data.userName))
+        && storyRecordOk();
       allow delete: if false;
 
       // 내 플레이리스트
@@ -92,13 +117,22 @@ service cloud.firestore {
     // 게시물
     match /UserContents/{contentId} {
       allow read: if signedIn();
+      // 몇 번째 이야기(storyNumber)는 작성자 기록의 다음 번호여야 하고, 같은 쓰기에서 기록도 그 번호로 늘려야 한다.
       allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.time == request.time;
-      // 작성자는 수정하고(작성자·작성 시간 변경 불가), 다른 사람은 좋아요만 누른다.
+        && request.resource.data.time == request.time
+        && request.resource.data.get('likedMember', []).size() == 0
+        && request.resource.data.get('likeCount', 0) == 0
+        && request.resource.data.storyNumber
+             == get(/databases/$(database)/documents/UserInfo/$(request.auth.uid)).data.get('storyCount', 0) + 1
+        && getAfter(/databases/$(database)/documents/UserInfo/$(request.auth.uid)).data.storyCount
+             == request.resource.data.storyNumber;
+      // 작성자는 수정하고(작성자·작성 시간·순번·공감 수 변경 불가), 누구나 내 공감만 넣고 뺀다.
       allow update: if (isMe(resource.data.authorUid)
                         && request.resource.data.authorUid == resource.data.authorUid
-                        && request.resource.data.time == resource.data.time)
-                    || (signedIn() && onlyTogglesMyUid('likedMember'));
+                        && request.resource.data.time == resource.data.time
+                        && request.resource.data.get('storyNumber', 0) == resource.data.get('storyNumber', 0)
+                        && request.resource.data.get('likeCount', 0) == resource.data.get('likeCount', 0))
+                    || (signedIn() && togglesMyLike());
       allow delete: if isMe(resource.data.authorUid);
     }
 
