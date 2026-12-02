@@ -61,26 +61,26 @@
   <tr>
     <td align="center"><img src="docs/readme/screen-welcome.png" width="240" alt="웰컴 화면"><br><b>웰컴</b><br><sub>당신의 인생곡은 무엇인가요?</sub></td>
     <td align="center"><img src="docs/readme/screen-login.png" width="240" alt="로그인 화면"><br><b>로그인</b><br><sub>다시 만나서 반가워요</sub></td>
-    <td align="center"><img src="docs/readme/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기</sub></td>
+    <td align="center"><img src="docs/readme/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-write.png" width="240" alt="이야기 쓰기 화면"><br><b>이야기 쓰기</b><br><sub>곡 하나 + 짧은 이야기</sub></td>
-    <td align="center"><img src="docs/readme/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 노래 · SIDE A 이야기</sub></td>
-    <td align="center"><img src="docs/readme/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드</sub></td>
+    <td align="center"><img src="docs/readme/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
+    <td align="center"><img src="docs/readme/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드 · 해시태그와 울림</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>칭호와 인생 스펙트럼</sub></td>
-    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>인생곡 앨범 · 스펙트럼 · 팔로우</sub></td>
+    <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
+    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 일기장과 목록으로</sub></td>
     <td align="center"><img src="docs/readme/screen-messenger.png" width="240" alt="메신저 화면"><br><b>메신저</b><br><sub>친구들의 인생곡</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="내 일기장 화면"><br><b>내 일기장</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="일기장 탭 화면"><br><b>일기장</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
     <td align="center"><img src="docs/readme/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
 </table>
 
-<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·곡 고르기·채팅방 만들기·친구 찾기·친구 목록·YouTube에서 찾기 화면이 있어요.</sub>
+<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·곡 고르기·채팅방 만들기·친구 찾기·친구 목록·YouTube에서 찾기·설정 화면이 있어요.</sub>
 
 ## 기록이 쌓이면
 
@@ -99,7 +99,7 @@
   <img src="docs/readme/design.png" width="830" alt="색: 바탕·카드·글자·강조·칭호·기록 중, 글꼴: Pretendard와 Bricolage Grotesque">
 </p>
 
-색·글자·간격·모서리는 디자인 토큰(`lib/core/theme/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/core/widgets/components/`에 있어요.
+색·글자·간격·모서리는 디자인 토큰(`lib/presentation/core/themes/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/presentation/core/widgets/`에 있어요.
 
 ## 기술 스택
 
@@ -111,17 +111,19 @@
 | 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
 | 테스트 | flutter_test · fake_cloud_firestore |
 
-기능마다 `domain / data / presentation`으로 나눈 클린 아키텍처예요. 자세한 내용은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있어요.
+`domain / data / presentation` 3계층으로 나눈 클린 아키텍처예요. 화면 코드는 큰 화면마다 `controllers / bindings / widgets`로 나눴어요. 자세한 내용은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있어요.
 
 ```
 lib/
-├── core/           # 테마·디자인 토큰, 공용 컴포넌트, 라우터, Result/Failure
-└── features/
-    ├── auth/       # 웰컴·로그인·회원가입
-    ├── contents/   # 이야기(게시물)·라운지
-    ├── home/       # 홈 피드
-    ├── profile/    # 내 일기장(마이페이지)
-    └── search/ · messenger/ · friends/ · music/
+├── common/         # Result/Failure (모든 계층이 쓰는 공용 코드)
+├── config/         # 전역 의존성 등록
+├── routing/        # 라우트·로그인 미들웨어
+├── domain/         # Entity, Repository 인터페이스
+├── data/           # Repository 구현 (Firebase·Spotify·YouTube), 매퍼
+└── presentation/
+    ├── core/       # 테마·디자인 토큰, 공용 컴포넌트, 공유 Controller
+    └── auth/ · main/ · home/ · search/ · lounge/ · messenger/
+        my_page/ · friends/ · content/ · music/
 ```
 
 README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이 바뀌면 `flutter test tool/readme --update-goldens`로 다시 만들 수 있어요.
@@ -131,11 +133,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-03 | 울림 버튼과 하단 탭 개편 |
+| 2026-11-30 | 코드 점검: 의존성 이름·등록 방식 통일 |
 | 2026-11-27 | 🚩 v2.2.0: 리디자인 완료와 정리 |
 | 2026-11-25 | 🚩 리디자인: "쌓이는 음악 일기장" 콘셉트로 전 화면 교체 |
 | 2026-11-18 | 🚩 v2.1.0 배포: 클린 아키텍처 전환 완료 |
-| 2026-11-17 | 운영 데이터 uid 전환, 보안 규칙 강화, 인증·프로필·게시물 이전 |
-| 2026-11-17 | iOS 실기기 설치 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->
