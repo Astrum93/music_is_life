@@ -95,6 +95,7 @@ class IdentitySection extends StatelessWidget {
     required this.onEditIntroduction,
     required this.onChooseTrack,
     required this.onPlayTrack,
+    this.isMine = true,
   });
 
   final UserProfile profile;
@@ -103,9 +104,14 @@ class IdentitySection extends StatelessWidget {
   final int recordedDays;
   final int followers;
   final int following;
-  final VoidCallback onEditIntroduction;
-  final VoidCallback onChooseTrack;
+
+  /// 내 일기장이 아니면 null (소개 수정·인생곡 정하기를 하지 않는다)
+  final VoidCallback? onEditIntroduction;
+  final VoidCallback? onChooseTrack;
   final VoidCallback onPlayTrack;
+
+  /// 내 일기장인지. 다른 사람의 일기장이면 안내 문구를 바꾸고 편집 동작을 숨긴다.
+  final bool isMine;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +185,7 @@ class IdentitySection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Text(
               profile.introduction.isEmpty
-                  ? '소개를 적어보세요.'
+                  ? (isMine ? '소개를 적어보세요.' : '아직 소개가 없어요.')
                   : profile.introduction,
               style: profile.introduction.isEmpty
                   ? t.bodyMedium?.copyWith(color: c.textTertiary)
@@ -188,13 +194,13 @@ class IdentitySection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.s),
-        if (track == null)
+        if (track == null && isMine)
           _Chip(
             onTap: onChooseTrack,
             leading: Icon(Icons.add_rounded, size: 18, color: c.textPrimary),
             label: '나의 인생곡 정하기',
           )
-        else
+        else if (track != null)
           _Chip(
             onTap: onPlayTrack,
             leading: AlbumArt(
@@ -202,7 +208,8 @@ class IdentitySection extends StatelessWidget {
               size: 20,
               radius: AppRadius.xs,
             ),
-            label: '나의 인생곡 · ${track.name} — ${track.artistsName}',
+            label:
+                '${isMine ? '나의 인생곡' : '인생곡'} · ${track.name} — ${track.artistsName}',
             trailing:
                 Icon(Icons.play_arrow_rounded, size: 18, color: c.textPrimary),
           ),
@@ -219,7 +226,7 @@ class _Chip extends StatelessWidget {
     this.trailing,
   });
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget leading;
   final String label;
   final Widget? trailing;
