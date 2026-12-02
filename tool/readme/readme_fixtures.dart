@@ -122,7 +122,11 @@ DateTime _day(DateTime now, int daysAgo, {int hour = 21}) {
 }
 
 Content _story(String author, int n, DateTime at,
-    {String? title, String? body, int song = -1, int likes = 0}) {
+    {String? title,
+    String? body,
+    int song = -1,
+    int likes = 0,
+    List<String> tags = const []}) {
   final s =
       _songs[(song >= 0 ? song : (n * 7 + author.length)) % _songs.length];
   return Content(
@@ -134,6 +138,8 @@ Content _story(String author, int n, DateTime at,
     imageUrl: '',
     createdAt: at,
     likedBy: List.generate(likes, (i) => 'u$i'),
+    hashTags: tags,
+    storyNumber: n,
     track: ContentTrack(
         name: s.$1,
         artistsName: s.$2,
@@ -167,9 +173,10 @@ List<Content> buildStories(DateTime now) {
     _story('night_neon', 1042, _day(now, 0, hour: 9),
         title: '잠이 오지 않던 새벽, 무작정 강변을 달렸다',
         body:
-            '창문을 조금 내리고 이 노래를 틀었을 때 그제야 숨이 쉬어졌어. 요즘 잠 못 드는 사람들한테 꼭 들려주고 싶은 곡.',
+            '창문을 조금 내리고 이 노래를 틀었을 때 그제야 숨이 쉬어졌어. 다리 위 가로등이 하나씩 지나갈 때마다 머릿속 생각도 하나씩 내려놓았다. 집에 돌아오는 길엔 하늘이 조금씩 밝아지고 있었고, 그날 처음으로 아침이 반가웠어. 요즘 잠 못 드는 사람들한테 꼭 들려주고 싶은 곡.',
         song: 0,
-        likes: 1284),
+        likes: 1284,
+        tags: ['새벽', '위로', '드라이브']),
     ..._diary('haneul.forest', now,
         count: 364, firstDaysAgo: 364, lastDaysAgo: 2),
     _story('haneul.forest', 365, _day(now, 1, hour: 23),
@@ -180,13 +187,15 @@ List<Content> buildStories(DateTime now) {
         title: '할머니 집 마루의 낡은 라디오',
         body: '지지직거리던 소리 사이로 흘러나오던 이 노래를 할머니는 늘 따라 불렀다.',
         song: 2,
-        likes: 611),
+        likes: 611,
+        tags: ['할머니', '라디오']),
     ..._diary('morae_al', now, count: 141, firstDaysAgo: 529, lastDaysAgo: 4),
     _story('morae_al', 142, _day(now, 3),
         title: '스무 살, 처음 혼자 떠난 바다',
         body: '모래 묻은 이어폰에서 흘러나오던 노래. 지금 들어도 그날의 바람 냄새가 난다.',
         song: 1,
-        likes: 942),
+        likes: 942,
+        tags: ['여행', '바다', '스무살']),
     ..._diary('yeoreum_jam', now,
         count: 210, firstDaysAgo: 387, lastDaysAgo: 5),
     ..._diary('banjjak', now, count: 46, firstDaysAgo: 60, lastDaysAgo: 6),
@@ -194,7 +203,8 @@ List<Content> buildStories(DateTime now) {
         title: '헤어진 다음 날 아침',
         body: '아무렇지 않은 척 출근했는데 버스에서 이 노래가 나와서 결국 울었다.',
         song: 4,
-        likes: 488),
+        likes: 488,
+        tags: ['이별', '출근길']),
     // 나: 412일 전 첫 페이지, 1년 전 오늘의 기록 포함
     ..._myDiary(now),
   ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -258,20 +268,41 @@ class FakeContentsRepository implements ContentsRepository {
       throw UnimplementedError();
 }
 
+/// 예시 프로필. 앱처럼 프로필에 기록 수·첫 기록 날짜(storyCount·firstStoryAt)를 채워서 돌려준다.
 class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository([List<Content> stories = const []])
+      : _profiles = {
+          for (final MapEntry(:key, :value) in profiles.entries)
+            key: _withRecord(value, [
+              for (final c in stories)
+                if (c.authorUid == key) c,
+            ]),
+        };
+
+  final Map<String, UserProfile> _profiles;
+
+  static UserProfile _withRecord(UserProfile p, List<Content> mine) {
+    if (mine.isEmpty) return p;
+    final first = mine
+        .map((c) => c.createdAt)
+        .whereType<DateTime>()
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    return p.copyWith(storyCount: mine.length, firstStoryAt: first);
+  }
+
   @override
-  Stream<UserProfile?> watchProfile(String uid) => Stream.value(profiles[uid]);
+  Stream<UserProfile?> watchProfile(String uid) => Stream.value(_profiles[uid]);
 
   @override
   Future<Result<List<UserProfile>>> fetchProfiles(List<String> uids) async =>
       Success([
         for (final uid in uids)
-          if (profiles[uid] != null) profiles[uid]!
+          if (_profiles[uid] != null) _profiles[uid]!
       ]);
 
   @override
   Future<Result<List<UserProfile>>> fetchAllProfiles() async =>
-      Success(profiles.values.toList());
+      Success(_profiles.values.toList());
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

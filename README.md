@@ -61,26 +61,26 @@
   <tr>
     <td align="center"><img src="docs/readme/screen-welcome.png" width="240" alt="웰컴 화면"><br><b>웰컴</b><br><sub>당신의 인생곡은 무엇인가요?</sub></td>
     <td align="center"><img src="docs/readme/screen-login.png" width="240" alt="로그인 화면"><br><b>로그인</b><br><sub>다시 만나서 반가워요</sub></td>
-    <td align="center"><img src="docs/readme/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기</sub></td>
+    <td align="center"><img src="docs/readme/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-write.png" width="240" alt="이야기 쓰기 화면"><br><b>이야기 쓰기</b><br><sub>곡 하나 + 짧은 이야기</sub></td>
-    <td align="center"><img src="docs/readme/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 노래 · SIDE A 이야기</sub></td>
-    <td align="center"><img src="docs/readme/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드</sub></td>
+    <td align="center"><img src="docs/readme/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
+    <td align="center"><img src="docs/readme/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드 · 해시태그와 울림</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>칭호와 인생 스펙트럼</sub></td>
-    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>인생곡 앨범 · 스펙트럼 · 팔로우</sub></td>
+    <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
+    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 일기장과 목록으로</sub></td>
     <td align="center"><img src="docs/readme/screen-messenger.png" width="240" alt="메신저 화면"><br><b>메신저</b><br><sub>친구들의 인생곡</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="내 일기장 화면"><br><b>내 일기장</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="일기장 탭 화면"><br><b>일기장</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
     <td align="center"><img src="docs/readme/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
 </table>
 
-<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·곡 고르기·채팅방 만들기·친구 찾기·친구 목록·YouTube에서 찾기 화면이 있어요.</sub>
+<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·곡 고르기·채팅방 만들기·친구 찾기·친구 목록·YouTube에서 찾기·설정 화면이 있어요.</sub>
 
 ## 기록이 쌓이면
 
