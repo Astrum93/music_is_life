@@ -12,6 +12,7 @@ export 'empty_notice.dart';
 export 'format.dart';
 export 'life_spectrum.dart';
 export 'pill_segmented_control.dart';
+export 'read_more.dart';
 export 'reaction_bar.dart';
 export 'screen_top_bar.dart';
 export 'story_flip_card.dart';

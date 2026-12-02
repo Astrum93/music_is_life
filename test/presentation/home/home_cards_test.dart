@@ -30,6 +30,7 @@ class _FakeContentsRepository implements ContentsRepository {
   @override
   Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
 
+
   @override
   Future<Result<void>> setLiked(
       {required String contentId,
@@ -160,13 +161,14 @@ void main() {
     expect(find.textContaining('2번째 이야기'), findsOneWidget);
     expect(find.textContaining('D+24'), findsOneWidget);
     expect(find.text('SIDE A · 이야기'), findsOneWidget);
-    expect(find.text('나도 이 노래로 버텼어 1,284'), findsOneWidget);
+    expect(find.byTooltip('울림'), findsOneWidget);
+    expect(find.text('1.2k'), findsOneWidget);
 
     await tester.tap(find.text('팔로우'));
     await tester.pump();
     expect(friends.followed, ['night_neon']);
 
-    await tester.tap(find.text('나도 이 노래로 버텼어 1,284'));
+    await tester.tap(find.byTooltip('울림'));
     await tester.pump();
     expect(contents.likes, [(id: 'second', liked: true)]);
   });

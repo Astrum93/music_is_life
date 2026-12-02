@@ -60,6 +60,7 @@ class _FakeContentsRepository implements ContentsRepository {
           required String authorName,
           required NewContent content}) =>
       throw UnimplementedError();
+
 }
 
 class _FakeProfileRepository implements ProfileRepository {
@@ -144,7 +145,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('night_neon'), findsOneWidget);
     expect(find.textContaining('2번째 이야기'), findsOneWidget);
-    expect(find.text('SIDE B · 노래'), findsOneWidget);
+    expect(find.text('SIDE B · 추천곡'), findsOneWidget);
     expect(find.text('도시의 불빛'), findsOneWidget);
     expect(find.text('들어보기'), findsOneWidget);
     expect(find.text('SIDE A · 이야기'), findsOneWidget);
@@ -163,18 +164,18 @@ void main() {
 
     // 본문(SelectableText)에도 스크롤이 있어서 화면 전체 목록의 스크롤을 지정한다.
     await tester.scrollUntilVisible(
-      find.text('나도 이 노래로 버텼어 3'),
+      find.text('3'),
       200,
       scrollable: find
           .descendant(
               of: find.byType(ListView), matching: find.byType(Scrollable))
           .first,
     );
-    await tester.tap(find.text('나도 이 노래로 버텼어 3'));
+    await tester.tap(find.byTooltip('울림'));
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('나도 이 노래로 버텼어 4'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
   });
 
   testWidgets('곡이 없는 예전 게시물은 들어보기 없이 보여준다', (tester) async {
@@ -182,7 +183,7 @@ void main() {
     await _pump(tester, [legacy], legacy);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('SIDE B · 노래'), findsOneWidget);
+    expect(find.text('SIDE B · 추천곡'), findsOneWidget);
     expect(find.text('들어보기'), findsNothing);
   });
 }

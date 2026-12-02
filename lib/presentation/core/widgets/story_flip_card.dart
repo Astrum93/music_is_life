@@ -4,8 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/album_art.dart';
+import 'package:music_is_life/presentation/core/widgets/read_more.dart';
 
-/// 이야기 카드: SIDE A(이야기)를 누르면 뒤집혀 SIDE B(노래)가 나온다.
+/// 이야기 카드: SIDE A(이야기)를 누르면 뒤집혀 SIDE B(추천곡)가 나온다.
 ///
 /// 앞면은 같은 앨범 아트를 흐리게 깔고 그 위에 글을 올린다. 사진 없이 글만 있어도
 /// 곡의 색이 묻어나게 하기 위해서다. 뒷면은 선명한 앨범 아트가 카드를 채운다.
@@ -19,6 +20,7 @@ class StoryFlipCard extends StatefulWidget {
     required this.artistName,
     this.onPlay,
     this.onFlipChanged,
+    this.onReadMore,
     this.height = 306,
   });
 
@@ -33,6 +35,10 @@ class StoryFlipCard extends StatefulWidget {
 
   /// 뒤집힐 때 호출된다. true면 뒷면(노래)이 보이는 중이다.
   final ValueChanged<bool>? onFlipChanged;
+
+  /// 앞면 본문이 잘릴 때 보여 주는 "더보기"를 누르면 호출된다. (원문 전체 보기)
+  /// null이면 "더보기"를 그리지 않는다.
+  final VoidCallback? onReadMore;
 
   final double height;
 
@@ -102,6 +108,9 @@ class _StoryFlipCardState extends State<StoryFlipCard>
 
 const _cardBase = Color(0xFF222222);
 
+/// 앞면에 보여 주는 본문 줄 수
+const _bodyMaxLines = 4;
+
 class _Front extends StatelessWidget {
   const _Front({required this.card});
 
@@ -131,41 +140,61 @@ class _Front extends StatelessWidget {
           const ColoredBox(color: Color(0x5C000000)),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const _SideLabel('SIDE A · 이야기'),
-                const SizedBox(height: 14),
-                Text(
-                  card.title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.headlineSmall?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  card.body,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.88),
+            child: LayoutBuilder(builder: (context, constraints) {
+              final bodyStyle = t.bodyMedium?.copyWith(
+                color: Colors.white.withValues(alpha: 0.88),
+              );
+              // 본문이 4줄을 넘어 잘릴 때만 "더보기"를 띄운다.
+              final truncated = card.onReadMore != null &&
+                  textExceedsLines(
+                    context,
+                    text: card.body,
+                    style: bodyStyle,
+                    maxLines: _bodyMaxLines,
+                    maxWidth: constraints.maxWidth,
+                  );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // SIDE A 표시 왼쪽, 뒤집으면 나오는 노래 안내(추천곡) 오른쪽
+                  Row(
+                    children: [
+                      const _SideLabel('SIDE A · 이야기'),
+                      const Spacer(),
+                      Text(
+                        '추천곡',
+                        style: t.labelLarge
+                            ?.copyWith(fontSize: 13, color: Colors.white),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.autorenew_rounded,
+                          size: 16, color: Colors.white),
+                    ],
                   ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    Text(
-                      '눌러서 B면 듣기',
-                      style: t.labelLarge
-                          ?.copyWith(fontSize: 13, color: Colors.white),
+                  const SizedBox(height: 14),
+                  Text(
+                    card.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.headlineSmall?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    card.body,
+                    maxLines: _bodyMaxLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodyStyle,
+                  ),
+                  const Spacer(),
+                  // 본문이 잘렸을 때만 아래쪽 오른쪽 끝에 "더보기"를 둔다.
+                  if (truncated)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ReadMoreButton(onTap: card.onReadMore!),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.autorenew_rounded,
-                        size: 16, color: Colors.white),
-                  ],
-                ),
-              ],
-            ),
+                ],
+              );
+            }),
           ),
         ],
       ),
@@ -194,7 +223,7 @@ class _Back extends StatelessWidget {
             errorBuilder: (_, __, ___) => const AlbumArtPlaceholder(),
           ),
           const Positioned(
-              top: 14, left: 14, child: _SideLabel('SIDE B · 노래', dark: true)),
+              top: 14, left: 14, child: _SideLabel('SIDE B · 추천곡', dark: true)),
           Positioned(
             left: 10,
             right: 10,

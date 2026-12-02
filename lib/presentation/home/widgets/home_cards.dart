@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
@@ -266,8 +267,11 @@ class HomeStoryCard extends StatelessWidget {
     return SizedBox(
       width: width,
       child: _WhiteCard(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+        // 울림 버튼 아래 여백은 위쪽 여백(카드 끝 ~ 프로필 사진, 14)과 같게 둔다.
+        padding: const EdgeInsets.all(14),
+        // 내용 높이만큼만 차지한다. (기본값 max면 바깥 목록 높이까지 늘어나 버튼 아래가 비어 보였다)
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             StreamBuilder<UserProfile?>(
               stream: _contents.watchAuthor(content.authorUid),
@@ -298,6 +302,9 @@ class HomeStoryCard extends StatelessWidget {
                 albumImage: cover,
                 trackName: track.name,
                 artistName: track.artistsName,
+                // 본문이 잘리면 "더보기"로 원문 전체가 있는 게시물 상세를 연다.
+                onReadMore: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => ContentDetailScreen(content: content))),
                 onPlay: () => showTrackPlayerSheet(
                   context,
                   title: track.name,
@@ -307,6 +314,7 @@ class HomeStoryCard extends StatelessWidget {
               ),
             const SizedBox(height: AppSpacing.s),
             ReactionBar(
+              hashTags: content.hashTags,
               resonanceCount: content.likeCount,
               resonated: _contents.isLikedByMe(content),
               onResonance: () => _toggleResonance(context),
