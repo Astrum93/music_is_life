@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
@@ -60,10 +61,15 @@ void main() {
 
     test('반응 수는 1만부터 "만" 단위로 줄인다', () {
       expect(formatReactionCount(942), '942');
-      expect(formatReactionCount(9999), '9,999');
-      expect(formatReactionCount(10000), '1만');
-      expect(formatReactionCount(12000), '1.2만');
-      expect(formatReactionCount(153000), '15만');
+      expect(formatReactionCount(999), '999');
+      expect(formatReactionCount(1000), '1.0k');
+      expect(formatReactionCount(1284), '1.2k');
+      expect(formatReactionCount(1999), '1.9k'); // 반올림하지 않는다
+      expect(formatReactionCount(12840), '12.8k');
+      expect(formatReactionCount(99999), '99.9k');
+      expect(formatReactionCount(153000), '153k');
+      expect(formatReactionCount(1000000), '1.0M');
+      expect(formatReactionCount(12345678), '12.3M');
     });
   });
 
@@ -106,7 +112,7 @@ void main() {
     expect(find.textContaining('D+1,180'), findsOneWidget);
   });
 
-  testWidgets('StoryFlipCard는 누르면 SIDE B(노래)로 뒤집히고 다시 돌아온다', (tester) async {
+  testWidgets('StoryFlipCard는 누르면 SIDE B(추천곡)로 뒤집히고 다시 돌아온다', (tester) async {
     final flips = <bool>[];
     var played = 0;
     await tester.pumpWidget(_wrap(StoryFlipCard(
@@ -131,13 +137,13 @@ void main() {
 
     await tester.tap(find.byType(StoryFlipCard));
     await tester.pumpAndSettle();
-    expect(find.text('SIDE B · 노래'), findsOneWidget);
+    expect(find.text('SIDE B · 추천곡'), findsOneWidget);
     expect(find.text('파도 소리'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.play_arrow_rounded));
     expect(played, 1);
 
-    await tester.tap(find.text('SIDE B · 노래'));
+    await tester.tap(find.text('SIDE B · 추천곡'));
     await tester.pumpAndSettle();
     expect(find.text('SIDE A · 이야기'), findsOneWidget);
     expect(flips, [true, false]);
@@ -155,11 +161,29 @@ void main() {
       onSave: () => taps.add('담기'),
     )));
 
-    expect(find.text('나도 이 노래로 버텼어 1,284'), findsOneWidget);
-    await tester.tap(find.text('나도 이 노래로 버텼어 1,284'));
+    // 울림 버튼은 글자 없이 아이콘과 숫자만 보여 주고, 툴팁으로 이름을 알려 준다.
+    expect(find.byIcon(Symbols.graphic_eq_rounded), findsOneWidget);
+    expect(find.text('1.2k'), findsOneWidget);
+    expect(find.byTooltip('울림'), findsOneWidget);
+    await tester.tap(find.text('1.2k'));
     await tester.tap(find.text('86'));
     await tester.tap(find.byTooltip('내 일기장에 담기'));
     expect(taps, ['공감', '방명록', '담기']);
+  });
+
+  testWidgets('ReactionBar: 동그란 울림 버튼 오른쪽에 울림 수를 보여 주고, 숫자를 눌러도 동작한다', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(_wrap(ReactionBar(
+        resonanceCount: 1284, resonated: false, onResonance: () => taps++)));
+
+    expect(find.byTooltip('울림'), findsOneWidget);
+    expect(find.byIcon(Symbols.graphic_eq_rounded), findsOneWidget);
+    // 숫자는 동그라미 오른쪽에 있다.
+    expect(tester.getCenter(find.text('1.2k')).dx,
+        greaterThan(tester.getCenter(find.byIcon(Symbols.graphic_eq_rounded)).dx));
+    await tester.tap(find.text('1.2k'));
+    await tester.tap(find.byIcon(Symbols.graphic_eq_rounded));
+    expect(taps, 2);
   });
 
   testWidgets('ReactionBar는 좁은 폭에서도 넘치지 않고 담기 버튼이 보인다', (tester) async {
@@ -233,11 +257,13 @@ void main() {
           bottomNavigationBar:
               AppTabBar(currentIndex: 0, onTap: (i) => picked = i)),
     ));
-    for (final label in ['홈', '검색', '라운지', '메신저']) {
+    for (final label in ['홈', '라운지', '메신저', '일기장']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
     await tester.tap(find.text('라운지'));
-    expect(picked, 2);
+    expect(picked, 1);
+    await tester.tap(find.text('일기장'));
+    expect(picked, 3);
   });
 }

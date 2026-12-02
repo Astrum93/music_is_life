@@ -5,9 +5,12 @@ import 'package:music_is_life/presentation/auth/widgets/logout_dialog.dart';
 import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
 import 'package:music_is_life/presentation/home/widgets/home_screen.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
+import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/home/controllers/home_controller.dart';
 import 'package:music_is_life/presentation/messenger/widgets/messenger_fragment.dart';
-
-import 'package:music_is_life/presentation/search/widgets/search_fragment.dart';
+import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 
 class HomeFragment extends StatefulWidget {
   const HomeFragment({super.key});
@@ -19,12 +22,23 @@ class HomeFragment extends StatefulWidget {
 class _HomeFragmentState extends State<HomeFragment> {
   int _currentIndex = 0;
 
-  /// Tab Items
+  /// 홈 · 라운지 · 메신저 · 일기장 (검색은 홈 오른쪽 위 돋보기로 들어간다)
   final List<Widget> _tabItems = <Widget>[
     const HomeScreen(),
-    const SearchFragment(),
     const LoungeFragment(),
-    const MessengerFragment()
+    const MessengerFragment(),
+    const MyScreen(showBack: false),
+  ];
+
+  /// 일기장 탭 아이콘은 내 인생곡 앨범을 보여 준다. (개인 사진 대신 인생곡이 나를 대표한다)
+  late final List<AppTabItem> _tabBarItems = [
+    ...AppTabItem.defaults.take(3),
+    AppTabItem(
+      label: AppTabItem.defaults[3].label,
+      icon: AppTabItem.defaults[3].icon,
+      selectedIcon: AppTabItem.defaults[3].selectedIcon,
+      iconBuilder: (context, selected) => _MyAlbumIcon(selected: selected),
+    ),
   ];
 
   @override
@@ -51,11 +65,47 @@ class _HomeFragmentState extends State<HomeFragment> {
             child: _tabItems.elementAt(_currentIndex),
           ),
           bottomNavigationBar: AppTabBar(
+            items: _tabBarItems,
             currentIndex: _currentIndex,
             onTap: (index) => setState(() => _currentIndex = index),
           ),
         ),
       ),
     );
+  }
+}
+
+/// 일기장 탭 아이콘: 내 인생곡 앨범을 홈 오른쪽 위처럼 모서리 둥근 네모로. 선택되면 테두리를 두른다.
+class _MyAlbumIcon extends StatelessWidget {
+  const _MyAlbumIcon({required this.selected});
+
+  final bool selected;
+
+  /// 테두리까지 포함한 크기. 앨범은 그림이라 같은 크기의 선 아이콘보다 작아 보여서 더 크게 둔다.
+  static const _size = 32.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Obx(() {
+      final me = Get.find<HomeController>().me.value;
+      return Container(
+        width: _size,
+        height: _size,
+        padding: const EdgeInsets.all(1),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.s),
+          border: Border.all(
+            color: selected ? c.textPrimary : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: AlbumArt(
+          image: networkImageOrNull(me?.track?.imageUrl),
+          size: _size - 5,
+          radius: AppRadius.s - 2,
+        ),
+      );
+    });
   }
 }
