@@ -21,7 +21,7 @@ abstract class Content with _$Content {
     required DateTime createdAt,
     @Default(<String>[]) List<String> hashTags,
 
-    /// 좋아요를 누른 사용자 uid
+    /// 좋아요(울림)를 누른 사용자 uid
     @Default(<String>[]) List<String> likedBy,
 
     /// 작성자의 몇 번째 이야기인지 (1부터). 작성할 때 정해서 저장한다.

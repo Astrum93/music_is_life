@@ -6,6 +6,7 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/presentation/friends/widgets/follow_button.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.dart';
 
@@ -13,103 +14,154 @@ import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.da
 ///
 /// 예전에는 팔로워·팔로잉 화면이 거의 같은 코드로 따로 있었고,
 /// 항목마다 UserInfo 문서를 하나씩 따로 읽었다.
+/// [uid]를 주면 그 사용자의 팔로잉·팔로워를 보여 준다. (미니 프로필의 숫자에서 연다)
 class FavoritesFragment extends StatefulWidget {
-  const FavoritesFragment({super.key});
+  const FavoritesFragment(
+      {super.key, this.uid, this.userName, this.initialTab = 0});
+
+  /// 볼 사용자. null이면 나.
+  final String? uid;
+
+  /// 볼 사용자의 이름 (제목 "○○님의 친구 목록")
+  final String? userName;
+
+  /// 처음 열 탭: 0 팔로잉, 1 팔로워
+  final int initialTab;
 
   @override
   State<FavoritesFragment> createState() => _FavoritesFragmentState();
 }
 
 class _FavoritesFragmentState extends State<FavoritesFragment> {
-  var _tab = 0;
+  late var _tab = widget.initialTab;
+
+  FriendsController get _friends => Get.find<FriendsController>();
+
+  bool get _isMine => widget.uid == null || widget.uid == _friends.uid;
+
+  // 다른 사람의 목록: 관계는 실시간으로 받고, 프로필은 탭·목록이 바뀔 때만 다시 읽는다.
+  late final Stream<FriendRelations> _otherRelations =
+      _friends.watchRelationsOf(widget.uid ?? '');
+  String _loadedKey = '';
+  Future<List<UserProfile>> _otherPeople = Future.value(const []);
+
+  Future<List<UserProfile>> _peopleOf(List<String> uids) {
+    final key = '$_tab:${uids.join(',')}';
+    if (key != _loadedKey) {
+      _loadedKey = key;
+      _otherPeople = _friends.profilesOf(uids);
+    }
+    return _otherPeople;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final friends = Get.find<FriendsController>();
     return Theme(
       data: AppTheme.light,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Builder(
-          builder: (context) {
-            final c = context.colors;
-            return Scaffold(
-              body: SafeArea(
-                child: Obx(() {
-                  final relations = friends.relations.value;
-                  final people = (_tab == 0
-                          ? friends.followingProfiles
-                          : friends.followerProfiles)
-                      .toList();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const ScreenTopBar(title: '친구 목록'),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: PillSegmentedControl(
-                            labels: [
-                              '팔로잉 ${formatCount(relations.following.length)}',
-                              '팔로워 ${formatCount(relations.followers.length)}',
-                            ],
-                            selectedIndex: _tab,
-                            onChanged: (i) => setState(() => _tab = i),
+          builder: (context) => Scaffold(
+            body: SafeArea(
+              child: _isMine
+                  ? Obx(() => _list(
+                        context,
+                        relations: _friends.relations.value,
+                        people: (_tab == 0
+                                ? _friends.followingProfiles
+                                : _friends.followerProfiles)
+                            .toList(),
+                      ))
+                  : StreamBuilder<FriendRelations>(
+                      stream: _otherRelations,
+                      builder: (context, snapshot) {
+                        final relations =
+                            snapshot.data ?? FriendRelations.empty;
+                        return FutureBuilder<List<UserProfile>>(
+                          future: _peopleOf(_tab == 0
+                              ? relations.following
+                              : relations.followers),
+                          builder: (context, people) => _list(
+                            context,
+                            relations: relations,
+                            people: people.data ?? const [],
                           ),
-                        ),
-                      ),
-                      Expanded(
-                        child: people.isEmpty
-                            ? ListView(children: [
-                                EmptyNotice(
-                                  icon: Icons.people_outline_rounded,
-                                  title: _tab == 0
-                                      ? '아직 팔로우한 사람이 없어요.'
-                                      : '아직 나를 팔로우한 사람이 없어요.',
-                                  body: _tab == 0
-                                      ? '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요.'
-                                      : '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요.',
-                                ),
-                              ])
-                            : ListView(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 14, 16, 32),
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                        color: c.surface,
-                                        borderRadius:
-                                            BorderRadius.circular(22)),
-                                    child: Column(
-                                      children: [
-                                        for (var i = 0;
-                                            i < people.length;
-                                            i++) ...[
-                                          if (i > 0)
-                                            Divider(
-                                                height: 1, color: c.background),
-                                          FollowRow(
-                                              profile: people[i],
-                                              isMe:
-                                                  people[i].uid == friends.uid),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ],
-                  );
-                }),
-              ),
-            );
-          },
+                        );
+                      },
+                    ),
+            ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context, {
+    required FriendRelations relations,
+    required List<UserProfile> people,
+  }) {
+    final c = context.colors;
+    final friends = _friends;
+    final isMine = _isMine;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScreenTopBar(
+            title: isMine ? '친구 목록' : '${widget.userName ?? ''}님의 친구 목록'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: PillSegmentedControl(
+              labels: [
+                '팔로잉 ${formatCount(relations.following.length)}',
+                '팔로워 ${formatCount(relations.followers.length)}',
+              ],
+              selectedIndex: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
+          ),
+        ),
+        Expanded(
+          child: people.isEmpty
+              ? ListView(children: [
+                  EmptyNotice(
+                    icon: Icons.people_outline_rounded,
+                    title: _tab == 0
+                        ? '아직 팔로우한 사람이 없어요.'
+                        : (isMine ? '아직 나를 팔로우한 사람이 없어요.' : '아직 팔로워가 없어요.'),
+                    body: !isMine
+                        ? ''
+                        : _tab == 0
+                            ? '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요.'
+                            : '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요.',
+                  ),
+                ])
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(22)),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < people.length; i++) ...[
+                            if (i > 0) Divider(height: 1, color: c.background),
+                            FollowRow(
+                                profile: people[i],
+                                isMe: people[i].uid == friends.uid),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ],
     );
   }
 }

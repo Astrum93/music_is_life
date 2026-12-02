@@ -19,6 +19,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.onAccent,
     required this.accentText,
     required this.accentMuted,
+    required this.resonance,
+    required this.onResonance,
+    required this.resonanceIcon,
     required this.inverseSurface,
     required this.onInverseSurface,
     required this.onInverseSurfaceMuted,
@@ -62,6 +65,15 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   /// 강조색의 옅은 바탕 (기록가 칭호 배지 등)
   final Color accentMuted;
 
+  /// 울림(공감) 버튼의 형광 초록: 눌렀을 때 바탕, 안 눌렀을 때 테두리
+  final Color resonance;
+
+  /// [resonance] 위에 올리는 아이콘·숫자
+  final Color onResonance;
+
+  /// 안 눌렀을 때 울림 아이콘 색 (밝은 바탕에서는 형광 초록이 잘 안 보여서 더 짙게)
+  final Color resonanceIcon;
+
   /// 스펙트럼 카드, 기념 카드처럼 검게 뒤집힌 면
   final Color inverseSurface;
 
@@ -99,6 +111,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onAccent: Color(0xFFFFFFFF),
     accentText: Color(0xFF5A35F0),
     accentMuted: Color(0xFFEEE9FF),
+    resonance: Color(0xFF1ED760),
+    onResonance: Color(0xFF111111),
+    resonanceIcon: Color(0xFF169C46),
     inverseSurface: Color(0xFF111111),
     onInverseSurface: Color(0xFFFFFFFF),
     onInverseSurfaceMuted: Color(0xFFA1A1AA),
@@ -122,6 +137,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onAccent: Color(0xFFFFFFFF),
     accentText: Color(0xFFA48CFF),
     accentMuted: Color(0x338B6CFF),
+    resonance: Color(0xFF1ED760),
+    onResonance: Color(0xFF111111),
+    resonanceIcon: Color(0xFF1ED760),
     inverseSurface: Color(0xFFFFFFFF),
     onInverseSurface: Color(0xFF111111),
     onInverseSurfaceMuted: Color(0xFF5C5C66),
@@ -145,6 +163,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? onAccent,
     Color? accentText,
     Color? accentMuted,
+    Color? resonance,
+    Color? onResonance,
+    Color? resonanceIcon,
     Color? inverseSurface,
     Color? onInverseSurface,
     Color? onInverseSurfaceMuted,
@@ -166,6 +187,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onAccent: onAccent ?? this.onAccent,
       accentText: accentText ?? this.accentText,
       accentMuted: accentMuted ?? this.accentMuted,
+      resonance: resonance ?? this.resonance,
+      onResonance: onResonance ?? this.onResonance,
+      resonanceIcon: resonanceIcon ?? this.resonanceIcon,
       inverseSurface: inverseSurface ?? this.inverseSurface,
       onInverseSurface: onInverseSurface ?? this.onInverseSurface,
       onInverseSurfaceMuted:
@@ -194,6 +218,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onAccent: mix(onAccent, other.onAccent),
       accentText: mix(accentText, other.accentText),
       accentMuted: mix(accentMuted, other.accentMuted),
+      resonance: mix(resonance, other.resonance),
+      onResonance: mix(onResonance, other.onResonance),
+      resonanceIcon: mix(resonanceIcon, other.resonanceIcon),
       inverseSurface: mix(inverseSurface, other.inverseSurface),
       onInverseSurface: mix(onInverseSurface, other.onInverseSurface),
       onInverseSurfaceMuted:

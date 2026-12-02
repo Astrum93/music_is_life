@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.dart';
 import 'package:intl/intl.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
@@ -15,7 +16,7 @@ import 'package:music_is_life/presentation/friends/widgets/follow_button.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
-/// 이야기 상세: 작성자 · SIDE B(노래) · SIDE A(이야기 전문) · 공감
+/// 이야기 상세: 작성자 · SIDE B(추천곡) · SIDE A(이야기 전문) · 공감
 ///
 /// 목록에서 받은 [content]는 열 때의 값이라, 공감 수처럼 바뀌는 값은 컨트롤러의 최신 목록에서 다시 찾는다.
 class ContentDetailScreen extends StatelessWidget {
@@ -65,17 +66,23 @@ class ContentDetailScreen extends StatelessWidget {
                         trailing: current.authorUid == _contents.uid
                             ? null
                             : FollowButton(uid: current.authorUid),
+                        // 프로필 사진·이름을 누르면 미니 프로필 시트를 연다.
+                        onTap: snapshot.data == null
+                            ? null
+                            : () => showMiniProfile(context, snapshot.data!),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.l),
                     _SongSide(content: current),
                     const SizedBox(height: AppSpacing.m),
-                    _StorySide(content: current),
-                    const SizedBox(height: AppSpacing.s),
-                    ReactionBar(
-                      resonanceCount: current.likeCount,
-                      resonated: _contents.isLikedByMe(current),
-                      onResonance: () => _toggleResonance(context, current),
+                    _StorySide(
+                      content: current,
+                      // 울림 버튼과 숫자는 이야기 카드의 해시태그 줄 오른쪽에 둔다.
+                      resonance: ResonanceButton(
+                        count: current.likeCount,
+                        active: _contents.isLikedByMe(current),
+                        onPressed: () => _toggleResonance(context, current),
+                      ),
                     ),
                   ],
                 );
@@ -119,7 +126,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// SIDE B · 노래: 앨범과 LP, 곡 정보, [들어보기]
+/// SIDE B · 추천곡: 앨범과 LP, 곡 정보, [들어보기]
 class _SongSide extends StatelessWidget {
   const _SongSide({required this.content});
 
@@ -139,7 +146,7 @@ class _SongSide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SideLabel('SIDE B · 노래', color: c.onInverseSurfaceMuted),
+          _SideLabel('SIDE B · 추천곡', color: c.onInverseSurfaceMuted),
           const SizedBox(height: AppSpacing.m),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -204,9 +211,12 @@ class _SongSide extends StatelessWidget {
 
 /// SIDE A · 이야기: 제목 · 본문 전체 · 해시태그 · 날짜
 class _StorySide extends StatelessWidget {
-  const _StorySide({required this.content});
+  const _StorySide({required this.content, required this.resonance});
 
   final Content content;
+
+  /// 해시태그 줄 오른쪽 끝에 두는 울림 버튼
+  final Widget resonance;
 
   @override
   Widget build(BuildContext context) {
@@ -224,34 +234,43 @@ class _StorySide extends StatelessWidget {
           _SideLabel('SIDE A · 이야기', color: c.textTertiary),
           const SizedBox(height: AppSpacing.m),
           Text(content.title, style: t.headlineSmall),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            DateFormat('yyyy년 M월 d일').format(content.createdAt),
+            style: t.labelMedium?.copyWith(fontWeight: FontWeight.w400),
+          ),
           if (content.body.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.m),
             SelectableText(content.body,
                 style: t.bodyMedium?.copyWith(height: 1.75)),
           ],
-          if (tags.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.l),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final tag in tags)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                        color: c.background,
-                        borderRadius: AppRadius.borderFull),
-                    child: Text('#$tag',
-                        style: t.labelMedium?.copyWith(color: c.accentText)),
-                  ),
-              ],
-            ),
-          ],
           const SizedBox(height: AppSpacing.l),
-          Text(
-            DateFormat('yyyy년 M월 d일').format(content.createdAt),
-            style: t.labelMedium?.copyWith(fontWeight: FontWeight.w400),
+          // 해시태그는 왼쪽, 울림 버튼과 숫자는 같은 줄 오른쪽 끝
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final tag in tags)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: c.background,
+                            borderRadius: AppRadius.borderFull),
+                        child: Text('#$tag',
+                            style:
+                                t.labelMedium?.copyWith(color: c.accentText)),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s),
+              resonance,
+            ],
           ),
         ],
       ),

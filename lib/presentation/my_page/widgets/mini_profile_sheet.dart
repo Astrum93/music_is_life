@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
+import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
+import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -51,6 +54,31 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
           limit: ContentsController.spectrumLimit);
 
   bool get _isMe => widget.profile.uid == _friends.uid;
+
+  /// 시트를 닫고 [screen]으로 간다.
+  void _closeAndPush(Widget screen) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  /// 그 사람의 일기장. 나라면 내 마이페이지 화면으로 간다.
+  void _openDiary() {
+    if (_isMe) {
+      Navigator.of(context).pop();
+      Get.toNamed(Routes.myPage);
+      return;
+    }
+    _closeAndPush(
+        MyScreen(uid: widget.profile.uid, userName: widget.profile.userName));
+  }
+
+  /// 그 사람의 친구 목록 ([tab] 0 팔로잉, 1 팔로워)
+  void _openFriends(int tab) => _closeAndPush(FavoritesFragment(
+        uid: _isMe ? null : widget.profile.uid,
+        userName: widget.profile.userName,
+        initialTab: tab,
+      ));
 
   Future<void> _toggleFollow() async {
     final result = await _friends.toggleFollow(widget.profile.uid);
@@ -164,6 +192,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         stories: count,
                         following: relations?.following.length,
                         followers: relations?.followers.length,
+                        // 이야기는 그 사람의 일기장, 팔로잉·팔로워는 그 사람의 목록으로 간다.
+                        onStories: _openDiary,
+                        onFollowing: () => _openFriends(0),
+                        onFollowers: () => _openFriends(1),
                       );
                     },
                   ),
@@ -181,12 +213,18 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                       final following = _friends.isFollowing(profile.uid);
                       return FilledButton(
                         onPressed: _toggleFollow,
+                        // 팔로잉은 다른 화면의 팔로우 버튼처럼 울림 초록을 살짝 입혀 구분한다.
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
-                          backgroundColor:
-                              following ? c.background : c.textPrimary,
+                          backgroundColor: following
+                              ? c.resonance.withValues(alpha: 0.14)
+                              : c.textPrimary,
                           foregroundColor:
-                              following ? c.textPrimary : c.surface,
+                              following ? c.resonanceIcon : c.surface,
+                          side: following
+                              ? BorderSide(
+                                  color: c.resonance.withValues(alpha: 0.7))
+                              : null,
                         ),
                         child: Text(following ? '팔로잉' : '팔로우'),
                       );
@@ -204,27 +242,50 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
 
 /// 이야기 · 팔로잉 · 팔로워 (불러오는 중이면 -)
 class _Numbers extends StatelessWidget {
-  const _Numbers({required this.stories, this.following, this.followers});
+  const _Numbers({
+    required this.stories,
+    this.following,
+    this.followers,
+    this.onStories,
+    this.onFollowing,
+    this.onFollowers,
+  });
 
   final int stories;
   final int? following;
   final int? followers;
+  final VoidCallback? onStories;
+  final VoidCallback? onFollowing;
+  final VoidCallback? onFollowers;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    Widget cell(String label, int? value) => Expanded(
-          child: Column(
-            children: [
-              Text(label,
-                  style: t.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w400, color: c.textSecondary)),
-              const SizedBox(height: 2),
-              Text(value == null ? '-' : formatCount(value),
-                  style: AppTypography.display(
-                      size: 18, weight: FontWeight.w800, color: c.textPrimary)),
-            ],
+    Widget cell(String label, int? value, VoidCallback? onTap) => Expanded(
+          child: Semantics(
+            button: onTap != null,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: AppRadius.borderM,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Column(
+                  children: [
+                    Text(label,
+                        style: t.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w400,
+                            color: c.textSecondary)),
+                    const SizedBox(height: 2),
+                    Text(value == null ? '-' : formatCount(value),
+                        style: AppTypography.display(
+                            size: 18,
+                            weight: FontWeight.w800,
+                            color: c.textPrimary)),
+                  ],
+                ),
+              ),
+            ),
           ),
         );
     return Container(
@@ -233,9 +294,9 @@ class _Numbers extends StatelessWidget {
           BoxDecoration(color: c.background, borderRadius: AppRadius.borderL),
       child: Row(
         children: [
-          cell('이야기', stories),
-          cell('팔로잉', following),
-          cell('팔로워', followers),
+          cell('이야기', stories, onStories),
+          cell('팔로잉', following, onFollowing),
+          cell('팔로워', followers, onFollowers),
         ],
       ),
     );

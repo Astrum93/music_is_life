@@ -27,16 +27,22 @@ class FollowButton extends StatelessWidget {
             Colors.white,
             const BorderSide(color: Color(0x80FFFFFF)),
           ),
+        // 팔로잉은 울림과 같은 초록을 살짝 입혀 팔로우 전과 구분한다.
         (true, true) => (
-            const Color(0x33FFFFFF),
+            c.resonance.withValues(alpha: 0.28),
             Colors.white,
-            BorderSide.none,
+            BorderSide(color: c.resonance.withValues(alpha: 0.8)),
           ),
-        (false, false) => (c.background, c.textPrimary, BorderSide.none),
+        // 바탕이 앱 기본 바탕과 같은 화면(게시물 상세)에서도 버튼으로 보이게 테두리를 둔다.
+        (false, false) => (
+            c.background,
+            c.textPrimary,
+            BorderSide(color: c.textPrimary.withValues(alpha: 0.3)),
+          ),
         (false, true) => (
-            Colors.transparent,
-            c.textSecondary,
-            BorderSide(color: c.border),
+            c.resonance.withValues(alpha: 0.14),
+            c.resonanceIcon,
+            BorderSide(color: c.resonance.withValues(alpha: 0.7)),
           ),
       };
       return TextButton(

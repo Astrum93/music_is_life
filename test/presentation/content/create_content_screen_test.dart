@@ -53,6 +53,7 @@ class _FakeContentsRepository implements ContentsRepository {
       track: content.track,
     ));
   }
+
 }
 
 class _FakeProfileRepository implements ProfileRepository {
@@ -189,7 +190,7 @@ void main() {
     r.music.pickForContent(_track);
     await tester.pump();
     expect(find.text('도시의 불빛'), findsOneWidget);
-    expect(find.text('SIDE B · 노래'), findsOneWidget);
+    expect(find.text('SIDE B · 추천곡'), findsOneWidget);
 
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '잠이 오지 않던 새벽');

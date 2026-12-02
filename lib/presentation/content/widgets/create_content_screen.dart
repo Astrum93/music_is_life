@@ -313,7 +313,7 @@ class _TrackPicker extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('SIDE B · 노래',
+                Text('SIDE B · 추천곡',
                     style: AppTypography.display(
                         size: 11,
                         weight: FontWeight.w700,

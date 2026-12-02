@@ -52,6 +52,12 @@ class FriendsController extends GetxController {
   Stream<FriendRelations> watchRelationsOf(String otherUid) =>
       _friendsRepository.watchRelations(otherUid);
 
+  /// 여러 사용자의 프로필 (다른 사용자의 팔로잉·팔로워 목록). 실패하면 빈 목록.
+  Future<List<UserProfile>> profilesOf(List<String> uids) async {
+    final result = await _profileRepository.fetchProfiles(uids);
+    return result is Success<List<UserProfile>> ? result.value : const [];
+  }
+
   bool isFollowing(String target) => relations.value.isFollowing(target);
 
   Future<Result<void>> toggleFollow(String target) => isFollowing(target)

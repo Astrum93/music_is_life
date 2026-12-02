@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.dart';
+import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
@@ -75,7 +77,11 @@ class LoungeStoryPage extends StatelessWidget {
               builder: (context, constraints) {
                 // 작성자 줄·제목·본문·B면 듣기·반응 줄이 쓰는 높이를 빼고 남는 만큼
                 // 앨범을 키운다. 세로가 짧은 화면에서도 카드가 넘치지 않게 하기 위해서다.
-                const reserved = 300.0;
+                // 본문이 잘릴 때 "더보기" 한 줄(20)도 들어갈 수 있게 남겨 둔다.
+                const reserved = 320.0;
+                final bodyStyle = t.bodyMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.88),
+                );
                 final albumSize = (constraints.maxHeight - reserved)
                     .clamp(96.0, 236.0)
                     .floorToDouble();
@@ -96,6 +102,10 @@ class LoungeStoryPage extends StatelessWidget {
                             ? null
                             : FollowButton(
                                 uid: content.authorUid, onImage: true),
+                        // 프로필 사진·이름을 누르면 미니 프로필 시트를 연다.
+                        onTap: snapshot.data == null
+                            ? null
+                            : () => showMiniProfile(context, snapshot.data!),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.l),
@@ -114,12 +124,26 @@ class LoungeStoryPage extends StatelessWidget {
                     const SizedBox(height: AppSpacing.s),
                     Text(
                       content.body,
-                      maxLines: 2,
+                      maxLines: _bodyMaxLines,
                       overflow: TextOverflow.ellipsis,
-                      style: t.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
+                      style: bodyStyle,
                     ),
+                    // 본문이 잘릴 때만 원문 전체가 있는 게시물 상세로 가는 "더보기"를 띄운다.
+                    if (textExceedsLines(
+                      context,
+                      text: content.body,
+                      style: bodyStyle,
+                      maxLines: _bodyMaxLines,
+                      maxWidth: constraints.maxWidth,
+                    ))
+                      ReadMoreButton(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ContentDetailScreen(content: content),
+                          ),
+                        ),
+                      ),
                     const Spacer(),
                     _ListenBar(
                       trackName: track.name,
@@ -133,6 +157,7 @@ class LoungeStoryPage extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.s),
                     ReactionBar(
+                      hashTags: content.hashTags,
                       resonanceCount: content.likeCount,
                       resonated: _contents.isLikedByMe(content),
                       onResonance: () => _toggleResonance(context),
@@ -283,3 +308,6 @@ class _ListenBar extends StatelessWidget {
     );
   }
 }
+
+/// 라운지 카드에 보여 주는 본문 줄 수
+const _bodyMaxLines = 2;

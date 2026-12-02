@@ -38,6 +38,8 @@ import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 import 'package:music_is_life/presentation/search/widgets/search_fragment.dart';
 import 'package:music_is_life/presentation/search/controllers/search_controller.dart';
+import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
+import 'package:music_is_life/presentation/main/widgets/home_fragment.dart';
 
 import 'readme_fixtures.dart';
 
@@ -103,13 +105,17 @@ void main() {
     await _loadFont(
         'BricolageGrotesque', ['assets/fonts/BricolageGrotesque-Variable.ttf']);
     await _loadFont('MaterialIcons', ['fonts/MaterialIcons-Regular.otf']);
+    // 울림 버튼의 소리 파동 아이콘 (material_symbols_icons)
+    await _loadFont('packages/material_symbols_icons/MaterialSymbolsRounded', [
+      'packages/material_symbols_icons/lib/fonts/MaterialSymbolsRounded.ttf'
+    ]);
   });
 
   tearDown(Get.reset);
 
   void putControllers() {
     final contents = FakeContentsRepository(stories);
-    final profileRepository = FakeProfileRepository();
+    final profileRepository = FakeProfileRepository(stories);
     Get.put(ContentsController(contents, profileRepository,
         uid: me, userName: '정민'));
     Get.put(
@@ -191,15 +197,15 @@ void main() {
     final screens = <String, Widget>{
       'welcome': const WelcomeScreen(),
       'login': const LogInScreen(),
-      'home': const HomeScreen(),
+      'home': const _TabFrame(index: 0, child: HomeScreen()),
       'write': const CreateContentScreen(),
       'detail': ContentDetailScreen(content: featured),
-      'lounge': const LoungeFragment(),
+      'lounge': const _TabFrame(index: 1, child: LoungeFragment()),
       'search': const SearchFragment(),
       'miniprofile': const _MiniProfilePreview(),
-      'messenger': const MessengerFragment(),
+      'messenger': const _TabFrame(index: 2, child: MessengerFragment()),
       'chat': const ChatBubbleScreen(room: room),
-      'mypage': const MyScreen(),
+      'mypage': const _TabFrame(index: 3, child: MyScreen(showBack: false)),
       'collection': const MusicCollectionScreen(),
     };
     screens.forEach((name, screen) {
@@ -224,8 +230,7 @@ void main() {
                     artistsName: '네온 라디오',
                     imageUrl: Covers.dawn));
                 final fields = find.byType(TextField);
-                await tester.enterText(
-                    fields.at(0), '새벽, 무작정 강변을 달렸다');
+                await tester.enterText(fields.at(0), '새벽, 무작정 강변을 달렸다');
                 await tester.enterText(fields.at(1),
                     '창문을 조금 내리고 이 노래를 틀었을 때 그제야 숨이 쉬어졌다.\n요즘 잠 못 드는 사람들한테 꼭 들려주고 싶은 곡.');
                 await tester.enterText(fields.at(2), '#새벽 #위로');
@@ -271,6 +276,30 @@ class _MiniProfilePreview extends StatelessWidget {
 }
 
 /// 휴대폰 테두리: 화면을 390x844로 그리고 상단 안전 영역(44)을 비워 둔다.
+/// 하단 탭이 있는 화면: 앱의 탭 틀(HomeFragment)처럼 하단 탭을 붙여 그린다.
+/// HomeFragment는 푸시 알림 설정을 하므로 그대로 쓰지 않고 같은 탭 목록만 가져온다.
+class _TabFrame extends StatelessWidget {
+  const _TabFrame({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: AppTheme.light,
+      child: Scaffold(
+        body: SafeArea(child: child),
+        bottomNavigationBar: AppTabBar(
+          items: homeTabBarItems(),
+          currentIndex: index,
+          onTap: (_) {},
+        ),
+      ),
+    );
+  }
+}
+
 class _PhoneFrame extends StatelessWidget {
   const _PhoneFrame({required this.child});
 

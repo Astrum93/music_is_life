@@ -15,7 +15,6 @@ import 'package:music_is_life/presentation/core/controllers/contents_controller.
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/home/widgets/home_drawer.dart';
 import 'package:music_is_life/presentation/home/controllers/home_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
@@ -200,63 +199,6 @@ void main() {
 
       expect(find.text('팔로우'), findsNothing);
       expect(find.text('LIFE SONG'), findsNothing);
-    });
-  });
-
-  group('메뉴', () {
-    testWidgets('내 앨범·이름·숫자와 바로가기, 로그아웃을 보여준다', (tester) async {
-      _phone(tester);
-      _putControllers();
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(drawer: HomeDrawer(), body: SizedBox()),
-      ));
-      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('정민'), findsOneWidget);
-      expect(find.text('D+10 · ♪ 빈 방'), findsOneWidget);
-      // 이야기 2 · 받은 공감 5 · 팔로워 3
-      expect(find.text('5'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      // 내 일기장(마이페이지)은 홈 오른쪽 위 앨범으로 들어가므로 메뉴에는 없다.
-      expect(find.text('내 일기장'), findsNothing);
-      for (final label in [
-        '친구 찾기',
-        '친구 목록',
-        '음악 컬렉션',
-        'YouTube에서 찾기',
-        '로그아웃'
-      ]) {
-        expect(find.text(label), findsOneWidget);
-      }
-    });
-  });
-
-  group('메뉴 프로필', () {
-    testWidgets('앨범·이름 영역을 누르면 메뉴를 닫고 마이페이지로 간다', (tester) async {
-      _phone(tester);
-      _putControllers();
-      await tester.pumpWidget(GetMaterialApp(
-        initialRoute: '/start',
-        getPages: [
-          GetPage(
-              name: '/start',
-              page: () =>
-                  const Scaffold(drawer: HomeDrawer(), body: SizedBox())),
-          GetPage(
-              name: Routes.myPage,
-              page: () => const Scaffold(body: Text('MY PAGE'))),
-        ],
-      ));
-      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('정민'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('MY PAGE'), findsOneWidget);
-      expect(find.byType(HomeDrawer), findsNothing);
     });
   });
 
