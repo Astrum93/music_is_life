@@ -186,14 +186,8 @@ void main() {
       expect(doc.data()!['likeCount'], 1);
     });
 
-    test('이미 누른 공감을 또 눌러도 공감 수가 두 번 늘지 않는다', () async {
-      await seed('c1', 'u1', DateTime(2024), liked: ['u2']);
-
-      await repository.setLiked(contentId: 'c1', uid: 'u2', liked: true);
-
-      final doc = await firestore.collection('UserContents').doc('c1').get();
-      expect(doc.data()!['likeCount'], 1);
-    });
+    // 이미 누른 울림을 또 보내 개수가 두 번 바뀌는 경우는 보안 규칙(togglesMyLike)이 거절한다.
+    // (tool/rules-test의 "이미 누른 울림에 또 +1" 테스트)
 
     test('없는 게시물에 좋아요를 누르면 실패를 돌려준다', () async {
       final result = await repository.setLiked(contentId: 'nope', uid: 'u2', liked: true);

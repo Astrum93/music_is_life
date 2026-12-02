@@ -23,7 +23,10 @@ abstract interface class ContentsRepository {
     required NewContent content,
   });
 
-  /// 좋아요를 누르거나 취소한다. (likedMember와 likeCount를 함께 바꾼다)
+  /// 좋아요(울림)를 누르거나 취소한다. (likedMember와 likeCount를 함께 바꾼다)
+  ///
+  /// 호출하는 쪽이 지금 상태를 보고 정해서 넘긴다. 상태가 어긋나 있으면(다른 기기에서 먼저 바꾼 경우)
+  /// 보안 규칙이 거절하므로 개수가 잘못 바뀌지 않는다.
   Future<Result<void>> setLiked({
     required String contentId,
     required String uid,

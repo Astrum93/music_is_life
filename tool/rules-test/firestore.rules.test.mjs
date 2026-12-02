@@ -207,6 +207,12 @@ describe('UserContents', () => {
     await assertSucceeds(updateDoc(ref, { likedMember: arrayRemove(BOB), likeCount: increment(-1) }));
   });
 
+  test('이미 누른 울림에 또 +1을 보내면(상태가 어긋난 쓰기) 거절한다', async () => {
+    const ref = doc(as(BOB), 'UserContents', 'post1');
+    await assertSucceeds(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
+    await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
+  });
+
   test('공감 수를 함께 바꾸지 않거나, 더 크게 바꿀 수 없다', async () => {
     const ref = doc(as(BOB), 'UserContents', 'post1');
     await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB) }));

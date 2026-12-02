@@ -114,37 +114,40 @@ class FirebaseContentsRepository implements ContentsRepository {
     required String contentId,
     required String uid,
     required bool liked,
-  }) async {
+  }) =>
+      _react(
+        contentId,
+        _toggle(ContentFields.likedBy, ContentFields.likeCount, uid, liked),
+        '울림을 반영하지 못했습니다.',
+      );
+
+  /// 반응 목록 [list]에 [uid]를 넣거나 빼고, 개수 [count]를 그만큼 바꾸는 필드들
+  Map<String, Object> _toggle(String list, String count, String uid, bool on) =>
+      {
+        list: on ? FieldValue.arrayUnion([uid]) : FieldValue.arrayRemove([uid]),
+        count: FieldValue.increment(on ? 1 : -1),
+      };
+
+  /// 반응을 한 번의 update로 쓴다.
+  ///
+  /// 예전에는 이미 눌렀는지 서버에서 읽어 오는 트랜잭션을 써서, 누를 때마다 서버를 왕복하느라 느렸다.
+  /// update는 Firestore가 내 화면에 먼저 반영(지연 보상)하므로 바로 바뀐다.
+  /// 이미 눌렀는데 또 +1을 보내는 것처럼 어긋난 쓰기는 보안 규칙(togglesMyLike)이 거절하고,
+  /// 그러면 화면도 서버 값으로 돌아온다.
+  Future<Result<void>> _react(
+    String contentId,
+    Map<String, Object> fields,
+    String errorMessage,
+  ) async {
     try {
-      // 보안 규칙: 다른 사람 게시물은 likedMember에 내 uid만 넣고 빼고, likeCount는 그만큼만 바꾼다.
-      // 이미 눌렀는지 읽고 바꿔야 공감 수가 두 번 늘지 않으므로 트랜잭션을 쓴다.
-      final ref = _collection.doc(contentId);
-      var exists = true;
-      await _firestore.runTransaction((tx) async {
-        final data = (await tx.get(ref)).data();
-        if (data == null) {
-          exists = false;
-          return;
-        }
-        final likedBy = data[ContentFields.likedBy] is List
-            ? (data[ContentFields.likedBy] as List).whereType<String>().toList()
-            : <String>[];
-        if (likedBy.contains(uid) == liked) return;
-        tx.update(ref, {
-          ContentFields.likedBy: liked
-              ? FieldValue.arrayUnion([uid])
-              : FieldValue.arrayRemove([uid]),
-          ContentFields.likeCount: FieldValue.increment(liked ? 1 : -1),
-        });
-      });
-      return exists
-          ? const Success(null)
-          : const Failed(
-              ServerFailure('게시물을 찾을 수 없습니다.', code: 'not-found'));
+      await _collection.doc(contentId).update(fields);
+      return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('좋아요를 반영하지 못했습니다.', code: e.code));
+      return Failed(e.code == 'not-found'
+          ? const ServerFailure('게시물을 찾을 수 없습니다.', code: 'not-found')
+          : ServerFailure(errorMessage, code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('좋아요를 반영하지 못했습니다.', e));
+      return Failed(UnknownFailure(errorMessage, e));
     }
   }
 }

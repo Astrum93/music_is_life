@@ -32,7 +32,7 @@ service cloud.firestore {
             || before.difference(after) == me && after.difference(before).size() == 0);
     }
 
-    // 게시물 공감: likedMember에 내 uid 하나를 넣거나 빼고, likeCount는 그만큼만(±1) 바꾼다.
+    // 게시물 공감(울림): likedMember에 내 uid 하나를 넣거나 빼고, likeCount는 그만큼만(±1) 바꾼다.
     function togglesMyLike() {
       let before = resource.data.get('likedMember', []).toSet();
       let after = request.resource.data.get('likedMember', []).toSet();
