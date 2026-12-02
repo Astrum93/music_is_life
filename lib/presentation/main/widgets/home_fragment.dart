@@ -30,16 +30,7 @@ class _HomeFragmentState extends State<HomeFragment> {
     const MyScreen(showBack: false),
   ];
 
-  /// 일기장 탭 아이콘은 내 인생곡 앨범을 보여 준다. (개인 사진 대신 인생곡이 나를 대표한다)
-  late final List<AppTabItem> _tabBarItems = [
-    ...AppTabItem.defaults.take(3),
-    AppTabItem(
-      label: AppTabItem.defaults[3].label,
-      icon: AppTabItem.defaults[3].icon,
-      selectedIcon: AppTabItem.defaults[3].selectedIcon,
-      iconBuilder: (context, selected) => _MyAlbumIcon(selected: selected),
-    ),
-  ];
+  final List<AppTabItem> _tabBarItems = homeTabBarItems();
 
   @override
   void initState() {
@@ -75,9 +66,22 @@ class _HomeFragmentState extends State<HomeFragment> {
   }
 }
 
+/// 하단 탭 4개. 일기장 탭 아이콘은 내 인생곡 앨범을 보여 준다. (개인 사진 대신 인생곡이 나를 대표한다)
+///
+/// README 이미지 생성기도 같은 탭을 그리려고 이 함수를 쓴다.
+List<AppTabItem> homeTabBarItems() => [
+      ...AppTabItem.defaults.take(3),
+      AppTabItem(
+        label: AppTabItem.defaults[3].label,
+        icon: AppTabItem.defaults[3].icon,
+        selectedIcon: AppTabItem.defaults[3].selectedIcon,
+        iconBuilder: (context, selected) => MyAlbumTabIcon(selected: selected),
+      ),
+    ];
+
 /// 일기장 탭 아이콘: 내 인생곡 앨범을 홈 오른쪽 위처럼 모서리 둥근 네모로. 선택되면 테두리를 두른다.
-class _MyAlbumIcon extends StatelessWidget {
-  const _MyAlbumIcon({required this.selected});
+class MyAlbumTabIcon extends StatelessWidget {
+  const MyAlbumTabIcon({super.key, required this.selected});
 
   final bool selected;
 
