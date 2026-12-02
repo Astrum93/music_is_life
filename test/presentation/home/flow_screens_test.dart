@@ -59,7 +59,7 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
         uid: uid,
-        userName: '정민',
+        userName: 'musicislife',
         track: const ProfileTrack(
             id: 't', name: '빈 방', artistsName: '늦은 봄', imageUrl: ''),
       ));
@@ -129,7 +129,7 @@ void _putControllers() {
   ];
   final profiles = _FakeProfileRepository();
   Get.put(ContentsController(_FakeContentsRepository(stories), profiles,
-      uid: 'me', userName: '정민'));
+      uid: 'me', userName: 'musicislife'));
   Get.put(FriendsController(_FakeFriendsRepository(), profiles, uid: 'me'));
   Get.put(HomeController(profiles, uid: 'me'));
 }
@@ -194,8 +194,9 @@ void main() {
       await open(
           tester,
           const UserProfile(
-              uid: 'me',
-              userName: '정민',));
+            uid: 'me',
+            userName: 'musicislife',
+          ));
 
       expect(find.text('팔로우'), findsNothing);
       expect(find.text('LIFE SONG'), findsNothing);
