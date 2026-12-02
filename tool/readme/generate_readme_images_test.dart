@@ -117,13 +117,13 @@ void main() {
     final contents = FakeContentsRepository(stories);
     final profileRepository = FakeProfileRepository(stories);
     Get.put(ContentsController(contents, profileRepository,
-        uid: me, userName: '정민'));
+        uid: me, userName: 'musicislife'));
     Get.put(
         FriendsController(FakeFriendsRepository(), profileRepository, uid: me));
     Get.put(HomeController(profileRepository, uid: me));
     Get.put(ProfileController(profileRepository, uid: me));
     Get.put(MessengerController(FakeMessengerRepository(), profileRepository,
-        uid: me, userName: '정민'));
+        uid: me, userName: 'musicislife'));
     Get.put(AppSearchController(profileRepository, contents));
     final spotify = FakeSpotifyRepository();
     final unused = UnusedMusicRepository();
@@ -188,7 +188,7 @@ void main() {
       name: '새벽 감성 모임',
       memberUids: [me, 'night_neon', 'haneul.forest', 'morae_al'],
       memberNames: {
-        me: '정민',
+        me: 'musicislife',
         'night_neon': 'night_neon',
         'haneul.forest': 'haneul.forest',
         'morae_al': 'morae_al',
@@ -240,7 +240,7 @@ void main() {
             'login' => () async {
                 await tester.pump();
                 await tester.enterText(
-                    find.byType(TextFormField).at(0), 'jungmin@example.com');
+                    find.byType(TextFormField).at(0), 'musicislife@gmail.com');
                 FocusManager.instance.primaryFocus?.unfocus();
                 await tester.pump();
               },

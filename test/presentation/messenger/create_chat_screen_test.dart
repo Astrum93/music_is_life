@@ -86,12 +86,12 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester,
           imageUrl: 'https://example.com/1.jpg'),
     ),
     const UserProfile(
-        uid: 'sea',
-        userName: 'morae_al',),
+      uid: 'sea',
+      userName: 'morae_al',
+    ),
   ]);
   final messenger = _FakeMessengerRepository();
-  Get.put(CreateChatController(messenger,
-      uid: 'me', userName: '정민'));
+  Get.put(CreateChatController(messenger, uid: 'me', userName: 'musicislife'));
   Get.put(
       FriendsController(_FakeFriendsRepository(friends), profiles, uid: 'me'));
 
@@ -152,7 +152,8 @@ void main() {
 
     expect(messenger.created, hasLength(1));
     expect(messenger.created.single.name, '새벽 감성 모임');
-    expect(messenger.created.single.members, {'me': '정민', 'sea': 'morae_al'});
+    expect(messenger.created.single.members,
+        {'me': 'musicislife', 'sea': 'morae_al'});
     expect(find.text('열기'), findsOneWidget);
   });
 

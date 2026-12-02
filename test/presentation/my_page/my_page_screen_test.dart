@@ -29,7 +29,8 @@ class _FakeContentsRepository implements ContentsRepository {
       Success(await watchRecent().first);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => Stream.value(mine);
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
+      Stream.value(mine);
 
   @override
   Future<Result<void>> setLiked(
@@ -97,7 +98,7 @@ class _FakeFriendsRepository implements FriendsRepository {
 Content _story(int i, DateTime at) => Content(
       id: 's$i',
       authorUid: 'me',
-      authorName: '정민',
+      authorName: 'musicislife',
       title: '이야기 $i',
       body: '',
       imageUrl: '',
@@ -116,14 +117,14 @@ Future<void> _pump(WidgetTester tester,
 
   final profile = UserProfile(
     uid: 'me',
-    userName: '정민',
+    userName: 'musicislife',
     introduction: '새벽엔 조용한 노래',
     track: track,
   );
   Get.put(ProfileController(_FakeProfileRepository(profile), uid: 'me'));
   Get.put(ContentsController(
       _FakeContentsRepository(mine), _FakeProfileRepository(profile),
-      uid: 'me', userName: '정민'));
+      uid: 'me', userName: 'musicislife'));
   Get.put(FriendsController(
       _FakeFriendsRepository(), _FakeProfileRepository(profile),
       uid: 'me'));

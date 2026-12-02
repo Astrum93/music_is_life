@@ -52,7 +52,7 @@ abstract final class Covers {
       MemoryImage(File(file(url)).readAsBytesSync());
 }
 
-const me = 'jungmin';
+const me = 'musicislife';
 
 ProfileTrack _track(String id, String name, String artist, String cover) =>
     ProfileTrack(id: id, name: name, artistsName: artist, imageUrl: cover);
@@ -60,7 +60,7 @@ ProfileTrack _track(String id, String name, String artist, String cover) =>
 final profiles = <String, UserProfile>{
   me: UserProfile(
     uid: me,
-    userName: '정민',
+    userName: 'musicislife',
     introduction: '새벽엔 조용한 노래, 낮에는 재즈. 같은 노래로 위로받은 사람 찾는 중',
     track: _track('t-me', '빈 방', '늦은 봄', Covers.forest),
   ),
@@ -132,7 +132,7 @@ Content _story(String author, int n, DateTime at,
   return Content(
     id: '$author-$n',
     authorUid: author,
-    authorName: author == me ? '정민' : author,
+    authorName: author == me ? 'musicislife' : author,
     title: title ?? _titles[(n + author.length) % _titles.length],
     body: body ?? '그날 들었던 이 노래가 아직도 귀에 남아 있다. 다시 들어도 그때의 공기가 느껴진다.',
     imageUrl: '',
@@ -345,14 +345,15 @@ class FakeMessengerRepository implements MessengerRepository {
         ChatMessage(
             id: id, senderUid: uid, senderName: name, text: text, sentAt: t);
     return Stream.value([
-      msg('8', me, '정민', '오늘 밤에 또 틀어야겠다', at(0, 21, 9)),
-      msg('7', me, '정민', '맞아 그 노래 진짜 위로돼. 나도 작년 겨울에 그 곡으로 버텼어', at(0, 21, 8)),
+      msg('8', me, 'musicislife', '오늘 밤에 또 틀어야겠다', at(0, 21, 9)),
+      msg('7', me, 'musicislife', '맞아 그 노래 진짜 위로돼. 나도 작년 겨울에 그 곡으로 버텼어',
+          at(0, 21, 8)),
       msg('6', 'haneul.forest', 'haneul.forest', '나도 방금 들었는데 가사가 딱 그때 얘기 같더라',
           at(0, 21, 7)),
       msg('5', 'night_neon', 'night_neon', '어제 올린 이야기 봤어? 「도시의 불빛」',
           at(0, 21, 6)),
       msg('4', 'night_neon', 'night_neon', '새벽에 강변 달리면서 듣던 노래야', at(0, 21, 6)),
-      msg('3', me, '정민', '응 잘 자!', at(1, 23, 40)),
+      msg('3', me, 'musicislife', '응 잘 자!', at(1, 23, 40)),
       msg('2', 'morae_al', 'morae_al', '먼저 잘게~ 내일 또 얘기해', at(1, 23, 38)),
     ]);
   }
@@ -365,7 +366,7 @@ class FakeMessengerRepository implements MessengerRepository {
           'haneul.forest',
           'morae_al'
         ], memberNames: {
-          me: '정민',
+          me: 'musicislife',
           'night_neon': 'night_neon',
           'haneul.forest': 'haneul.forest',
           'morae_al': 'morae_al'
@@ -374,14 +375,14 @@ class FakeMessengerRepository implements MessengerRepository {
             id: 'r2',
             name: 'night_neon',
             memberUids: [me, 'night_neon'],
-            memberNames: {me: '정민', 'night_neon': 'night_neon'},
+            memberNames: {me: 'musicislife', 'night_neon': 'night_neon'},
             likedBy: [me]),
         ChatRoom(id: 'r3', name: '재즈 듣는 밤', memberUids: [
           me,
           'slow.afternoon',
           'yeoreum_jam'
         ], memberNames: {
-          me: '정민',
+          me: 'musicislife',
           'slow.afternoon': 'slow.afternoon',
           'yeoreum_jam': 'yeoreum_jam'
         }),
@@ -389,13 +390,13 @@ class FakeMessengerRepository implements MessengerRepository {
             id: 'r4',
             name: 'morae_al',
             memberUids: [me, 'morae_al'],
-            memberNames: {me: '정민', 'morae_al': 'morae_al'}),
+            memberNames: {me: 'musicislife', 'morae_al': 'morae_al'}),
         ChatRoom(id: 'r5', name: '출근길 메이트', memberUids: [
           me,
           'banjjak',
           'yeoreum_jam'
         ], memberNames: {
-          me: '정민',
+          me: 'musicislife',
           'banjjak': 'banjjak',
           'yeoreum_jam': 'yeoreum_jam'
         }),

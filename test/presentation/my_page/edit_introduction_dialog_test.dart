@@ -12,9 +12,7 @@ class _FakeProfiles implements ProfileRepository {
 
   @override
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(UserProfile(
-      uid: uid,
-      userName: '정민',
-      introduction: '새벽엔 조용한 노래'));
+      uid: uid, userName: 'musicislife', introduction: '새벽엔 조용한 노래'));
 
   @override
   Future<Result<void>> updateIntroduction(

@@ -28,7 +28,7 @@ UserProfile _person(String uid, String name,
     );
 
 final _people = [
-  _person('me', '정민'),
+  _person('me', 'musicislife'),
   _person('a', '노을빛', song: '해 질 녘'),
   // 기록 수·D+는 프로필에 저장된 값으로 보여 준다. (이야기 3개, 열흘 전이 DAY 1)
   _person('b', '여름바다',
@@ -106,7 +106,8 @@ class _FakeContents implements ContentsRepository {
       Success(await watchRecent().first);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
+      const Stream.empty();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -120,8 +121,8 @@ Future<_FakeFriends> _pump(WidgetTester tester, Widget screen,
 
   final friends = _FakeFriends(relations);
   final profiles = _FakeProfiles();
-  Get.put(
-      ContentsController(_FakeContents(), profiles, uid: 'me', userName: '정민'));
+  Get.put(ContentsController(_FakeContents(), profiles,
+      uid: 'me', userName: 'musicislife'));
   Get.put(FriendsController(friends, profiles, uid: 'me'));
   await tester.pumpWidget(MaterialApp(home: screen));
   await tester.pumpAndSettle();
@@ -136,7 +137,7 @@ void main() {
       await _pump(tester, const AddFriendsFragment());
 
       expect(tester.takeException(), isNull);
-      expect(find.text('정민'), findsNothing);
+      expect(find.text('musicislife'), findsNothing);
       expect(find.text('노을빛'), findsOneWidget);
       expect(find.text('D+11 · 이야기 3개'), findsOneWidget);
       // 기록이 없으면 인생곡을 보여준다.
