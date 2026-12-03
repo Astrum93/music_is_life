@@ -39,8 +39,10 @@ class _LoungeFragmentState extends State<LoungeFragment> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text('라운지',
-                            style: context.textStyles.headlineMedium),
+                        child: Text(
+                          '라운지',
+                          style: context.textStyles.headlineMedium,
+                        ),
                       ),
                       PillSegmentedControl(
                         labels: const ['전체', '내 게시물'],
@@ -62,7 +64,7 @@ class _LoungeFragmentState extends State<LoungeFragment> {
   }
 }
 
-/// 전체: 한 장씩 멈추며 넘어가고, 다음 이야기가 아래에 살짝 비친다.
+/// 전체: 한 장씩 멈추며 넘어가고, 이전·다음 이야기가 위아래로 살짝 비친다.
 class _LoungeFeed extends StatefulWidget {
   const _LoungeFeed();
 
@@ -71,8 +73,8 @@ class _LoungeFeed extends StatefulWidget {
 }
 
 class _LoungeFeedState extends State<_LoungeFeed> {
-  /// 화면의 92%만 한 장이 차지해서 다음 카드 윗부분이 보이게 한다.
-  final _pages = PageController(viewportFraction: 0.92);
+  // 한 장이 화면의 88%를 차지하고, 가운데 두어서 위아래로 이전·다음 카드가 조금씩 보이게 한다.
+  final _pages = PageController(viewportFraction: 0.88);
   int _current = 0;
 
   ContentsController get _contents => Get.find<ContentsController>();
@@ -86,8 +88,9 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final stories =
-          _contents.recentContents.where((c) => c.track != null).toList();
+      final stories = _contents.recentContents
+          .where((c) => c.track != null)
+          .toList();
       final now = DateTime.now();
 
       if (stories.isEmpty) {
@@ -104,7 +107,7 @@ class _LoungeFeedState extends State<_LoungeFeed> {
           PageView.builder(
             controller: _pages,
             scrollDirection: Axis.vertical,
-            padEnds: false,
+            padEnds: true,
             itemCount: stories.length,
             onPageChanged: (i) {
               setState(() => _current = i);
@@ -112,7 +115,7 @@ class _LoungeFeedState extends State<_LoungeFeed> {
               if (i >= stories.length - 3) _contents.loadMoreFeed();
             },
             itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 16, 10),
+              padding: const EdgeInsets.fromLTRB(12, 5, 16, 5),
               child: LoungeStoryPage(
                 key: ValueKey(stories[index].id),
                 content: stories[index],
@@ -120,9 +123,11 @@ class _LoungeFeedState extends State<_LoungeFeed> {
               ),
             ),
           ),
+          // 카드 위쪽에서 조금 내려온 곳(24)부터 하단 탭 바로 위까지를 눈금 자리로 쓴다.
           Positioned(
-            right: 4,
+            right: 5,
             top: 24,
+            bottom: 0,
             child: _PositionTicks(stories: stories, current: current),
           ),
         ],
@@ -131,36 +136,59 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   }
 }
 
-/// 오른쪽 가장자리의 앨범 색 눈금: 지금 보는 이야기는 길고 진하게
+/// 오른쪽 가장자리의 앨범 색 눈금
+///
+/// 이야기마다 앨범 색 눈금 하나. 지금 보는 이야기는 두 배 길고 굵고 진하게.
+/// 이야기가 [_fillFrom]개 이상이면 눈금이 자리 전체(하단 탭 바로 위까지)를 채우고,
+/// 그보다 적으면 눈금 하나가 [_maxUnit]보다 길어지지 않게 해서 막대처럼 뭉툭해 보이지 않게 한다.
 class _PositionTicks extends StatelessWidget {
   const _PositionTicks({required this.stories, required this.current});
 
   final List<Content> stories;
   final int current;
 
-  static const _window = 12;
+  /// 한 번에 보여 주는 눈금 수. 지금 이야기가 맨 아래 칸을 넘어가면 창을 한 칸씩 내린다.
+  static const _window = 16;
+  static const _fillFrom = 8;
+  static const _gap = 4.0;
+  static const _maxUnit = 28.0;
 
   @override
   Widget build(BuildContext context) {
-    final start = (current - _window ~/ 2)
-        .clamp(0, (stories.length - _window).clamp(0, stories.length));
+    // 지금 이야기가 창 안에서 위에서 아래로 내려가다가, 맨 아래 칸에 닿으면 거기 붙고
+    // 그 뒤로는 창이 한 칸씩 내려간다. (실제 스크롤바가 끝에 닿은 느낌)
+    final start = (current - (_window - 1)).clamp(
+      0,
+      (stories.length - _window).clamp(0, stories.length),
+    );
     final end = (start + _window).clamp(0, stories.length);
+    final count = end - start;
     return ExcludeSemantics(
-      child: Column(
-        children: [
-          for (var i = start; i < end; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 4,
-              height: i == current ? 28 : 14,
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                color: spectrumColorOf(stories[i])
-                    .withValues(alpha: i == current ? 1 : 0.4),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 눈금 한 칸 길이. 지금 이야기는 두 칸 몫을 쓴다.
+          final fill =
+              (constraints.maxHeight - _gap * (count - 1)) / (count + 1);
+          final unit = count >= _fillFrom ? fill : fill.clamp(6.0, _maxUnit);
+          return Column(
+            children: [
+              for (var i = start; i < end; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  width: i == current ? 5 : 4,
+                  height: i == current ? unit * 2 : unit,
+                  margin: EdgeInsets.only(bottom: i == end - 1 ? 0 : _gap),
+                  decoration: BoxDecoration(
+                    color: spectrumColorOf(
+                      stories[i],
+                    ).withValues(alpha: i == current ? 1 : 0.6),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -250,22 +278,26 @@ class _MyStoryTile extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
-              builder: (_) => ContentDetailScreen(content: content)),
+            builder: (_) => ContentDetailScreen(content: content),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AlbumArt(
-                image: networkImageOrNull(content.track?.imageUrl),
-                size: size,
-                radius: 0),
+              image: networkImageOrNull(content.track?.imageUrl),
+              size: size,
+              radius: 0,
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: t.labelSmall?.copyWith(color: c.textTertiary)),
+                  Text(
+                    label,
+                    style: t.labelSmall?.copyWith(color: c.textTertiary),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     content.title,
