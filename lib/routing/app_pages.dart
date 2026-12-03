@@ -13,7 +13,6 @@ import 'package:music_is_life/presentation/search/bindings/search_binding.dart';
 import 'package:music_is_life/presentation/messenger/bindings/messenger_binding.dart';
 import 'package:music_is_life/presentation/messenger/widgets/create_chat_screen.dart';
 import 'package:music_is_life/presentation/core/bindings/music_binding.dart';
-import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 import 'package:music_is_life/presentation/my_page/bindings/profile_binding.dart';
 import 'package:music_is_life/presentation/main/widgets/home_fragment.dart';
 
@@ -46,18 +45,6 @@ abstract final class AppPages {
         MessengerBinding(),
         MusicBinding(),
         SearchBinding(),
-      ],
-      middlewares: [AuthMiddleware()],
-    ),
-    GetPage(
-      name: Routes.myPage,
-      page: () => const MyScreen(),
-      bindings: [
-        ProfileBinding(),
-        ContentsBinding(),
-        FriendsBinding(),
-        MessengerBinding(),
-        MusicBinding(),
       ],
       middlewares: [AuthMiddleware()],
     ),

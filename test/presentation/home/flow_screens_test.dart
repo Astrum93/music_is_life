@@ -201,6 +201,41 @@ void main() {
       expect(find.text('팔로우'), findsNothing);
       expect(find.text('LIFE SONG'), findsNothing);
     });
+
+    testWidgets('내 프로필에서 이야기를 누르면 위 화면을 닫고 하단 일기장 탭으로 간다', (tester) async {
+      _phone(tester);
+      _putControllers();
+      await tester.pumpWidget(GetMaterialApp(
+        initialRoute: Routes.home,
+        getPages: [
+          GetPage(
+            name: Routes.home,
+            page: () => const Scaffold(body: Text('HOME')),
+          ),
+        ],
+      ));
+      // 홈 위에 상세 화면이 하나 쌓여 있고, 거기서 내 미니 프로필을 연 상황
+      Navigator.of(tester.element(find.text('HOME'))).push(MaterialPageRoute(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => showMiniProfile(
+                context, const UserProfile(uid: 'me', userName: 'musicislife')),
+            child: const Text('OPEN'),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OPEN'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('이야기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('OPEN'), findsNothing);
+      expect(
+          Get.find<HomeController>().tabIndex.value, HomeController.diaryTab);
+    });
   });
 
   group('로그아웃 확인', () {
