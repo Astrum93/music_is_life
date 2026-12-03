@@ -5,6 +5,7 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
+import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
@@ -19,17 +20,29 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> mine;
 
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(all);
+  Stream<List<Content>> watchRecent(
+          {int limit = 20, List<String>? authorUids}) =>
+      Stream.value(authorUids == null
+          ? all
+          : all.where((c) => authorUids.contains(c.authorUid)).toList());
 
   @override
-  Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
+  Future<Result<List<Content>>> fetchOlder(
+          {required Content after,
+          int limit = 20,
+          List<String>? authorUids}) async =>
+      const Success([]);
+
+  @override
+  Stream<List<Content>> watchHot({int limit = 10}) => Stream.value(all);
 
   @override
   Future<Result<List<Content>>> fetchAll() async =>
       Success(await watchRecent().first);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => Stream.value(mine);
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
+      Stream.value(mine);
 
   @override
   Future<Result<void>> setLiked(
@@ -50,8 +63,9 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Stream<UserProfile?> watchProfile(String uid) => Stream.value(
         UserProfile(
-            uid: uid,
-            userName: uid,),
+          uid: uid,
+          userName: uid,
+        ),
       );
 
   @override
@@ -72,9 +86,12 @@ class _FakeProfileRepository implements ProfileRepository {
 }
 
 class _FakeFriendsRepository implements FriendsRepository {
+  _FakeFriendsRepository(this.relations);
+
+  final FriendRelations relations;
+
   @override
-  Stream<FriendRelations> watchRelations(String uid) =>
-      Stream.value(FriendRelations.empty);
+  Stream<FriendRelations> watchRelations(String uid) => Stream.value(relations);
 
   @override
   Future<Result<void>> follow(
@@ -109,7 +126,9 @@ Content _story(String id, String author, {bool withTrack = true}) => Content(
     );
 
 Future<void> _pumpLounge(WidgetTester tester, Size size,
-    {required List<Content> all, required List<Content> mine}) async {
+    {required List<Content> all,
+    List<Content> mine = const [],
+    FriendRelations relations = FriendRelations.empty}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -120,12 +139,20 @@ Future<void> _pumpLounge(WidgetTester tester, Size size,
     uid: 'me',
     userName: '나',
   ));
-  Get.put(FriendsController(_FakeFriendsRepository(), _FakeProfileRepository(),
+  Get.put(FriendsController(
+      _FakeFriendsRepository(relations), _FakeProfileRepository(),
       uid: 'me'));
 
   await tester.pumpWidget(const MaterialApp(home: LoungeFragment()));
   await tester.pump();
 }
+
+/// 위쪽 탭 버튼 (카드의 팔로잉 버튼과 구분한다)
+Finder _segment(String label) => find.descendant(
+    of: find.byType(PillSegmentedControl), matching: find.text(label));
+
+/// 지금 보이는 탭에 있는 글자 (겹쳐 둔 숨은 탭은 누를 수 없으므로 빠진다)
+Finder _shown(String text) => find.text(text).hitTestable();
 
 void main() {
   tearDown(Get.reset);
@@ -138,44 +165,52 @@ void main() {
 
   testWidgets('전체: 곡이 있는 이야기를 한 장씩 보여주고, 위로 넘기면 다음 이야기로 간다', (tester) async {
     await _pumpLounge(tester, const Size(390, 760),
-        all: [...all, _story('d4', 'x', withTrack: false)], mine: const []);
+        all: [...all, _story('d4', 'x', withTrack: false)]);
 
     expect(tester.takeException(), isNull);
     expect(find.text('이야기 d3'), findsOneWidget);
-    expect(find.text('B면 듣기 · 곡 d3 — 가수 d3'), findsOneWidget);
+    expect(find.text('곡 d3 — 가수 d3'), findsOneWidget);
     // 곡이 없는 이야기는 라운지에 나오지 않는다.
     expect(find.text('이야기 d4'), findsNothing);
 
     await tester.fling(find.text('이야기 d3'), const Offset(0, -500), 1500);
     await tester.pumpAndSettle();
-    expect(find.text('B면 듣기 · 곡 d2 — 가수 d2'), findsOneWidget);
+    expect(find.text('곡 d2 — 가수 d2'), findsOneWidget);
   });
 
   testWidgets('세로가 짧은 화면에서도 카드가 넘치지 않는다', (tester) async {
-    await _pumpLounge(tester, const Size(375, 560), all: all, mine: const []);
+    await _pumpLounge(tester, const Size(375, 560), all: all);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('내 게시물: 순번과 날짜가 있는 2열 목록으로 바뀐다', (tester) async {
-    final mine = [_story('d9', 'me'), _story('d5', 'me')];
-    await _pumpLounge(tester, const Size(390, 760), all: all, mine: mine);
+  testWidgets('팔로잉·팔로워: 그 사람들이 쓴 이야기만 보여준다', (tester) async {
+    await _pumpLounge(tester, const Size(390, 760),
+        all: all,
+        relations: const FriendRelations(
+            following: ['morae_al'], followers: ['night_neon']));
 
-    await tester.tap(find.text('내 게시물'));
-    await tester.pump();
-
+    await tester.tap(_segment('팔로잉'));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('내가 남긴 이야기 2개 · 최신순'), findsOneWidget);
-    expect(find.text('#2 · 11.09'), findsOneWidget);
-    expect(find.text('#1 · 11.05'), findsOneWidget);
+    expect(_shown('이야기 d2'), findsOneWidget);
+    expect(_shown('이야기 d3'), findsNothing);
+
+    await tester.tap(_segment('팔로워'));
+    await tester.pumpAndSettle();
+    expect(_shown('이야기 d3'), findsOneWidget);
+    expect(_shown('이야기 d2'), findsNothing);
   });
 
   testWidgets('이야기가 없으면 안내 문구를 보여준다', (tester) async {
-    await _pumpLounge(tester, const Size(390, 760),
-        all: const [], mine: const []);
-    expect(find.text('아직 라운지에 이야기가 없어요.'), findsOneWidget);
+    await _pumpLounge(tester, const Size(390, 760), all: const []);
+    expect(_shown('아직 라운지에 이야기가 없어요.'), findsOneWidget);
 
-    await tester.tap(find.text('내 게시물'));
+    await tester.tap(_segment('팔로잉'));
     await tester.pump();
-    expect(find.text('아직 남긴 이야기가 없어요.'), findsOneWidget);
+    expect(_shown('아직 팔로우한 사람이 없어요.'), findsOneWidget);
+
+    await tester.tap(_segment('팔로워'));
+    await tester.pump();
+    expect(_shown('아직 나를 팔로우한 사람이 없어요.'), findsOneWidget);
   });
 }

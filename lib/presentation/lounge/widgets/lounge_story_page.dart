@@ -77,11 +77,14 @@ class LoungeStoryPage extends StatelessWidget {
               builder: (context, constraints) {
                 // 작성자 줄·제목·본문·B면 듣기·반응 줄이 쓰는 높이를 빼고 남는 만큼
                 // 앨범을 키운다. 세로가 짧은 화면에서도 카드가 넘치지 않게 하기 위해서다.
+                // 본문은 실제 줄 수(최대 [_bodyMaxLines])만큼만 자리를 잡아서, 짧은 글은 앨범이 줄지 않는다.
                 // 본문이 잘릴 때 "더보기" 한 줄(20)도 들어갈 수 있게 남겨 둔다.
-                const reserved = 320.0;
                 final bodyStyle = t.bodyMedium?.copyWith(
                   color: Colors.white.withValues(alpha: 0.88),
                 );
+                final bodyHeight = _bodyHeight(
+                    context, content.body, bodyStyle, constraints.maxWidth);
+                final reserved = _reservedWithoutBody + bodyHeight;
                 final albumSize = (constraints.maxHeight - reserved)
                     .clamp(96.0, 236.0)
                     .floorToDouble();
@@ -145,6 +148,16 @@ class LoungeStoryPage extends StatelessWidget {
                         ),
                       ),
                     const Spacer(),
+                    // 울림(왼쪽) · 해시태그(오른쪽)를 듣기 줄 위에 둔다.
+                    ReactionBar(
+                      hashTags: content.hashTags,
+                      resonanceCount: content.likeCount,
+                      resonated: _contents.isLikedByMe(content),
+                      onResonance: () => _toggleResonance(context),
+                      onImage: true,
+                      resonanceFirst: true,
+                    ),
+                    const SizedBox(height: AppSpacing.s),
                     _ListenBar(
                       trackName: track.name,
                       artistName: track.artistsName,
@@ -154,14 +167,6 @@ class LoungeStoryPage extends StatelessWidget {
                         artist: track.artistsName,
                         cover: cover,
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.s),
-                    ReactionBar(
-                      hashTags: content.hashTags,
-                      resonanceCount: content.likeCount,
-                      resonated: _contents.isLikedByMe(content),
-                      onResonance: () => _toggleResonance(context),
-                      onImage: true,
                     ),
                   ],
                 );
@@ -289,7 +294,7 @@ class _ListenBar extends StatelessWidget {
                   const SizedBox(width: AppSpacing.s + 2),
                   Expanded(
                     child: Text(
-                      'B면 듣기 · $trackName — $artistName',
+                      '$trackName — $artistName',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.textStyles.labelLarge?.copyWith(
@@ -309,5 +314,24 @@ class _ListenBar extends StatelessWidget {
   }
 }
 
-/// 라운지 카드에 보여 주는 본문 줄 수
-const _bodyMaxLines = 2;
+/// 라운지 카드에 보이는 본문 줄 수. 넘치면 "더보기"로 상세 화면에서 원문을 본다.
+const _bodyMaxLines = 5;
+
+/// 앨범 크기를 정할 때 빼는 높이 중 본문을 뺀 나머지
+/// (작성자 줄·간격·제목 두 줄·B면 듣기·반응 줄·"더보기" 한 줄)
+const _reservedWithoutBody = 272.0;
+
+/// 본문이 카드에서 실제로 차지하는 높이 (최대 [_bodyMaxLines]줄)
+double _bodyHeight(
+    BuildContext context, String body, TextStyle? style, double maxWidth) {
+  if (body.trim().isEmpty) return 0;
+  final painter = TextPainter(
+    text: TextSpan(text: body, style: style),
+    maxLines: _bodyMaxLines,
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: maxWidth);
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}

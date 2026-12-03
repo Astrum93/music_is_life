@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
@@ -18,8 +19,23 @@ class _FakeContentsRepository implements ContentsRepository {
 
   final recentLimits = <int>[];
 
+  /// fetchOlder가 돌려줄 묶음들 (차례로 꺼낸다)와 받은 기준 게시물 id
+  final olderPages = <List<Content>>[];
+  final olderAfter = <String>[];
+  var failLike = false;
+
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) {
+  Future<Result<List<Content>>> fetchOlder(
+      {required Content after,
+      int limit = 20,
+      List<String>? authorUids}) async {
+    olderAfter.add(after.id);
+    return Success(olderPages.isEmpty ? [] : olderPages.removeAt(0));
+  }
+
+  @override
+  Stream<List<Content>> watchRecent(
+      {int limit = 20, List<String>? authorUids}) {
     recentLimits.add(limit);
     return all.stream;
   }
@@ -38,13 +54,20 @@ class _FakeContentsRepository implements ContentsRepository {
   }
 
   @override
-  Future<Result<void>> setLiked({required String contentId, required String uid, required bool liked}) async {
+  Future<Result<void>> setLiked(
+      {required String contentId,
+      required String uid,
+      required bool liked}) async {
     likes.add((id: contentId, uid: uid, liked: liked));
+    if (failLike) return const Failed(ServerFailure('실패'));
     return const Success(null);
   }
 
   @override
-  Future<Result<Content>> create({required String authorUid, required String authorName, required NewContent content}) {
+  Future<Result<Content>> create(
+      {required String authorUid,
+      required String authorName,
+      required NewContent content}) {
     created.add((uid: authorUid, name: authorName, content: content));
     pendingCreate = Completer();
     return pendingCreate!.future;
@@ -61,14 +84,16 @@ class _FakeProfileRepository implements ProfileRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Content _content(String id, {List<String> likedBy = const []}) => Content(
+Content _content(String id,
+        {List<String> likedBy = const [], DateTime? createdAt}) =>
+    Content(
       id: id,
       authorUid: 'author',
       authorName: 'author',
       title: id,
       body: '',
       imageUrl: '',
-      createdAt: DateTime(2024),
+      createdAt: createdAt ?? DateTime(2024),
       likedBy: likedBy,
     );
 
@@ -99,19 +124,61 @@ void main() {
     expect(controller.myContents.map((c) => c.id), ['a']);
   });
 
-  test('피드를 더 불러오면 20개씩 늘려 다시 구독하고, 다 읽었으면 멈춘다', () async {
+  /// [from]번째부터 [count]개, 번호가 클수록 오래된 게시물
+  List<Content> stories(int from, int count) => [
+        for (var i = from; i < from + count; i++)
+          _content('c$i',
+              createdAt: DateTime(2024).subtract(Duration(hours: i))),
+      ];
+
+  test('피드는 첫 20개만 실시간으로 보고, 더 내리면 마지막 게시물 다음 20개씩 이어 읽는다', () async {
     expect(repository.recentLimits, [20]);
-    repository.all.add(List.generate(20, (i) => _content('c$i')));
+    repository.all.add(stories(0, 20));
     await Future<void>.delayed(Duration.zero);
 
-    controller.loadMoreFeed();
-    expect(repository.recentLimits, [20, 40]);
+    repository.olderPages.addAll([stories(20, 20), stories(40, 5)]);
+    await controller.loadMoreFeed();
+    expect(repository.olderAfter, ['c19']);
+    expect(controller.recentContents.length, 40);
 
-    // 40개를 요청했는데 25개만 왔으면 더 없다.
-    repository.all.add(List.generate(25, (i) => _content('c$i')));
+    await controller.loadMoreFeed();
+    expect(repository.olderAfter, ['c19', 'c39']);
+    expect(controller.recentContents.length, 45);
+
+    // 20개를 요청했는데 5개만 왔으면 더 없다. 실시간 구독은 처음 하나 그대로다.
+    await controller.loadMoreFeed();
+    expect(repository.olderAfter, ['c19', 'c39']);
+    expect(repository.recentLimits, [20]);
+  });
+
+  test('새 글이 올라와 첫 묶음에서 밀려난 게시물도 피드에 남는다', () async {
+    repository.all.add(stories(0, 20));
     await Future<void>.delayed(Duration.zero);
-    controller.loadMoreFeed();
-    expect(repository.recentLimits, [20, 40]);
+    repository.olderPages.add(stories(20, 20));
+    await controller.loadMoreFeed();
+
+    final fresh = _content('new', createdAt: DateTime(2025));
+    repository.all.add([fresh, ...stories(0, 19)]);
+    await Future<void>.delayed(Duration.zero);
+
+    final ids = controller.recentContents.map((c) => c.id).toList();
+    expect(ids.length, 41);
+    expect(ids.first, 'new');
+    expect(ids.sublist(19, 22), ['c18', 'c19', 'c20']);
+  });
+
+  test('이어 읽은 게시물의 울림은 바로 바뀌고, 저장에 실패하면 되돌린다', () async {
+    repository.all.add(stories(0, 20));
+    await Future<void>.delayed(Duration.zero);
+    repository.olderPages.add(stories(20, 20));
+    await controller.loadMoreFeed();
+
+    await controller.toggleLike(controller.recentContents[25]);
+    expect(controller.recentContents[25].isLikedBy('me'), isTrue);
+
+    repository.failLike = true;
+    await controller.toggleLike(controller.recentContents[25]);
+    expect(controller.recentContents[25].isLikedBy('me'), isTrue);
   });
 
   test('좋아요를 누르지 않았으면 누르고, 눌렀으면 취소한다', () async {

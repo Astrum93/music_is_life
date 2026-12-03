@@ -3,8 +3,19 @@ import 'package:music_is_life/domain/models/content.dart';
 
 /// 게시물 Repository
 abstract interface class ContentsRepository {
-  /// 최근 게시물 [limit]개 (최신순). 피드·라운지는 이것을 늘려 가며 더 불러온다.
-  Stream<List<Content>> watchRecent({int limit = 20});
+  /// 최근 게시물 [limit]개 (최신순). 피드의 첫 묶음만 실시간으로 지켜본다.
+  ///
+  /// [authorUids]를 주면 그 사람들이 쓴 게시물만 (라운지 팔로잉·팔로워). 빈 목록이면 빈 피드.
+  Stream<List<Content>> watchRecent({int limit = 20, List<String>? authorUids});
+
+  /// [after]보다 오래된 게시물 [limit]개를 한 번 읽는다. (최신순, 피드를 더 내릴 때)
+  ///
+  /// 이미 받은 것을 다시 읽지 않도록 마지막 게시물 다음부터 읽는다. [authorUids]는 [watchRecent]와 같다.
+  Future<Result<List<Content>>> fetchOlder({
+    required Content after,
+    int limit = 20,
+    List<String>? authorUids,
+  });
 
   /// 공감이 많은 게시물 [limit]개 (공감 많은 순)
   Stream<List<Content>> watchHot({int limit = 10});

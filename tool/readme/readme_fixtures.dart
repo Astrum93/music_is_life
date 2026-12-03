@@ -240,7 +240,16 @@ class FakeContentsRepository implements ContentsRepository {
   final List<Content> stories;
 
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(stories);
+  Stream<List<Content>> watchRecent(
+          {int limit = 20, List<String>? authorUids}) =>
+      Stream.value(stories);
+
+  @override
+  Future<Result<List<Content>>> fetchOlder(
+          {required Content after,
+          int limit = 20,
+          List<String>? authorUids}) async =>
+      const Success([]);
 
   @override
   Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
