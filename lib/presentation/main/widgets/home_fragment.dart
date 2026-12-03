@@ -20,8 +20,6 @@ class HomeFragment extends StatefulWidget {
 }
 
 class _HomeFragmentState extends State<HomeFragment> {
-  int _currentIndex = 0;
-
   /// 홈 · 라운지 · 메신저 · 일기장 (검색은 홈 오른쪽 위 돋보기로 들어간다)
   final List<Widget> _tabItems = <Widget>[
     const HomeScreen(),
@@ -31,6 +29,8 @@ class _HomeFragmentState extends State<HomeFragment> {
   ];
 
   final List<AppTabItem> _tabBarItems = homeTabBarItems();
+
+  HomeController get _home => Get.find<HomeController>();
 
   @override
   void initState() {
@@ -52,13 +52,16 @@ class _HomeFragmentState extends State<HomeFragment> {
       child: Theme(
         data: AppTheme.light,
         child: Scaffold(
+          // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 일기장 탭으로 보낼 수 있게.
           body: SafeArea(
-            child: _tabItems.elementAt(_currentIndex),
+            child: Obx(() => _tabItems.elementAt(_home.tabIndex.value)),
           ),
-          bottomNavigationBar: AppTabBar(
-            items: _tabBarItems,
-            currentIndex: _currentIndex,
-            onTap: (index) => setState(() => _currentIndex = index),
+          bottomNavigationBar: Obx(
+            () => AppTabBar(
+              items: _tabBarItems,
+              currentIndex: _home.tabIndex.value,
+              onTap: _home.selectTab,
+            ),
           ),
         ),
       ),

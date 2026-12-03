@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 import 'package:music_is_life/routing/app_routes.dart';
+import 'package:music_is_life/presentation/home/controllers/home_controller.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -65,8 +66,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
   /// 그 사람의 일기장. 나라면 내 마이페이지 화면으로 간다.
   void _openDiary() {
     if (_isMe) {
+      // 내 일기장은 하단 일기장 탭으로 간다. 상세 화면 등 위에 쌓인 화면은 닫고 홈 탭 틀로 돌아간다.
       Navigator.of(context).pop();
-      Get.toNamed(Routes.myPage);
+      Get.until((route) => route.settings.name == Routes.home);
+      Get.find<HomeController>().selectTab(HomeController.diaryTab);
       return;
     }
     _closeAndPush(
