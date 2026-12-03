@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
+import 'package:music_is_life/presentation/core/controllers/paged_feed.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
-import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 
-/// 라운지: [전체] 세로로 넘기는 몰입형 이야기 피드 / [내 게시물] 내 이야기 2열 목록
+/// 라운지: 세로로 넘기는 몰입형 이야기 피드
+///
+/// [전체] 모든 이야기 / [팔로잉] 내가 팔로우하는 사람의 이야기 / [팔로워] 나를 팔로우하는 사람의 이야기
 ///
 /// 리디자인 라이트 테마를 이 화면에 적용한다.
 class LoungeFragment extends StatefulWidget {
@@ -23,6 +26,29 @@ class LoungeFragment extends StatefulWidget {
 
 class _LoungeFragmentState extends State<LoungeFragment> {
   int _tab = 0;
+  late final Worker _relationsWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    // 팔로잉·팔로워 피드를 라운지를 열 때 미리 만들어 둔다. 탭을 누른 뒤에야 읽기 시작하면
+    // 빈 화면이 잠깐 보였다가 카드가 나타나서 깜빡여 보이기 때문이다. (관계가 바뀌면 다시 만든다)
+    final friends = Get.find<FriendsController>();
+    _warmUp(friends.relations.value);
+    _relationsWorker = ever(friends.relations, _warmUp);
+  }
+
+  void _warmUp(FriendRelations relations) {
+    final contents = Get.find<ContentsController>();
+    contents.authorsFeed('following', relations.following);
+    contents.authorsFeed('followers', relations.followers);
+  }
+
+  @override
+  void dispose() {
+    _relationsWorker.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +65,11 @@ class _LoungeFragmentState extends State<LoungeFragment> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          '라운지',
-                          style: context.textStyles.headlineMedium,
-                        ),
+                        child: Text('라운지',
+                            style: context.textStyles.headlineMedium),
                       ),
                       PillSegmentedControl(
-                        labels: const ['전체', '내 게시물'],
+                        labels: const ['전체', '팔로잉', '팔로워'],
                         selectedIndex: _tab,
                         onChanged: (i) => setState(() => _tab = i),
                       ),
@@ -53,7 +77,22 @@ class _LoungeFragmentState extends State<LoungeFragment> {
                   ),
                 ),
                 Expanded(
-                  child: _tab == 0 ? const _LoungeFeed() : const _MyStories(),
+                  // 세 탭을 모두 한 번 만들어 겹쳐 두고, 보이는 것만 바로 바꾼다.
+                  // - 탭을 바꿀 때마다 새로 만들면 앨범 이미지·작성자 정보를 다시 읽는 동안 빈 카드가 보인다.
+                  // - 겹친 두 탭을 서로 엇갈려 흐리게(크로스페이드) 바꾸면, 중간에 둘 다 반투명해져
+                  //   뒤 배경이 비쳐 번쩍인다. 그래서 애니메이션 없이 바로 바꾼다.
+                  // 탭마다 보던 위치도 남는다. 숨은 탭은 그리지 않고 애니메이션도 멈춘다.
+                  child: IndexedStack(
+                    index: _tab,
+                    sizing: StackFit.expand,
+                    children: [
+                      for (final tab in _LoungeTab.values)
+                        TickerMode(
+                          enabled: tab.index == _tab,
+                          child: _LoungeFeed(tab: tab),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -64,9 +103,13 @@ class _LoungeFragmentState extends State<LoungeFragment> {
   }
 }
 
-/// 전체: 한 장씩 멈추며 넘어가고, 이전·다음 이야기가 위아래로 살짝 비친다.
+enum _LoungeTab { all, following, followers }
+
+/// 이야기 피드: 한 장씩 멈추며 넘어가고, 이전·다음 이야기가 위아래로 살짝 비친다.
 class _LoungeFeed extends StatefulWidget {
-  const _LoungeFeed();
+  const _LoungeFeed({required this.tab});
+
+  final _LoungeTab tab;
 
   @override
   State<_LoungeFeed> createState() => _LoungeFeedState();
@@ -78,6 +121,52 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   int _current = 0;
 
   ContentsController get _contents => Get.find<ContentsController>();
+  FriendsController get _friends => Get.find<FriendsController>();
+
+  /// 지금 탭의 피드. 팔로잉·팔로워는 관계가 바뀌면(팔로우·언팔로우) 새 피드가 된다.
+  PagedFeed get _feed {
+    final relations = _friends.relations.value;
+    return switch (widget.tab) {
+      _LoungeTab.all => _contents.feed,
+      _LoungeTab.following =>
+        _contents.authorsFeed('following', relations.following),
+      _LoungeTab.followers =>
+        _contents.authorsFeed('followers', relations.followers),
+    };
+  }
+
+  _EmptyMessage get _empty {
+    final relations = _friends.relations.value;
+    return switch (widget.tab) {
+      _LoungeTab.all => const _EmptyMessage(
+          icon: Icons.album_outlined,
+          title: '아직 라운지에 이야기가 없어요.',
+          subtitle: '인생곡과 함께 첫 이야기를 남겨보세요.',
+        ),
+      _LoungeTab.following => relations.following.isEmpty
+          ? const _EmptyMessage(
+              icon: Icons.person_add_alt_rounded,
+              title: '아직 팔로우한 사람이 없어요.',
+              subtitle: '마음에 드는 이야기의 작성자를 팔로우해 보세요.',
+            )
+          : const _EmptyMessage(
+              icon: Icons.album_outlined,
+              title: '팔로우한 사람의 이야기가 아직 없어요.',
+              subtitle: '새 이야기가 올라오면 여기에 모여요.',
+            ),
+      _LoungeTab.followers => relations.followers.isEmpty
+          ? const _EmptyMessage(
+              icon: Icons.group_outlined,
+              title: '아직 나를 팔로우한 사람이 없어요.',
+              subtitle: '이야기를 남기면 누군가 찾아올 거예요.',
+            )
+          : const _EmptyMessage(
+              icon: Icons.album_outlined,
+              title: '나를 팔로우한 사람의 이야기가 아직 없어요.',
+              subtitle: '새 이야기가 올라오면 여기에 모여요.',
+            ),
+    };
+  }
 
   @override
   void dispose() {
@@ -88,17 +177,20 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final stories = _contents.recentContents
-          .where((c) => c.track != null)
-          .toList();
+      final feed = _feed;
+      final stories = feed.items.where((c) => c.track != null).toList();
       final now = DateTime.now();
 
       if (stories.isEmpty) {
-        return const _EmptyMessage(
-          icon: Icons.album_outlined,
-          title: '아직 라운지에 이야기가 없어요.',
-          subtitle: '인생곡과 함께 첫 이야기를 남겨보세요.',
-        );
+        // 첫 묶음이 오기 전에는 "이야기가 없어요"를 띄우지 않는다. (잠깐 보였다 사라지는 깜빡임 방지)
+        return feed.loaded.value
+            ? _empty
+            : const Center(
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.4),
+                ),
+              );
       }
       final current = _current.clamp(0, stories.length - 1);
 
@@ -112,7 +204,7 @@ class _LoungeFeedState extends State<_LoungeFeed> {
             onPageChanged: (i) {
               setState(() => _current = i);
               // 끝에서 세 번째 카드에 오면 다음 게시물을 미리 불러온다.
-              if (i >= stories.length - 3) _contents.loadMoreFeed();
+              if (i >= stories.length - 3) feed.loadMore();
             },
             itemBuilder: (context, index) => Padding(
               padding: const EdgeInsets.fromLTRB(12, 5, 16, 5),
@@ -157,10 +249,8 @@ class _PositionTicks extends StatelessWidget {
   Widget build(BuildContext context) {
     // 지금 이야기가 창 안에서 위에서 아래로 내려가다가, 맨 아래 칸에 닿으면 거기 붙고
     // 그 뒤로는 창이 한 칸씩 내려간다. (실제 스크롤바가 끝에 닿은 느낌)
-    final start = (current - (_window - 1)).clamp(
-      0,
-      (stories.length - _window).clamp(0, stories.length),
-    );
+    final start = (current - (_window - 1))
+        .clamp(0, (stories.length - _window).clamp(0, stories.length));
     final end = (start + _window).clamp(0, stories.length);
     final count = end - start;
     return ExcludeSemantics(
@@ -180,136 +270,14 @@ class _PositionTicks extends StatelessWidget {
                   height: i == current ? unit * 2 : unit,
                   margin: EdgeInsets.only(bottom: i == end - 1 ? 0 : _gap),
                   decoration: BoxDecoration(
-                    color: spectrumColorOf(
-                      stories[i],
-                    ).withValues(alpha: i == current ? 1 : 0.6),
+                    color: spectrumColorOf(stories[i])
+                        .withValues(alpha: i == current ? 1 : 0.6),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// 내 게시물: 내가 남긴 이야기를 최신순 2열로
-class _MyStories extends StatelessWidget {
-  const _MyStories();
-
-  @override
-  Widget build(BuildContext context) {
-    final contents = Get.find<ContentsController>();
-    final date = DateFormat('MM.dd');
-    return Obx(() {
-      final mine = contents.myContents.toList();
-      if (mine.isEmpty) {
-        return const _EmptyMessage(
-          icon: Icons.edit_note_rounded,
-          title: '아직 남긴 이야기가 없어요.',
-          subtitle: '홈의 [기록하기]로 첫 이야기를 남겨보세요.',
-        );
-      }
-      final stats = StoryStats(mine);
-      return CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            sliver: SliverToBoxAdapter(
-              child: Text(
-                '내가 남긴 이야기 ${formatCount(mine.length)}개 · 최신순',
-                style: context.textStyles.bodySmall,
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) {
-                const gap = AppSpacing.s + 2;
-                final tile = (constraints.crossAxisExtent - gap) / 2;
-                return SliverGrid.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: gap,
-                    mainAxisSpacing: gap,
-                    mainAxisExtent: tile + 76,
-                  ),
-                  itemCount: mine.length,
-                  itemBuilder: (context, index) {
-                    final content = mine[index];
-                    return _MyStoryTile(
-                      content: content,
-                      label:
-                          '#${formatCount(stats.indexOf(content))} · ${date.format(content.createdAt)}',
-                      size: tile,
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class _MyStoryTile extends StatelessWidget {
-  const _MyStoryTile({
-    required this.content,
-    required this.label,
-    required this.size,
-  });
-
-  final Content content;
-  final String label;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.textStyles;
-    return Material(
-      color: c.surface,
-      borderRadius: AppRadius.borderL,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ContentDetailScreen(content: content),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AlbumArt(
-              image: networkImageOrNull(content.track?.imageUrl),
-              size: size,
-              radius: 0,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: t.labelSmall?.copyWith(color: c.textTertiary),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    content.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.titleMedium?.copyWith(fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
