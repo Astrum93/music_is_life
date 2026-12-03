@@ -85,7 +85,9 @@ class _FakeFriends implements FriendsRepository {
 
 class _FakeContents implements ContentsRepository {
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value([
+  Stream<List<Content>> watchRecent(
+          {int limit = 20, List<String>? authorUids}) =>
+      Stream.value([
         for (var i = 0; i < 3; i++)
           Content(
             id: 'b$i',

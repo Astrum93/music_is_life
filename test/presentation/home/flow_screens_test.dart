@@ -38,7 +38,9 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> stories;
 
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(stories);
+  Stream<List<Content>> watchRecent(
+          {int limit = 20, List<String>? authorUids}) =>
+      Stream.value(stories);
 
   @override
   Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();

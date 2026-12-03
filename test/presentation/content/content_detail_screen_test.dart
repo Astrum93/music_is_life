@@ -21,10 +21,18 @@ class _FakeContentsRepository implements ContentsRepository {
   final _all = StreamController<List<Content>>.broadcast();
 
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) async* {
+  Stream<List<Content>> watchRecent(
+      {int limit = 20, List<String>? authorUids}) async* {
     yield _stories;
     yield* _all.stream;
   }
+
+  @override
+  Future<Result<List<Content>>> fetchOlder(
+          {required Content after,
+          int limit = 20,
+          List<String>? authorUids}) async =>
+      const Success([]);
 
   @override
   Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
@@ -34,7 +42,8 @@ class _FakeContentsRepository implements ContentsRepository {
       Success(await watchRecent().first);
 
   @override
-  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) => const Stream.empty();
+  Stream<List<Content>> watchByAuthor(String authorUid, {int? limit}) =>
+      const Stream.empty();
 
   @override
   Future<Result<void>> setLiked(
@@ -60,7 +69,6 @@ class _FakeContentsRepository implements ContentsRepository {
           required String authorName,
           required NewContent content}) =>
       throw UnimplementedError();
-
 }
 
 class _FakeProfileRepository implements ProfileRepository {

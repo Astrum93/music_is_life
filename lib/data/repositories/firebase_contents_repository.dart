@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
@@ -20,12 +22,90 @@ class FirebaseContentsRepository implements ContentsRepository {
         for (final d in snap.docs) contentFromFirestore(d.id, d.data()),
       ];
 
+  /// Firestore `whereIn`에 한 번에 넣을 수 있는 값 수
+  static const _whereInLimit = 30;
+
+  /// 최신순 정렬. 작성 시간이 같은 게시물이 묶음 경계에 걸려도 빠지거나 겹치지 않게
+  /// 문서 id로 한 번 더 정렬한다. (작성자 조건은 authorUid + time 복합 인덱스를 쓴다)
+  Query<Map<String, dynamic>> _newestFirst([List<String>? authors]) {
+    Query<Map<String, dynamic>> q = _collection;
+    if (authors != null) q = q.where(ContentFields.authorUid, whereIn: authors);
+    return q
+        .orderBy(ContentFields.createdAt, descending: true)
+        .orderBy(FieldPath.documentId, descending: true);
+  }
+
+  /// 작성자 목록을 `whereIn` 한도로 나눈다. 작성자 조건이 없으면 나누지 않은 쿼리 하나.
+  List<Query<Map<String, dynamic>>> _queries(List<String>? authorUids) =>
+      authorUids == null
+          ? [_newestFirst()]
+          : [
+              for (var i = 0; i < authorUids.length; i += _whereInLimit)
+                _newestFirst(authorUids.sublist(
+                    i, (i + _whereInLimit).clamp(0, authorUids.length))),
+            ];
+
+  /// 여러 쿼리 결과를 합쳐 최신순 [limit]개
+  static List<Content> _newest(Iterable<Content> contents, int limit) =>
+      (contents.toList()
+            ..sort((a, b) {
+              final byTime = b.createdAt.compareTo(a.createdAt);
+              return byTime != 0 ? byTime : b.id.compareTo(a.id);
+            }))
+          .take(limit)
+          .toList();
+
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => _collection
-      .orderBy(ContentFields.createdAt, descending: true)
-      .limit(limit)
-      .snapshots()
-      .map(_toContents);
+  Stream<List<Content>> watchRecent(
+      {int limit = 20, List<String>? authorUids}) {
+    final queries = _queries(authorUids);
+    if (queries.isEmpty) return Stream.value(const []);
+    if (queries.length == 1) {
+      return queries.first.limit(limit).snapshots().map(_toContents);
+    }
+    // 팔로우가 30명을 넘으면 쿼리를 나눠 지켜보고, 모두 한 번씩 온 뒤부터 합쳐서 내보낸다.
+    final latest = List<List<Content>?>.filled(queries.length, null);
+    final subscriptions = <StreamSubscription<List<Content>>>[];
+    late final StreamController<List<Content>> controller;
+    controller = StreamController<List<Content>>(
+      onListen: () {
+        for (var i = 0; i < queries.length; i++) {
+          subscriptions.add(queries[i]
+              .limit(limit)
+              .snapshots()
+              .map(_toContents)
+              .listen((contents) {
+            latest[i] = contents;
+            if (latest.every((l) => l != null)) {
+              controller.add(_newest(latest.expand((l) => l!), limit));
+            }
+          }, onError: controller.addError));
+        }
+      },
+      onCancel: () => Future.wait(subscriptions.map((s) => s.cancel())),
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<Result<List<Content>>> fetchOlder({
+    required Content after,
+    int limit = 20,
+    List<String>? authorUids,
+  }) async {
+    try {
+      final snaps = await Future.wait([
+        for (final q in _queries(authorUids))
+          q
+              .startAfter([Timestamp.fromDate(after.createdAt), after.id])
+              .limit(limit)
+              .get(),
+      ]);
+      return Success(_newest(snaps.expand(_toContents), limit));
+    } on FirebaseException catch (e) {
+      return Failed(ServerFailure('게시물을 더 불러오지 못했습니다.', code: e.code));
+    }
+  }
 
   @override
   Stream<List<Content>> watchHot({int limit = 10}) => _collection

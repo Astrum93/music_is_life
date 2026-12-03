@@ -19,7 +19,16 @@ class _FakeContentsRepository implements ContentsRepository {
   final List<Content> all;
 
   @override
-  Stream<List<Content>> watchRecent({int limit = 20}) => Stream.value(all);
+  Stream<List<Content>> watchRecent(
+          {int limit = 20, List<String>? authorUids}) =>
+      Stream.value(all);
+
+  @override
+  Future<Result<List<Content>>> fetchOlder(
+          {required Content after,
+          int limit = 20,
+          List<String>? authorUids}) async =>
+      const Success([]);
 
   @override
   Stream<List<Content>> watchHot({int limit = 10}) => watchRecent();
@@ -93,8 +102,8 @@ class _FakeFriendsRepository implements FriendsRepository {
       const Success(null);
 }
 
-UserProfile _user(String uid, String name) => UserProfile(
-    uid: uid, userName: name);
+UserProfile _user(String uid, String name) =>
+    UserProfile(uid: uid, userName: name);
 
 Content _story(String id, String author, String title, DateTime at) => Content(
       id: id,
