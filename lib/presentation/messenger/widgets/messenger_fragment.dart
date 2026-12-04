@@ -11,6 +11,7 @@ import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
+import 'package:music_is_life/presentation/messenger/utils/chat_time.dart';
 import 'package:music_is_life/presentation/messenger/widgets/chat_bubble_screen.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
@@ -66,8 +67,7 @@ class _Header extends StatelessWidget {
               icon: Icon(Icons.arrow_back_ios_new_rounded,
                   size: 20, color: c.textPrimary),
             ),
-          Expanded(
-              child: Text('채팅', style: context.textStyles.headlineMedium)),
+          Expanded(child: Text('채팅', style: context.textStyles.headlineMedium)),
           IconButton.filled(
             tooltip: '새 채팅방 만들기',
             onPressed: () => Get.toNamed(Routes.createChat),
@@ -214,7 +214,8 @@ class _RoomList extends StatelessWidget {
               itemCount: rooms.length,
               separatorBuilder: (_, __) =>
                   Divider(height: 1, color: context.colors.background),
-              itemBuilder: (context, index) => ChatRoomTile(room: rooms[index]),
+              itemBuilder: (context, index) => ChatRoomTile(
+                  key: ValueKey(rooms[index].id), room: rooms[index]),
             ),
           ),
         ),
@@ -223,7 +224,7 @@ class _RoomList extends StatelessWidget {
   }
 }
 
-/// 채팅방 한 줄: 상대 멤버의 인생곡 앨범 · 방 이름 · 인원 · 멤버 · 즐겨찾기
+/// 채팅방 한 줄: 상대 멤버의 인생곡 앨범 · 방 이름 · 인원 · 멤버(또는 안 읽은 마지막 메시지) · 시간 · 안 읽은 수 · 즐겨찾기
 class ChatRoomTile extends StatelessWidget {
   const ChatRoomTile({super.key, required this.room});
 
@@ -236,6 +237,8 @@ class ChatRoomTile extends StatelessWidget {
     final t = context.textStyles;
     final others = room.memberUids.where((u) => u != messenger.uid).toList();
     final liked = room.isLikedBy(messenger.uid);
+    final unread = room.unreadFor(messenger.uid);
+    final last = room.lastMessage;
 
     return InkWell(
       onTap: () => Navigator.of(context).push(
@@ -276,14 +279,58 @@ class ChatRoomTile extends StatelessWidget {
                               t.labelMedium?.copyWith(color: c.textTertiary)),
                     ],
                   ),
-                  Text(
-                    room.memberDisplayNames.join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.bodySmall,
-                  ),
+                  // 안 읽은 메시지가 있으면 마지막 메시지를 진하게, 없으면 멤버 이름 요약
+                  if (unread > 0 && last != null)
+                    Text(
+                      last.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall?.copyWith(
+                          color: c.textPrimary, fontWeight: FontWeight.w700),
+                    )
+                  else
+                    Text(
+                      room.memberSummary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall,
+                    ),
                 ],
               ),
+            ),
+            const SizedBox(width: AppSpacing.s),
+            // 보낸 시간과 안 읽은 메시지 수
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  last == null
+                      ? ''
+                      : formatRoomTime(last.sentAt, DateTime.now()),
+                  style: t.labelSmall?.copyWith(color: c.textTertiary),
+                ),
+                const SizedBox(height: 6),
+                if (unread > 0)
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 20),
+                    height: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      borderRadius: AppRadius.borderFull,
+                    ),
+                    child: Text(
+                      unread > 99 ? '99+' : '$unread',
+                      semanticsLabel: '안 읽은 메시지 $unread개',
+                      style: t.labelSmall?.copyWith(
+                          color: c.onAccent, fontWeight: FontWeight.w800),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 20),
+              ],
             ),
             IconButton(
               tooltip: liked ? '즐겨찾기 해제' : '즐겨찾기',

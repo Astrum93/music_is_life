@@ -23,6 +23,7 @@ class MessengerController extends GetxController {
   final String uid;
   final String userName;
 
+  /// 내 채팅방 (최근에 대화한 방이 위로)
   final rooms = <ChatRoom>[].obs;
 
   StreamSubscription<List<ChatRoom>>? _subscription;
@@ -30,8 +31,11 @@ class MessengerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _subscription =
-        _messengerRepository.watchRooms(uid).listen(rooms.assignAll);
+    _subscription = _messengerRepository.watchRooms(uid).listen((list) {
+      final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+      rooms.assignAll([...list]..sort((a, b) =>
+          (b.lastActivityAt ?? epoch).compareTo(a.lastActivityAt ?? epoch)));
+    });
   }
 
   Stream<List<ChatMessage>> watchMessages(String roomId) =>
@@ -43,13 +47,24 @@ class MessengerController extends GetxController {
   Stream<UserProfile?> watchSender(String senderUid) =>
       _profileRepository.watchProfile(senderUid);
 
-  Future<Result<void>> send(String roomId, String text) =>
+  /// 목록에서 받은 최신 방 정보 (안 읽은 수 등). 목록에 없으면 [room] 그대로.
+  ChatRoom liveRoom(ChatRoom room) =>
+      rooms.firstWhereOrNull((r) => r.id == room.id) ?? room;
+
+  Future<Result<void>> send(ChatRoom room, String text) =>
       _messengerRepository.sendMessage(
-        roomId: roomId,
+        roomId: room.id,
         senderUid: uid,
         senderName: userName,
         text: text,
+        memberUids: liveRoom(room).memberUids,
       );
+
+  /// 채팅방을 보고 있을 때 부른다. 안 읽은 메시지가 있을 때만 0으로 쓴다. (쓰기 비용 절약)
+  Future<void> markRead(ChatRoom room) async {
+    if (liveRoom(room).unreadFor(uid) == 0) return;
+    await _messengerRepository.markRead(roomId: room.id, uid: uid);
+  }
 
   Future<Result<void>> toggleLike(ChatRoom room) =>
       _messengerRepository.setRoomLiked(

@@ -6,9 +6,29 @@ List<String> _strList(Object? v) =>
 
 String _str(Object? v) => v is String ? v : '';
 
-/// UserChats 문서 -> [ChatRoom] (기존 필드 이름: chatName, chatImage, member, memberNames, likedMember)
+/// 보낸 직후 서버 시간이 확정되기 전에는 null로 온다. 그동안은 지금 시각으로 본다.
+DateTime _time(Object? v) => v is Timestamp ? v.toDate() : DateTime.now();
+
+ChatLastMessage? _lastMessage(Object? v) {
+  if (v is! Map) return null;
+  final text = _str(v['text']);
+  final sender = _str(v['senderUid']);
+  if (text.isEmpty || sender.isEmpty) return null;
+  final name = _str(v['senderName']);
+  return ChatLastMessage(
+    text: text,
+    senderUid: sender,
+    senderName: name.isEmpty ? sender : name,
+    sentAt: _time(v['sentAt']),
+  );
+}
+
+/// UserChats 문서 -> [ChatRoom]
+/// (기존 필드 이름: chatName, chatImage, member, memberNames, likedMember / 추가: lastMessage, unread, createdAt)
 ChatRoom chatRoomFromFirestore(String id, Map<String, dynamic> data) {
   final names = data['memberNames'];
+  final unread = data['unread'];
+  final createdAt = data['createdAt'];
   return ChatRoom(
     id: id,
     name: _str(data['chatName']),
@@ -22,6 +42,15 @@ ChatRoom chatRoomFromFirestore(String id, Map<String, dynamic> data) {
           }
         : const {},
     likedBy: _strList(data['likedMember']),
+    lastMessage: _lastMessage(data['lastMessage']),
+    unreadCounts: unread is Map
+        ? {
+            for (final e in unread.entries)
+              if (e.key is String && e.value is num)
+                e.key as String: (e.value as num).toInt(),
+          }
+        : const {},
+    createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
   );
 }
 
@@ -35,7 +64,6 @@ ChatMessage chatMessageFromFirestore(String id, Map<String, dynamic> data) {
     senderUid: sender,
     senderName: senderName.isEmpty ? sender : senderName,
     text: _str(data['text']),
-    // 보낸 직후 서버 시간이 확정되기 전에는 null로 온다. 그동안은 지금 시각으로 보여 준다.
-    sentAt: ts is Timestamp ? ts.toDate() : DateTime.now(),
+    sentAt: _time(ts),
   );
 }

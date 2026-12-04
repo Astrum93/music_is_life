@@ -20,13 +20,49 @@ abstract class ChatRoom with _$ChatRoom {
 
     /// 즐겨찾기(좋아요)한 멤버 uid
     @Default(<String>[]) List<String> likedBy,
+
+    /// 마지막 메시지 (목록에 보여 준다). 이 기능 전에 만든 방에는 없다.
+    ChatLastMessage? lastMessage,
+
+    /// 멤버 uid -> 안 읽은 메시지 수. 메시지를 보내면 다른 멤버 수가 1씩 늘고, 방에 들어가면 내 수가 0이 된다.
+    @Default(<String, int>{}) Map<String, int> unreadCounts,
+
+    /// 방을 만든 시각. 메시지가 없는 방의 목록 정렬에 쓴다.
+    DateTime? createdAt,
   }) = _ChatRoom;
+
+  /// [uid]가 안 읽은 메시지 수
+  int unreadFor(String uid) => unreadCounts[uid] ?? 0;
+
+  /// 목록 정렬 기준: 마지막 메시지 시각, 없으면 만든 시각
+  DateTime? get lastActivityAt => lastMessage?.sentAt ?? createdAt;
 
   /// 화면에 보여줄 멤버 이름 목록 (이름이 없으면 uid)
   List<String> get memberDisplayNames =>
       [for (final uid in memberUids) memberNames[uid] ?? uid];
 
+  /// 채팅방 목록에 보여 줄 멤버 이름 요약
+  ///
+  /// 두 명까지는 이름을 모두 쓰고, 세 명부터는 앞의 두 명만 쓰고 나머지는 "외 N명"으로 줄인다.
+  /// 예) "여름바다, 모래알" / "여름바다, 모래알 외 3명"
+  String get memberSummary {
+    final names = memberDisplayNames;
+    if (names.length <= 2) return names.join(', ');
+    return '${names.take(2).join(', ')} 외 ${names.length - 2}명';
+  }
+
   bool isLikedBy(String uid) => likedBy.contains(uid);
+}
+
+/// 채팅방 목록에 보여 줄 마지막 메시지 (UserChats/{id}.lastMessage)
+@freezed
+abstract class ChatLastMessage with _$ChatLastMessage {
+  const factory ChatLastMessage({
+    required String text,
+    required String senderUid,
+    required String senderName,
+    required DateTime sentAt,
+  }) = _ChatLastMessage;
 }
 
 /// 채팅 메시지 (UserChats/{roomId}/messages/{id})

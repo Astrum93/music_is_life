@@ -37,6 +37,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
     required String senderUid,
     required String senderName,
     required String text,
+    required List<String> memberUids,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) {
@@ -44,19 +45,47 @@ class FirebaseMessengerRepository implements MessengerRepository {
           InvalidRequestFailure('메시지를 입력해 주세요.', code: 'empty'));
     }
     try {
-      // 예전에는 "분 + 마이크로초"로 만든 문자열을 문서 ID로 써서 ID가 겹칠 수 있었다.
-      await _rooms.doc(roomId).collection('messages').add({
-        'sender': senderUid,
-        'senderName': senderName,
-        'text': trimmed,
-        // 기기 시계가 아니라 서버 시간으로 저장한다. (보안 규칙이 request.time과 같은지 확인)
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+      final room = _rooms.doc(roomId);
+      // 메시지와 채팅방의 마지막 메시지·안 읽은 수를 한 batch로 써서, 목록과 채팅방이 어긋나지 않게 한다.
+      // (예전에는 "분 + 마이크로초"로 만든 문자열을 문서 ID로 써서 ID가 겹칠 수 있었다. 지금은 자동 ID)
+      final batch = _firestore.batch()
+        ..set(room.collection('messages').doc(), {
+          'sender': senderUid,
+          'senderName': senderName,
+          'text': trimmed,
+          // 기기 시계가 아니라 서버 시간으로 저장한다. (보안 규칙이 request.time과 같은지 확인)
+          'timestamp': FieldValue.serverTimestamp(),
+        })
+        ..update(room, {
+          'lastMessage': {
+            'text': trimmed,
+            'senderUid': senderUid,
+            'senderName': senderName,
+            'sentAt': FieldValue.serverTimestamp(),
+          },
+          for (final uid in memberUids)
+            if (uid != senderUid)
+              FieldPath(['unread', uid]): FieldValue.increment(1),
+        });
+      await batch.commit();
       return const Success(null);
     } on FirebaseException catch (e) {
       return Failed(ServerFailure('메시지를 보내지 못했습니다.', code: e.code));
     } catch (e) {
       return Failed(UnknownFailure('메시지를 보내지 못했습니다.', e));
+    }
+  }
+
+  @override
+  Future<Result<void>> markRead(
+      {required String roomId, required String uid}) async {
+    try {
+      await _rooms.doc(roomId).update({
+        FieldPath(['unread', uid]): 0
+      });
+      return const Success(null);
+    } on FirebaseException catch (e) {
+      return Failed(ServerFailure('읽음 표시를 하지 못했습니다.', code: e.code));
     }
   }
 

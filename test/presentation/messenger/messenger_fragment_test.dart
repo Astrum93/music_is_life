@@ -26,6 +26,12 @@ class _FakeMessengerRepository implements MessengerRepository {
       const Stream.empty();
 
   @override
+  Future<Result<void>> markRead(
+      {required String roomId, required String uid}) async {
+    return const Success(null);
+  }
+
+  @override
   Future<Result<void>> setRoomLiked(
       {required String roomId,
       required String uid,
@@ -39,7 +45,8 @@ class _FakeMessengerRepository implements MessengerRepository {
           {required String roomId,
           required String senderUid,
           required String senderName,
-          required String text}) =>
+          required String text,
+          required List<String> memberUids}) =>
       throw UnimplementedError();
 
   @override
@@ -104,10 +111,8 @@ class _FakeFriendsRepository implements FriendsRepository {
       const Success(null);
 }
 
-UserProfile _profile(String uid, {ProfileTrack? track}) => UserProfile(
-    uid: uid,
-    userName: uid,
-    track: track);
+UserProfile _profile(String uid, {ProfileTrack? track}) =>
+    UserProfile(uid: uid, userName: uid, track: track);
 
 Future<_FakeMessengerRepository> _pump(
   WidgetTester tester, {
@@ -172,12 +177,47 @@ void main() {
     expect(find.text('noSong'), findsNothing);
 
     expect(find.text('새벽 감성 모임'), findsOneWidget);
-    expect(find.text('나, night_neon, morae_al'), findsOneWidget);
+    expect(find.text('나, night_neon 외 1명'), findsOneWidget);
     expect(find.text('이름 없는 채팅방'), findsOneWidget);
 
     await tester.tap(find.byTooltip('즐겨찾기'));
     await tester.pump();
     expect(messenger.liked, [(roomId: 'r1', liked: true)]);
+  });
+
+  testWidgets('안 읽은 메시지가 있으면 이름 요약 대신 마지막 메시지와 안 읽은 수를 보여준다', (tester) async {
+    final sent = DateTime.now().subtract(const Duration(minutes: 5));
+    ChatLastMessage last(String text) => ChatLastMessage(
+        text: text, senderUid: 'neon', senderName: 'night_neon', sentAt: sent);
+    await _pump(
+      tester,
+      rooms: [
+        ChatRoom(
+          id: 'unread',
+          name: '안 읽은 방',
+          memberUids: const ['me', 'neon'],
+          memberNames: const {'me': '나', 'neon': 'night_neon'},
+          lastMessage: last('이 곡 들어 봐'),
+          unreadCounts: const {'me': 3},
+        ),
+        ChatRoom(
+          id: 'read',
+          name: '다 읽은 방',
+          memberUids: const ['me', 'sea'],
+          memberNames: const {'me': '나', 'sea': 'morae_al'},
+          lastMessage: last('읽은 메시지'),
+        ),
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('이 곡 들어 봐'), findsOneWidget);
+    expect(find.text('나, night_neon'), findsNothing);
+    expect(find.text('3'), findsOneWidget);
+    // 다 읽은 방은 마지막 메시지 대신 멤버 이름, 안 읽은 수 배지는 없다.
+    expect(find.text('읽은 메시지'), findsNothing);
+    expect(find.text('나, morae_al'), findsOneWidget);
+    expect(find.text('5분'), findsNWidgets(2));
   });
 
   testWidgets('채팅방이 없으면 안내 문구, 인생곡 있는 친구가 없으면 그 줄을 숨긴다', (tester) async {

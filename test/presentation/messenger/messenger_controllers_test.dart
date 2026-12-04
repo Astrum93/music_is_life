@@ -18,7 +18,8 @@ class _FakeMessengerRepository implements MessengerRepository {
   Stream<List<ChatRoom>> watchRooms(String uid) => rooms.stream;
 
   @override
-  Stream<List<ChatMessage>> watchMessages(String roomId) => const Stream.empty();
+  Stream<List<ChatMessage>> watchMessages(String roomId) =>
+      const Stream.empty();
 
   @override
   Future<Result<void>> sendMessage({
@@ -26,13 +27,25 @@ class _FakeMessengerRepository implements MessengerRepository {
     required String senderUid,
     required String senderName,
     required String text,
+    required List<String> memberUids,
   }) async {
-    calls.add('send:$roomId:$senderUid:$senderName:$text');
+    calls.add(
+        'send:$roomId:$senderUid:$senderName:$text:${memberUids.join(',')}');
     return const Success(null);
   }
 
   @override
-  Future<Result<void>> setRoomLiked({required String roomId, required String uid, required bool liked}) async {
+  Future<Result<void>> markRead(
+      {required String roomId, required String uid}) async {
+    calls.add('read:$roomId:$uid');
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> setRoomLiked(
+      {required String roomId,
+      required String uid,
+      required bool liked}) async {
     calls.add('like:$roomId:$uid:$liked');
     return const Success(null);
   }
@@ -44,7 +57,8 @@ class _FakeMessengerRepository implements MessengerRepository {
     required String managerUid,
   }) async {
     createdMembers = members;
-    return Success(ChatRoom(id: 'new', name: name, memberUids: members.keys.toList()));
+    return Success(
+        ChatRoom(id: 'new', name: name, memberUids: members.keys.toList()));
   }
 }
 
@@ -62,7 +76,9 @@ void main() {
     late MessengerController controller;
 
     setUp(() {
-      controller = MessengerController(repository, _NoProfiles(), uid: 'me', userName: '나')..onInit();
+      controller = MessengerController(repository, _NoProfiles(),
+          uid: 'me', userName: '나')
+        ..onInit();
     });
 
     tearDown(() => controller.onClose());
@@ -74,15 +90,52 @@ void main() {
       expect(controller.rooms.single.id, 'r1');
     });
 
-    test('메시지는 내 uid와 이름으로 보낸다', () async {
-      await controller.send('r1', '안녕');
+    test('메시지는 내 uid와 이름으로, 방 멤버 목록과 함께 보낸다', () async {
+      await controller.send(
+          const ChatRoom(id: 'r1', name: '방', memberUids: ['me', 'you']), '안녕');
 
-      expect(repository.calls, ['send:r1:me:나:안녕']);
+      expect(repository.calls, ['send:r1:me:나:안녕:me,you']);
+    });
+
+    test('최근에 대화한 방이 위로 오고, 메시지가 없는 방은 만든 시각으로 정렬한다', () async {
+      ChatLastMessage at(DateTime t) => ChatLastMessage(
+          text: 't', senderUid: 'x', senderName: 'x', sentAt: t);
+      repository.rooms.add([
+        ChatRoom(id: 'old', name: '', lastMessage: at(DateTime(2026, 1, 1))),
+        ChatRoom(id: 'new', name: '', lastMessage: at(DateTime(2026, 3, 1))),
+        ChatRoom(id: 'empty', name: '', createdAt: DateTime(2026, 2, 1)),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.rooms.map((r) => r.id), ['new', 'empty', 'old']);
+    });
+
+    test('안 읽은 메시지가 있을 때만 읽음 표시를 쓴다', () async {
+      repository.rooms.add([
+        const ChatRoom(id: 'r1', name: '', unreadCounts: {'me': 2}),
+        const ChatRoom(id: 'r2', name: '', unreadCounts: {'me': 0}),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      await controller.markRead(const ChatRoom(id: 'r1', name: ''));
+      await controller.markRead(const ChatRoom(id: 'r2', name: ''));
+
+      expect(repository.calls, ['read:r1:me']);
     });
 
     test('내 메시지인지 senderUid로 판단한다 (예전에는 이름으로 비교)', () {
-      final mine = ChatMessage(id: '1', senderUid: 'me', senderName: '다른이름', text: '', sentAt: DateTime(2024));
-      final other = ChatMessage(id: '2', senderUid: 'you', senderName: '나', text: '', sentAt: DateTime(2024));
+      final mine = ChatMessage(
+          id: '1',
+          senderUid: 'me',
+          senderName: '다른이름',
+          text: '',
+          sentAt: DateTime(2024));
+      final other = ChatMessage(
+          id: '2',
+          senderUid: 'you',
+          senderName: '나',
+          text: '',
+          sentAt: DateTime(2024));
 
       expect(controller.isMine(mine), isTrue);
       expect(controller.isMine(other), isFalse);
@@ -90,7 +143,8 @@ void main() {
 
     test('즐겨찾기가 꺼져 있으면 켜고, 켜져 있으면 끈다', () async {
       await controller.toggleLike(const ChatRoom(id: 'a', name: ''));
-      await controller.toggleLike(const ChatRoom(id: 'b', name: '', likedBy: ['me']));
+      await controller
+          .toggleLike(const ChatRoom(id: 'b', name: '', likedBy: ['me']));
 
       expect(repository.calls, ['like:a:me:true', 'like:b:me:false']);
     });
