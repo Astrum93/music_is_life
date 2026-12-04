@@ -26,6 +26,20 @@ class MessengerController extends GetxController {
   /// 내 채팅방 (즐겨찾기 먼저, 그다음 최근에 대화한 방이 위로)
   final rooms = <ChatRoom>[].obs;
 
+  /// 목록 탭: true면 안 읽은 메시지가 있는 방만 본다.
+  final unreadOnly = false.obs;
+
+  /// 안 읽은 메시지가 있는 방 수 (탭 이름에 붙인다)
+  int get unreadRoomCount => rooms.where((r) => r.unreadFor(uid) > 0).length;
+
+  /// 지금 탭에 보여 줄 방 (순서는 [rooms]와 같다)
+  List<ChatRoom> get visibleRooms => unreadOnly.value
+      ? [
+          for (final r in rooms)
+            if (r.unreadFor(uid) > 0) r
+        ]
+      : rooms.toList();
+
   StreamSubscription<List<ChatRoom>>? _subscription;
 
   @override

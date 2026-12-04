@@ -42,6 +42,7 @@ class MessengerFragment extends StatelessWidget {
                   slivers: [
                     SliverToBoxAdapter(child: _Header(canPop: canPop)),
                     const SliverToBoxAdapter(child: _FriendsLifeSongs()),
+                    const SliverToBoxAdapter(child: _RoomFilter()),
                     const _RoomList(),
                   ],
                 ),
@@ -193,6 +194,53 @@ class FriendSongBubble extends StatelessWidget {
   }
 }
 
+/// 채팅방 목록 탭: [전체 | 안 읽음 N]
+///
+/// 순서는 그대로 두고(최근 순) 안 읽은 방만 모아 볼 수 있게 한다.
+/// 안 읽은 방을 맨 위로 올리면 읽는 순간 방이 아래로 튀어서, 정렬 대신 탭으로 나눴다.
+class _RoomFilter extends StatelessWidget {
+  const _RoomFilter();
+
+  @override
+  Widget build(BuildContext context) {
+    final messenger = Get.find<MessengerController>();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Obx(() {
+          final count = messenger.unreadRoomCount;
+          return PillSegmentedControl(
+            labels: ['전체', count > 0 ? '안 읽음 $count' : '안 읽음'],
+            selectedIndex: messenger.unreadOnly.value ? 1 : 0,
+            onChanged: (i) => messenger.unreadOnly.value = i == 1,
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _NoUnreadRooms extends StatelessWidget {
+  const _NoUnreadRooms();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.mark_chat_read_outlined,
+              size: 36, color: context.colors.textTertiary),
+          const SizedBox(height: AppSpacing.s),
+          Text('안 읽은 메시지가 없어요.', style: context.textStyles.titleMedium),
+        ],
+      ),
+    );
+  }
+}
+
 class _RoomList extends StatelessWidget {
   const _RoomList();
 
@@ -200,15 +248,17 @@ class _RoomList extends StatelessWidget {
   Widget build(BuildContext context) {
     final messenger = Get.find<MessengerController>();
     return Obx(() {
-      final rooms = messenger.rooms.toList();
+      final rooms = messenger.visibleRooms;
       if (rooms.isEmpty) {
-        return const SliverFillRemaining(
+        return SliverFillRemaining(
           hasScrollBody: false,
-          child: _EmptyRooms(),
+          child: messenger.unreadOnly.value && messenger.rooms.isNotEmpty
+              ? const _NoUnreadRooms()
+              : const _EmptyRooms(),
         );
       }
       return SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         sliver: DecoratedSliver(
           decoration: BoxDecoration(
             color: context.colors.surface,

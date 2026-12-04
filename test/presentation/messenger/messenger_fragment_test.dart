@@ -251,6 +251,53 @@ void main() {
     expect(find.text('5분'), findsNWidgets(2));
   });
 
+  testWidgets('안 읽음 탭은 안 읽은 메시지가 있는 방만, 순서는 그대로 보여준다', (tester) async {
+    final messenger = await _pump(
+      tester,
+      rooms: [
+        ChatRoom(
+          id: 'read',
+          name: '다 읽은 방',
+          memberUids: const ['me', 'sea'],
+          lastMessage: ChatLastMessage(
+              text: 'a',
+              senderUid: 'sea',
+              senderName: 'sea',
+              sentAt: DateTime(2026, 12, 4, 12)),
+        ),
+        ChatRoom(
+          id: 'unread',
+          name: '안 읽은 방',
+          memberUids: const ['me', 'neon'],
+          unreadCounts: const {'me': 2},
+          lastMessage: ChatLastMessage(
+              text: '새 메시지',
+              senderUid: 'neon',
+              senderName: 'neon',
+              sentAt: DateTime(2026, 12, 4, 10)),
+        ),
+      ],
+    );
+    expect(messenger.rooms.length, 2);
+    expect(find.text('안 읽음 1'), findsOneWidget);
+    expect(find.text('다 읽은 방'), findsOneWidget);
+
+    await tester.tap(find.text('안 읽음 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('다 읽은 방'), findsNothing);
+    expect(find.text('안 읽은 방'), findsOneWidget);
+  });
+
+  testWidgets('안 읽은 방이 없으면 안 읽음 탭에 안내 문구를 보여준다', (tester) async {
+    await _pump(tester, rooms: const [
+      ChatRoom(id: 'r', name: '방', memberUids: ['me'])
+    ]);
+
+    await tester.tap(find.text('안 읽음'));
+    await tester.pumpAndSettle();
+    expect(find.text('안 읽은 메시지가 없어요.'), findsOneWidget);
+  });
+
   testWidgets('채팅방이 없으면 안내 문구, 인생곡 있는 친구가 없으면 그 줄을 숨긴다', (tester) async {
     await _pump(tester, rooms: const []);
     expect(find.text('아직 채팅방이 없어요.'), findsOneWidget);
