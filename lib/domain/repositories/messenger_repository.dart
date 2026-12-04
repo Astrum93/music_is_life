@@ -31,6 +31,11 @@ abstract interface class MessengerRepository {
     required String managerUid,
   });
 
+  /// [uid]의 목록에서 채팅방을 지운다. (방과 다른 멤버의 대화는 그대로)
+  ///
+  /// 지운 시각을 남기고 안 읽은 수를 0으로 한다. 새 메시지가 오면 다시 목록에 나온다.
+  Future<Result<void>> hideRoom({required String roomId, required String uid});
+
   /// 채팅방 즐겨찾기를 켜거나 끈다.
   Future<Result<void>> setRoomLiked({
     required String roomId,

@@ -23,7 +23,7 @@ class MessengerController extends GetxController {
   final String uid;
   final String userName;
 
-  /// 내 채팅방 (최근에 대화한 방이 위로)
+  /// 내 채팅방 (즐겨찾기 먼저, 그다음 최근에 대화한 방이 위로)
   final rooms = <ChatRoom>[].obs;
 
   StreamSubscription<List<ChatRoom>>? _subscription;
@@ -33,13 +33,29 @@ class MessengerController extends GetxController {
     super.onInit();
     _subscription = _messengerRepository.watchRooms(uid).listen((list) {
       final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-      rooms.assignAll([...list]..sort((a, b) =>
-          (b.lastActivityAt ?? epoch).compareTo(a.lastActivityAt ?? epoch)));
+      // 내가 지운 방은 빼고, 즐겨찾기한 방을 맨 위에, 그 안에서는 최근에 대화한 방이 위로
+      rooms.assignAll([
+        for (final r in list)
+          if (!r.isHiddenFor(uid)) r
+      ]..sort((a, b) {
+          final liked = (b.isLikedBy(uid) ? 1 : 0) - (a.isLikedBy(uid) ? 1 : 0);
+          if (liked != 0) return liked;
+          return (b.lastActivityAt ?? epoch)
+              .compareTo(a.lastActivityAt ?? epoch);
+        }));
     });
   }
 
-  Stream<List<ChatMessage>> watchMessages(String roomId) =>
-      _messengerRepository.watchMessages(roomId);
+  /// [room]의 메시지 (최신순). 내가 방을 지운 적이 있으면 그 전 메시지는 뺀다.
+  Stream<List<ChatMessage>> watchMessages(ChatRoom room) {
+    final hidden = room.hiddenAt[uid];
+    final messages = _messengerRepository.watchMessages(room.id);
+    if (hidden == null) return messages;
+    return messages.map((list) => [
+          for (final m in list)
+            if (m.sentAt.isAfter(hidden)) m
+        ]);
+  }
 
   bool isMine(ChatMessage message) => message.senderUid == uid;
 
@@ -72,6 +88,12 @@ class MessengerController extends GetxController {
         uid: uid,
         liked: !room.isLikedBy(uid),
       );
+
+  /// 내 목록에서 채팅방을 지운다. 목록에서 바로 빼서 기다리지 않게 보인다.
+  Future<Result<void>> hide(ChatRoom room) {
+    rooms.removeWhere((r) => r.id == room.id);
+    return _messengerRepository.hideRoom(roomId: room.id, uid: uid);
+  }
 
   @override
   void onClose() {

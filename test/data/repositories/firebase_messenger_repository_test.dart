@@ -39,14 +39,8 @@ void main() {
   });
 
   test('watchRooms는 내가 멤버인 방만 내보낸다', () async {
-    await firestore.collection('UserChats').doc('a').set({
-      'chatName': 'A',
-      'member': ['me', 'x']
-    });
-    await firestore.collection('UserChats').doc('b').set({
-      'chatName': 'B',
-      'member': ['x']
-    });
+    await firestore.collection('UserChats').doc('a').set({'chatName': 'A', 'member': ['me', 'x']});
+    await firestore.collection('UserChats').doc('b').set({'chatName': 'B', 'member': ['x']});
 
     final rooms = await repository.watchRooms('me').first;
 
@@ -54,10 +48,7 @@ void main() {
   });
 
   test('sendMessage는 자동 ID로 sender(uid)·senderName·timestamp를 저장한다', () async {
-    await firestore.collection('UserChats').doc('r1').set({
-      'chatName': '방',
-      'member': ['me', 'you']
-    });
+    await firestore.collection('UserChats').doc('r1').set({'chatName': '방', 'member': ['me', 'you']});
     final result = await repository.sendMessage(
       roomId: 'r1',
       senderUid: 'me',
@@ -72,40 +63,21 @@ void main() {
     expect(messages.single.senderName, '나');
     expect(messages.single.text, '안녕');
     // 기기 시계가 아니라 서버 시간으로 저장한다.
-    expect(DateTime.now().difference(messages.single.sentAt).inMinutes,
-        lessThan(1));
+    expect(DateTime.now().difference(messages.single.sentAt).inMinutes, lessThan(1));
   });
 
   test('빈 메시지는 보내지 않는다', () async {
-    final result = await repository.sendMessage(
-        roomId: 'r1',
-        senderUid: 'me',
-        senderName: '나',
-        text: '   ',
-        memberUids: ['me']);
+    final result = await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '   ', memberUids: ['me']);
 
     expect((result as Failed).failure, isA<InvalidRequestFailure>());
     expect(await repository.watchMessages('r1').first, isEmpty);
   });
 
   test('보내면 채팅방의 마지막 메시지가 바뀌고 다른 멤버의 안 읽은 수만 늘며, 읽으면 0이 된다', () async {
-    await firestore.collection('UserChats').doc('r1').set({
-      'chatName': '방',
-      'member': ['me', 'a', 'b']
-    });
+    await firestore.collection('UserChats').doc('r1').set({'chatName': '방', 'member': ['me', 'a', 'b']});
 
-    await repository.sendMessage(
-        roomId: 'r1',
-        senderUid: 'me',
-        senderName: '나',
-        text: '첫 번째',
-        memberUids: ['me', 'a', 'b']);
-    await repository.sendMessage(
-        roomId: 'r1',
-        senderUid: 'me',
-        senderName: '나',
-        text: '두 번째',
-        memberUids: ['me', 'a', 'b']);
+    await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '첫 번째', memberUids: ['me', 'a', 'b']);
+    await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '두 번째', memberUids: ['me', 'a', 'b']);
     var room = (await repository.watchRooms('a').first).single;
 
     expect(room.lastMessage?.text, '두 번째');
@@ -120,19 +92,26 @@ void main() {
     expect(room.unreadFor('b'), 2);
   });
 
+  test('hideRoom은 지운 시각을 남기고 안 읽은 수를 0으로 한다', () async {
+    await firestore.collection('UserChats').doc('r1').set({
+      'chatName': '방',
+      'member': ['me', 'a'],
+      'unread': {'me': 4, 'a': 1},
+    });
+
+    await repository.hideRoom(roomId: 'r1', uid: 'me');
+    final room = (await repository.watchRooms('me').first).single;
+
+    expect(room.hiddenAt.containsKey('me'), isTrue);
+    expect(room.unreadFor('me'), 0);
+    expect(room.unreadFor('a'), 1);
+    expect(room.isHiddenFor('me'), isTrue);
+  });
+
   test('watchMessages는 최신순이다', () async {
-    final messages =
-        firestore.collection('UserChats').doc('r1').collection('messages');
-    await messages.add({
-      'sender': 'a',
-      'text': 'old',
-      'timestamp': Timestamp.fromDate(DateTime(2024))
-    });
-    await messages.add({
-      'sender': 'a',
-      'text': 'new',
-      'timestamp': Timestamp.fromDate(DateTime(2025))
-    });
+    final messages = firestore.collection('UserChats').doc('r1').collection('messages');
+    await messages.add({'sender': 'a', 'text': 'old', 'timestamp': Timestamp.fromDate(DateTime(2024))});
+    await messages.add({'sender': 'a', 'text': 'new', 'timestamp': Timestamp.fromDate(DateTime(2025))});
 
     final result = await repository.watchMessages('r1').first;
 
@@ -170,21 +149,12 @@ void main() {
   });
 
   test('setRoomLiked는 내 uid를 넣고 뺀다', () async {
-    await firestore.collection('UserChats').doc('r1').set({
-      'member': ['me'],
-      'likedMember': <String>[]
-    });
+    await firestore.collection('UserChats').doc('r1').set({'member': ['me'], 'likedMember': <String>[]});
 
     await repository.setRoomLiked(roomId: 'r1', uid: 'me', liked: true);
-    expect(
-        (await firestore.collection('UserChats').doc('r1').get())
-            .data()!['likedMember'],
-        ['me']);
+    expect((await firestore.collection('UserChats').doc('r1').get()).data()!['likedMember'], ['me']);
 
     await repository.setRoomLiked(roomId: 'r1', uid: 'me', liked: false);
-    expect(
-        (await firestore.collection('UserChats').doc('r1').get())
-            .data()!['likedMember'],
-        isEmpty);
+    expect((await firestore.collection('UserChats').doc('r1').get()).data()!['likedMember'], isEmpty);
   });
 }

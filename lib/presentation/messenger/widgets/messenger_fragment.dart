@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
@@ -13,6 +15,7 @@ import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
 import 'package:music_is_life/presentation/messenger/utils/chat_time.dart';
 import 'package:music_is_life/presentation/messenger/widgets/chat_bubble_screen.dart';
+import 'package:music_is_life/presentation/messenger/widgets/room_swipe_action.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
@@ -33,12 +36,15 @@ class MessengerFragment extends StatelessWidget {
         child: Builder(
           builder: (context) => Scaffold(
             body: SafeArea(
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(child: _Header(canPop: canPop)),
-                  const SliverToBoxAdapter(child: _FriendsLifeSongs()),
-                  const _RoomList(),
-                ],
+              // 채팅방 줄을 밀어 버튼을 열면, 다른 줄은 닫히고 스크롤하면 모두 닫힌다.
+              child: SlidableAutoCloseBehavior(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: _Header(canPop: canPop)),
+                    const SliverToBoxAdapter(child: _FriendsLifeSongs()),
+                    const _RoomList(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -224,7 +230,9 @@ class _RoomList extends StatelessWidget {
   }
 }
 
-/// 채팅방 한 줄: 상대 멤버의 인생곡 앨범 · 방 이름 · 인원 · 멤버(또는 안 읽은 마지막 메시지) · 시간 · 안 읽은 수 · 즐겨찾기
+/// 채팅방 한 줄: 상대 멤버의 인생곡 앨범 · 방 이름 · 인원 · 멤버(또는 안 읽은 마지막 메시지) · 시간 · 안 읽은 수
+///
+/// 왼쪽으로 밀면 즐겨찾기·삭제 버튼이 나온다.
 class ChatRoomTile extends StatelessWidget {
   const ChatRoomTile({super.key, required this.room});
 
@@ -240,112 +248,192 @@ class ChatRoomTile extends StatelessWidget {
     final unread = room.unreadFor(messenger.uid);
     final last = room.lastMessage;
 
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ChatBubbleScreen(room: room)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
+    Future<void> toggleLike() async {
+      final result = await messenger.toggleLike(room);
+      if (result case Failed(:final failure) when context.mounted) {
+        showErrorSnackBar(context, failure.message);
+      }
+    }
+
+    Future<void> hide() async {
+      if (!await confirmHideRoom(context)) return;
+      final result = await messenger.hide(room);
+      if (result case Failed(:final failure) when context.mounted) {
+        showErrorSnackBar(context, failure.message);
+      }
+    }
+
+    // 왼쪽으로 밀면 글자 없는 둥근 즐겨찾기·삭제 버튼이 오른쪽 끝에 붙어서 나온다. (iOS 26 목록 방식)
+    // 한 번에 한 줄만 열린다. (SlidableAutoCloseBehavior)
+    const gap = 8.0;
+    const paneWidth = RoomSwipeAction.size * 2 + gap * 3;
+    return LayoutBuilder(
+      builder: (context, constraints) => Slidable(
+        groupTag: 'chat-rooms',
+        endActionPane: ActionPane(
+          motion: const BehindMotion(),
+          // 화면 너비와 상관없이 버튼 두 개 + 간격만큼만 열린다.
+          extentRatio: (paneWidth / constraints.maxWidth).clamp(0.0, 1.0),
           children: [
-            // 채팅방 사진 대신 상대 멤버의 인생곡 앨범을 보여준다. (개인 사진은 쓰지 않는다)
-            StreamBuilder<UserProfile?>(
-              stream:
-                  others.isEmpty ? null : messenger.watchSender(others.first),
-              builder: (context, snapshot) => AlbumArt(
-                image: networkImageOrNull(snapshot.data?.track?.imageUrl),
-                size: 50,
-                radius: 14,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.m),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          room.name.isEmpty ? '이름 없는 채팅방' : room.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.titleMedium,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text('${room.memberUids.length}',
-                          style:
-                              t.labelMedium?.copyWith(color: c.textTertiary)),
-                    ],
+                  RoomSwipeAction(
+                    key: ValueKey('like-${room.id}'),
+                    label: liked ? '즐겨찾기 해제' : '즐겨찾기',
+                    icon:
+                        liked ? Icons.star_outline_rounded : Icons.star_rounded,
+                    color: c.gold,
+                    foreground: c.textPrimary,
+                    onPressed: toggleLike,
                   ),
-                  // 안 읽은 메시지가 있으면 마지막 메시지를 진하게, 없으면 멤버 이름 요약
-                  if (unread > 0 && last != null)
-                    Text(
-                      last.text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.bodySmall?.copyWith(
-                          color: c.textPrimary, fontWeight: FontWeight.w700),
-                    )
-                  else
-                    Text(
-                      room.memberSummary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.bodySmall,
-                    ),
+                  const SizedBox(width: gap),
+                  RoomSwipeAction(
+                    key: ValueKey('hide-${room.id}'),
+                    order: 1,
+                    label: '삭제',
+                    icon: Icons.delete_outline_rounded,
+                    color: c.danger,
+                    foreground: Colors.white,
+                    onPressed: hide,
+                  ),
+                  const SizedBox(width: gap / 2),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.s),
-            // 보낸 시간과 안 읽은 메시지 수
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  last == null
-                      ? ''
-                      : formatRoomTime(last.sentAt, DateTime.now()),
-                  style: t.labelSmall?.copyWith(color: c.textTertiary),
+          ],
+        ),
+        // 화면 읽기 사용자는 밀 수 없으니 같은 동작을 사용자 지정 동작으로 준다.
+        child: Semantics(
+          customSemanticsActions: {
+            CustomSemanticsAction(label: liked ? '즐겨찾기 해제' : '즐겨찾기'):
+                toggleLike,
+            const CustomSemanticsAction(label: '삭제'): hide,
+          },
+          child: Builder(
+            builder: (context) => Material(
+              color: c.surface,
+              child: InkWell(
+                onTap: () {
+                  // 버튼이 열려 있으면 들어가지 않고 닫기만 한다.
+                  final slidable = Slidable.of(context);
+                  if (slidable != null && slidable.ratio != 0) {
+                    slidable.close();
+                    return;
+                  }
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => ChatBubbleScreen(room: room)),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      // 채팅방 사진 대신 상대 멤버의 인생곡 앨범을 보여준다. (개인 사진은 쓰지 않는다)
+                      StreamBuilder<UserProfile?>(
+                        stream: others.isEmpty
+                            ? null
+                            : messenger.watchSender(others.first),
+                        builder: (context, snapshot) => AlbumArt(
+                          image: networkImageOrNull(
+                              snapshot.data?.track?.imageUrl),
+                          size: 50,
+                          radius: 14,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    room.name.isEmpty ? '이름 없는 채팅방' : room.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.titleMedium,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text('${room.memberUids.length}',
+                                    style: t.labelMedium
+                                        ?.copyWith(color: c.textTertiary)),
+                                if (liked) ...[
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.star_rounded,
+                                      size: 15,
+                                      color: c.gold,
+                                      semanticLabel: '즐겨찾기'),
+                                ],
+                              ],
+                            ),
+                            // 안 읽은 메시지가 있으면 마지막 메시지를 진하게, 없으면 멤버 이름 요약
+                            if (unread > 0 && last != null)
+                              Text(
+                                last.text,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodySmall?.copyWith(
+                                    color: c.textPrimary,
+                                    fontWeight: FontWeight.w700),
+                              )
+                            else
+                              Text(
+                                room.memberSummary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodySmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      // 보낸 시간과 안 읽은 메시지 수
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            last == null
+                                ? ''
+                                : formatRoomTime(last.sentAt, DateTime.now()),
+                            style:
+                                t.labelSmall?.copyWith(color: c.textTertiary),
+                          ),
+                          const SizedBox(height: 6),
+                          if (unread > 0)
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 20),
+                              height: 20,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: c.accent,
+                                borderRadius: AppRadius.borderFull,
+                              ),
+                              child: Text(
+                                unread > 99 ? '99+' : '$unread',
+                                semanticsLabel: '안 읽은 메시지 $unread개',
+                                style: t.labelSmall?.copyWith(
+                                    color: c.onAccent,
+                                    fontWeight: FontWeight.w800),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 20),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                if (unread > 0)
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 20),
-                    height: 20,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: c.accent,
-                      borderRadius: AppRadius.borderFull,
-                    ),
-                    child: Text(
-                      unread > 99 ? '99+' : '$unread',
-                      semanticsLabel: '안 읽은 메시지 $unread개',
-                      style: t.labelSmall?.copyWith(
-                          color: c.onAccent, fontWeight: FontWeight.w800),
-                    ),
-                  )
-                else
-                  const SizedBox(height: 20),
-              ],
-            ),
-            IconButton(
-              tooltip: liked ? '즐겨찾기 해제' : '즐겨찾기',
-              onPressed: () async {
-                final result = await messenger.toggleLike(room);
-                if (result case Failed(:final failure) when context.mounted) {
-                  showErrorSnackBar(context, failure.message);
-                }
-              },
-              icon: Icon(
-                liked ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: liked ? c.gold : c.textTertiary,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -373,4 +461,37 @@ class _EmptyRooms extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 채팅방을 내 목록에서 지울지 묻는다. [삭제]를 누르면 true.
+Future<bool> confirmHideRoom(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final c = context.colors;
+      final t = context.textStyles;
+      return AlertDialog(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+        title: Text('채팅방을 삭제할까요?', style: t.titleLarge),
+        content: Text(
+          '내 목록과 지금까지의 대화가 나에게서만 사라져요.\n새 메시지가 오면 다시 나타나요.',
+          style: t.bodyMedium?.copyWith(color: c.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('취소', style: TextStyle(color: c.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('삭제',
+                style: TextStyle(color: c.danger, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      );
+    },
+  );
+  return ok == true;
 }

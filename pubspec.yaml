@@ -64,6 +64,7 @@ dependencies:
   freezed_annotation: ^3.1.0
   mime: ^2.1.0
   material_symbols_icons: ^4.2960.0
+  flutter_slidable: ^4.0.3
 
 dependency_overrides:
   fading_edge_scrollview: ^4.1.1

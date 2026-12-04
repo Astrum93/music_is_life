@@ -17,6 +17,7 @@ class _FakeMessengerRepository implements MessengerRepository {
 
   final List<ChatRoom> rooms;
   final liked = <({String roomId, bool liked})>[];
+  final hidden = <String>[];
 
   @override
   Stream<List<ChatRoom>> watchRooms(String uid) => Stream.value(rooms);
@@ -24,6 +25,13 @@ class _FakeMessengerRepository implements MessengerRepository {
   @override
   Stream<List<ChatMessage>> watchMessages(String roomId) =>
       const Stream.empty();
+
+  @override
+  Future<Result<void>> hideRoom(
+      {required String roomId, required String uid}) async {
+    hidden.add(roomId);
+    return const Success(null);
+  }
 
   @override
   Future<Result<void>> markRead(
@@ -180,9 +188,32 @@ void main() {
     expect(find.text('나, night_neon 외 1명'), findsOneWidget);
     expect(find.text('이름 없는 채팅방'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('즐겨찾기'));
-    await tester.pump();
+    // 왼쪽으로 밀면 즐겨찾기·삭제 버튼이 나온다.
+    await tester.drag(find.text('새벽 감성 모임'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('like-r1')).hitTestable());
+    await tester.pumpAndSettle();
     expect(messenger.liked, [(roomId: 'r1', liked: true)]);
+  });
+
+  testWidgets('밀어서 삭제를 누르고 확인하면 내 목록에서 지운다', (tester) async {
+    final messenger = await _pump(
+      tester,
+      rooms: const [
+        ChatRoom(id: 'r1', name: '지울 방', memberUids: ['me', 'sea']),
+      ],
+    );
+
+    await tester.drag(find.text('지울 방'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('hide-r1')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('채팅방을 삭제할까요?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, '삭제'));
+    await tester.pumpAndSettle();
+    expect(messenger.hidden, ['r1']);
+    expect(find.text('지울 방'), findsNothing);
   });
 
   testWidgets('안 읽은 메시지가 있으면 이름 요약 대신 마지막 메시지와 안 읽은 수를 보여준다', (tester) async {

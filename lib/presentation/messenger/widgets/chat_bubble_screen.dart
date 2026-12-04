@@ -51,7 +51,7 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
 
   // 메시지 스트림을 build마다 새로 만들지 않도록 한 번만 만든다.
   late final Stream<List<ChatMessage>> _messages =
-      _messenger.watchMessages(widget.room.id);
+      _messenger.watchMessages(widget.room);
 
   Future<void> _send() async {
     final text = _input.text;

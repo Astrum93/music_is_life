@@ -35,6 +35,13 @@ class _FakeMessengerRepository implements MessengerRepository {
   }
 
   @override
+  Future<Result<void>> hideRoom(
+      {required String roomId, required String uid}) async {
+    calls.add('hide:$roomId:$uid');
+    return const Success(null);
+  }
+
+  @override
   Future<Result<void>> markRead(
       {required String roomId, required String uid}) async {
     calls.add('read:$roomId:$uid');
@@ -108,6 +115,42 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(controller.rooms.map((r) => r.id), ['new', 'empty', 'old']);
+    });
+
+    test('즐겨찾기한 방이 맨 위, 내가 지운 방은 새 메시지가 올 때까지 숨긴다', () async {
+      ChatLastMessage at(DateTime t) => ChatLastMessage(
+          text: 't', senderUid: 'x', senderName: 'x', sentAt: t);
+      repository.rooms.add([
+        ChatRoom(id: 'recent', name: '', lastMessage: at(DateTime(2026, 3, 1))),
+        ChatRoom(
+            id: 'liked',
+            name: '',
+            likedBy: const ['me'],
+            lastMessage: at(DateTime(2026, 1, 1))),
+        ChatRoom(
+            id: 'hidden',
+            name: '',
+            lastMessage: at(DateTime(2026, 2, 1)),
+            hiddenAt: {'me': DateTime(2026, 2, 2)}),
+        ChatRoom(
+            id: 'back',
+            name: '',
+            lastMessage: at(DateTime(2026, 2, 5)),
+            hiddenAt: {'me': DateTime(2026, 2, 2)}),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.rooms.map((r) => r.id), ['liked', 'recent', 'back']);
+    });
+
+    test('지우면 목록에서 바로 빠지고 저장소에 숨김을 쓴다', () async {
+      repository.rooms.add([const ChatRoom(id: 'r1', name: '')]);
+      await Future<void>.delayed(Duration.zero);
+
+      await controller.hide(const ChatRoom(id: 'r1', name: ''));
+
+      expect(controller.rooms, isEmpty);
+      expect(repository.calls, ['hide:r1:me']);
     });
 
     test('안 읽은 메시지가 있을 때만 읽음 표시를 쓴다', () async {

@@ -29,7 +29,19 @@ abstract class ChatRoom with _$ChatRoom {
 
     /// 방을 만든 시각. 메시지가 없는 방의 목록 정렬에 쓴다.
     DateTime? createdAt,
+
+    /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+    /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+    @Default(<String, DateTime>{}) Map<String, DateTime> hiddenAt,
   }) = _ChatRoom;
+
+  /// [uid]가 지운 뒤로 새 메시지가 없어서 목록에서 숨길 방인지
+  bool isHiddenFor(String uid) {
+    final hidden = hiddenAt[uid];
+    if (hidden == null) return false;
+    final last = lastActivityAt;
+    return last == null || !last.isAfter(hidden);
+  }
 
   /// [uid]가 안 읽은 메시지 수
   int unreadFor(String uid) => unreadCounts[uid] ?? 0;

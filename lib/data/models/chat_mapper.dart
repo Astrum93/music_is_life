@@ -24,11 +24,12 @@ ChatLastMessage? _lastMessage(Object? v) {
 }
 
 /// UserChats 문서 -> [ChatRoom]
-/// (기존 필드 이름: chatName, chatImage, member, memberNames, likedMember / 추가: lastMessage, unread, createdAt)
+/// (기존 필드 이름: chatName, chatImage, member, memberNames, likedMember / 추가: lastMessage, unread, createdAt, hiddenAt)
 ChatRoom chatRoomFromFirestore(String id, Map<String, dynamic> data) {
   final names = data['memberNames'];
   final unread = data['unread'];
   final createdAt = data['createdAt'];
+  final hidden = data['hiddenAt'];
   return ChatRoom(
     id: id,
     name: _str(data['chatName']),
@@ -51,6 +52,14 @@ ChatRoom chatRoomFromFirestore(String id, Map<String, dynamic> data) {
           }
         : const {},
     createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
+    hiddenAt: hidden is Map
+        ? {
+            for (final e in hidden.entries)
+              if (e.key is String)
+                // 지운 직후 서버 시간이 확정되기 전(null)에는 지금 시각으로 본다.
+                e.key as String: _time(e.value),
+          }
+        : const {},
   );
 }
 

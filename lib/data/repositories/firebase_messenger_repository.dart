@@ -90,6 +90,20 @@ class FirebaseMessengerRepository implements MessengerRepository {
   }
 
   @override
+  Future<Result<void>> hideRoom(
+      {required String roomId, required String uid}) async {
+    try {
+      await _rooms.doc(roomId).update({
+        FieldPath(['hiddenAt', uid]): FieldValue.serverTimestamp(),
+        FieldPath(['unread', uid]): 0,
+      });
+      return const Success(null);
+    } on FirebaseException catch (e) {
+      return Failed(ServerFailure('채팅방을 지우지 못했습니다.', code: e.code));
+    }
+  }
+
+  @override
   Future<Result<ChatRoom>> createRoom({
     required String name,
     required Map<String, String> members,

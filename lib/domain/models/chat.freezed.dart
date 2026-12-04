@@ -36,6 +36,10 @@ mixin _$ChatRoom {
   /// 방을 만든 시각. 메시지가 없는 방의 목록 정렬에 쓴다.
   DateTime? get createdAt;
 
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  Map<String, DateTime> get hiddenAt;
+
   /// Create a copy of ChatRoom
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -62,7 +66,8 @@ mixin _$ChatRoom {
             const DeepCollectionEquality()
                 .equals(other.unreadCounts, unreadCounts) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other.hiddenAt, hiddenAt));
   }
 
   @override
@@ -76,11 +81,12 @@ mixin _$ChatRoom {
       const DeepCollectionEquality().hash(likedBy),
       lastMessage,
       const DeepCollectionEquality().hash(unreadCounts),
-      createdAt);
+      createdAt,
+      const DeepCollectionEquality().hash(hiddenAt));
 
   @override
   String toString() {
-    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt)';
+    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt, hiddenAt: $hiddenAt)';
   }
 }
 
@@ -98,7 +104,8 @@ abstract mixin class $ChatRoomCopyWith<$Res> {
       List<String> likedBy,
       ChatLastMessage? lastMessage,
       Map<String, int> unreadCounts,
-      DateTime? createdAt});
+      DateTime? createdAt,
+      Map<String, DateTime> hiddenAt});
 
   $ChatLastMessageCopyWith<$Res>? get lastMessage;
 }
@@ -124,6 +131,7 @@ class _$ChatRoomCopyWithImpl<$Res> implements $ChatRoomCopyWith<$Res> {
     Object? lastMessage = freezed,
     Object? unreadCounts = null,
     Object? createdAt = freezed,
+    Object? hiddenAt = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -162,6 +170,10 @@ class _$ChatRoomCopyWithImpl<$Res> implements $ChatRoomCopyWith<$Res> {
           ? _self.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      hiddenAt: null == hiddenAt
+          ? _self.hiddenAt
+          : hiddenAt // ignore: cast_nullable_to_non_nullable
+              as Map<String, DateTime>,
     ));
   }
 
@@ -282,7 +294,8 @@ extension ChatRoomPatterns on ChatRoom {
             List<String> likedBy,
             ChatLastMessage? lastMessage,
             Map<String, int> unreadCounts,
-            DateTime? createdAt)?
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)?
         $default, {
     required TResult orElse(),
   }) {
@@ -298,7 +311,8 @@ extension ChatRoomPatterns on ChatRoom {
             _that.likedBy,
             _that.lastMessage,
             _that.unreadCounts,
-            _that.createdAt);
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         return orElse();
     }
@@ -328,7 +342,8 @@ extension ChatRoomPatterns on ChatRoom {
             List<String> likedBy,
             ChatLastMessage? lastMessage,
             Map<String, int> unreadCounts,
-            DateTime? createdAt)
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)
         $default,
   ) {
     final _that = this;
@@ -343,7 +358,8 @@ extension ChatRoomPatterns on ChatRoom {
             _that.likedBy,
             _that.lastMessage,
             _that.unreadCounts,
-            _that.createdAt);
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -372,7 +388,8 @@ extension ChatRoomPatterns on ChatRoom {
             List<String> likedBy,
             ChatLastMessage? lastMessage,
             Map<String, int> unreadCounts,
-            DateTime? createdAt)?
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)?
         $default,
   ) {
     final _that = this;
@@ -387,7 +404,8 @@ extension ChatRoomPatterns on ChatRoom {
             _that.likedBy,
             _that.lastMessage,
             _that.unreadCounts,
-            _that.createdAt);
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         return null;
     }
@@ -406,11 +424,13 @@ class _ChatRoom extends ChatRoom {
       final List<String> likedBy = const <String>[],
       this.lastMessage,
       final Map<String, int> unreadCounts = const <String, int>{},
-      this.createdAt})
+      this.createdAt,
+      final Map<String, DateTime> hiddenAt = const <String, DateTime>{}})
       : _memberUids = memberUids,
         _memberNames = memberNames,
         _likedBy = likedBy,
         _unreadCounts = unreadCounts,
+        _hiddenAt = hiddenAt,
         super._();
 
   @override
@@ -477,6 +497,20 @@ class _ChatRoom extends ChatRoom {
   @override
   final DateTime? createdAt;
 
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  final Map<String, DateTime> _hiddenAt;
+
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  @override
+  @JsonKey()
+  Map<String, DateTime> get hiddenAt {
+    if (_hiddenAt is EqualUnmodifiableMapView) return _hiddenAt;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_hiddenAt);
+  }
+
   /// Create a copy of ChatRoom
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -504,7 +538,8 @@ class _ChatRoom extends ChatRoom {
             const DeepCollectionEquality()
                 .equals(other._unreadCounts, _unreadCounts) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other._hiddenAt, _hiddenAt));
   }
 
   @override
@@ -518,11 +553,12 @@ class _ChatRoom extends ChatRoom {
       const DeepCollectionEquality().hash(_likedBy),
       lastMessage,
       const DeepCollectionEquality().hash(_unreadCounts),
-      createdAt);
+      createdAt,
+      const DeepCollectionEquality().hash(_hiddenAt));
 
   @override
   String toString() {
-    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt)';
+    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt, hiddenAt: $hiddenAt)';
   }
 }
 
@@ -542,7 +578,8 @@ abstract mixin class _$ChatRoomCopyWith<$Res>
       List<String> likedBy,
       ChatLastMessage? lastMessage,
       Map<String, int> unreadCounts,
-      DateTime? createdAt});
+      DateTime? createdAt,
+      Map<String, DateTime> hiddenAt});
 
   @override
   $ChatLastMessageCopyWith<$Res>? get lastMessage;
@@ -569,6 +606,7 @@ class __$ChatRoomCopyWithImpl<$Res> implements _$ChatRoomCopyWith<$Res> {
     Object? lastMessage = freezed,
     Object? unreadCounts = null,
     Object? createdAt = freezed,
+    Object? hiddenAt = null,
   }) {
     return _then(_ChatRoom(
       id: null == id
@@ -607,6 +645,10 @@ class __$ChatRoomCopyWithImpl<$Res> implements _$ChatRoomCopyWith<$Res> {
           ? _self.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      hiddenAt: null == hiddenAt
+          ? _self._hiddenAt
+          : hiddenAt // ignore: cast_nullable_to_non_nullable
+              as Map<String, DateTime>,
     ));
   }
 
