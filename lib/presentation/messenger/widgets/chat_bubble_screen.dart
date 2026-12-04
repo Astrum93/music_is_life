@@ -38,15 +38,26 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
 
   MessengerController get _messenger => Get.find<MessengerController>();
 
+  late final Worker _readWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    // 방에 들어오면 읽음으로 표시하고, 보고 있는 동안 새 메시지가 와도(목록의 안 읽은 수가 늘면) 바로 다시 읽음 표시한다.
+    _messenger.markRead(widget.room);
+    _readWorker =
+        ever(_messenger.rooms, (_) => _messenger.markRead(widget.room));
+  }
+
   // 메시지 스트림을 build마다 새로 만들지 않도록 한 번만 만든다.
   late final Stream<List<ChatMessage>> _messages =
-      _messenger.watchMessages(widget.room.id);
+      _messenger.watchMessages(widget.room);
 
   Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty || _sending) return;
     setState(() => _sending = true);
-    final result = await _messenger.send(widget.room.id, text);
+    final result = await _messenger.send(widget.room, text);
     if (!mounted) return;
     setState(() => _sending = false);
     if (result case Failed(:final failure)) {
@@ -58,6 +69,7 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
 
   @override
   void dispose() {
+    _readWorker.dispose();
     _input.dispose();
     super.dispose();
   }

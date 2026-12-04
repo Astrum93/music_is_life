@@ -28,7 +28,8 @@ class _FakeMessengerRepository implements MessengerRepository {
       {required String roomId,
       required String senderUid,
       required String senderName,
-      required String text}) async {
+      required String text,
+      required List<String> memberUids}) async {
     sent.add(text);
     return sendResult;
   }

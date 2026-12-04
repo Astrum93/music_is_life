@@ -27,6 +27,19 @@ mixin _$ChatRoom {
   /// 즐겨찾기(좋아요)한 멤버 uid
   List<String> get likedBy;
 
+  /// 마지막 메시지 (목록에 보여 준다). 이 기능 전에 만든 방에는 없다.
+  ChatLastMessage? get lastMessage;
+
+  /// 멤버 uid -> 안 읽은 메시지 수. 메시지를 보내면 다른 멤버 수가 1씩 늘고, 방에 들어가면 내 수가 0이 된다.
+  Map<String, int> get unreadCounts;
+
+  /// 방을 만든 시각. 메시지가 없는 방의 목록 정렬에 쓴다.
+  DateTime? get createdAt;
+
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  Map<String, DateTime> get hiddenAt;
+
   /// Create a copy of ChatRoom
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,7 +60,14 @@ mixin _$ChatRoom {
                 .equals(other.memberUids, memberUids) &&
             const DeepCollectionEquality()
                 .equals(other.memberNames, memberNames) &&
-            const DeepCollectionEquality().equals(other.likedBy, likedBy));
+            const DeepCollectionEquality().equals(other.likedBy, likedBy) &&
+            (identical(other.lastMessage, lastMessage) ||
+                other.lastMessage == lastMessage) &&
+            const DeepCollectionEquality()
+                .equals(other.unreadCounts, unreadCounts) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other.hiddenAt, hiddenAt));
   }
 
   @override
@@ -58,11 +78,15 @@ mixin _$ChatRoom {
       imageUrl,
       const DeepCollectionEquality().hash(memberUids),
       const DeepCollectionEquality().hash(memberNames),
-      const DeepCollectionEquality().hash(likedBy));
+      const DeepCollectionEquality().hash(likedBy),
+      lastMessage,
+      const DeepCollectionEquality().hash(unreadCounts),
+      createdAt,
+      const DeepCollectionEquality().hash(hiddenAt));
 
   @override
   String toString() {
-    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy)';
+    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt, hiddenAt: $hiddenAt)';
   }
 }
 
@@ -77,7 +101,13 @@ abstract mixin class $ChatRoomCopyWith<$Res> {
       String imageUrl,
       List<String> memberUids,
       Map<String, String> memberNames,
-      List<String> likedBy});
+      List<String> likedBy,
+      ChatLastMessage? lastMessage,
+      Map<String, int> unreadCounts,
+      DateTime? createdAt,
+      Map<String, DateTime> hiddenAt});
+
+  $ChatLastMessageCopyWith<$Res>? get lastMessage;
 }
 
 /// @nodoc
@@ -98,6 +128,10 @@ class _$ChatRoomCopyWithImpl<$Res> implements $ChatRoomCopyWith<$Res> {
     Object? memberUids = null,
     Object? memberNames = null,
     Object? likedBy = null,
+    Object? lastMessage = freezed,
+    Object? unreadCounts = null,
+    Object? createdAt = freezed,
+    Object? hiddenAt = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -124,7 +158,37 @@ class _$ChatRoomCopyWithImpl<$Res> implements $ChatRoomCopyWith<$Res> {
           ? _self.likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      lastMessage: freezed == lastMessage
+          ? _self.lastMessage
+          : lastMessage // ignore: cast_nullable_to_non_nullable
+              as ChatLastMessage?,
+      unreadCounts: null == unreadCounts
+          ? _self.unreadCounts
+          : unreadCounts // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      hiddenAt: null == hiddenAt
+          ? _self.hiddenAt
+          : hiddenAt // ignore: cast_nullable_to_non_nullable
+              as Map<String, DateTime>,
     ));
+  }
+
+  /// Create a copy of ChatRoom
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChatLastMessageCopyWith<$Res>? get lastMessage {
+    if (_self.lastMessage == null) {
+      return null;
+    }
+
+    return $ChatLastMessageCopyWith<$Res>(_self.lastMessage!, (value) {
+      return _then(_self.copyWith(lastMessage: value));
+    });
   }
 }
 
@@ -227,15 +291,28 @@ extension ChatRoomPatterns on ChatRoom {
             String imageUrl,
             List<String> memberUids,
             Map<String, String> memberNames,
-            List<String> likedBy)?
+            List<String> likedBy,
+            ChatLastMessage? lastMessage,
+            Map<String, int> unreadCounts,
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _ChatRoom() when $default != null:
-        return $default(_that.id, _that.name, _that.imageUrl, _that.memberUids,
-            _that.memberNames, _that.likedBy);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.imageUrl,
+            _that.memberUids,
+            _that.memberNames,
+            _that.likedBy,
+            _that.lastMessage,
+            _that.unreadCounts,
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         return orElse();
     }
@@ -262,14 +339,27 @@ extension ChatRoomPatterns on ChatRoom {
             String imageUrl,
             List<String> memberUids,
             Map<String, String> memberNames,
-            List<String> likedBy)
+            List<String> likedBy,
+            ChatLastMessage? lastMessage,
+            Map<String, int> unreadCounts,
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ChatRoom():
-        return $default(_that.id, _that.name, _that.imageUrl, _that.memberUids,
-            _that.memberNames, _that.likedBy);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.imageUrl,
+            _that.memberUids,
+            _that.memberNames,
+            _that.likedBy,
+            _that.lastMessage,
+            _that.unreadCounts,
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -295,14 +385,27 @@ extension ChatRoomPatterns on ChatRoom {
             String imageUrl,
             List<String> memberUids,
             Map<String, String> memberNames,
-            List<String> likedBy)?
+            List<String> likedBy,
+            ChatLastMessage? lastMessage,
+            Map<String, int> unreadCounts,
+            DateTime? createdAt,
+            Map<String, DateTime> hiddenAt)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ChatRoom() when $default != null:
-        return $default(_that.id, _that.name, _that.imageUrl, _that.memberUids,
-            _that.memberNames, _that.likedBy);
+        return $default(
+            _that.id,
+            _that.name,
+            _that.imageUrl,
+            _that.memberUids,
+            _that.memberNames,
+            _that.likedBy,
+            _that.lastMessage,
+            _that.unreadCounts,
+            _that.createdAt,
+            _that.hiddenAt);
       case _:
         return null;
     }
@@ -318,10 +421,16 @@ class _ChatRoom extends ChatRoom {
       this.imageUrl = '',
       final List<String> memberUids = const <String>[],
       final Map<String, String> memberNames = const <String, String>{},
-      final List<String> likedBy = const <String>[]})
+      final List<String> likedBy = const <String>[],
+      this.lastMessage,
+      final Map<String, int> unreadCounts = const <String, int>{},
+      this.createdAt,
+      final Map<String, DateTime> hiddenAt = const <String, DateTime>{}})
       : _memberUids = memberUids,
         _memberNames = memberNames,
         _likedBy = likedBy,
+        _unreadCounts = unreadCounts,
+        _hiddenAt = hiddenAt,
         super._();
 
   @override
@@ -368,6 +477,40 @@ class _ChatRoom extends ChatRoom {
     return EqualUnmodifiableListView(_likedBy);
   }
 
+  /// 마지막 메시지 (목록에 보여 준다). 이 기능 전에 만든 방에는 없다.
+  @override
+  final ChatLastMessage? lastMessage;
+
+  /// 멤버 uid -> 안 읽은 메시지 수. 메시지를 보내면 다른 멤버 수가 1씩 늘고, 방에 들어가면 내 수가 0이 된다.
+  final Map<String, int> _unreadCounts;
+
+  /// 멤버 uid -> 안 읽은 메시지 수. 메시지를 보내면 다른 멤버 수가 1씩 늘고, 방에 들어가면 내 수가 0이 된다.
+  @override
+  @JsonKey()
+  Map<String, int> get unreadCounts {
+    if (_unreadCounts is EqualUnmodifiableMapView) return _unreadCounts;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_unreadCounts);
+  }
+
+  /// 방을 만든 시각. 메시지가 없는 방의 목록 정렬에 쓴다.
+  @override
+  final DateTime? createdAt;
+
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  final Map<String, DateTime> _hiddenAt;
+
+  /// 멤버 uid -> 그 멤버가 목록에서 방을 지운 시각.
+  /// 지운 뒤 새 메시지가 오면 다시 목록에 나오고, 지우기 전 메시지는 그 멤버에게 보이지 않는다.
+  @override
+  @JsonKey()
+  Map<String, DateTime> get hiddenAt {
+    if (_hiddenAt is EqualUnmodifiableMapView) return _hiddenAt;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_hiddenAt);
+  }
+
   /// Create a copy of ChatRoom
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -389,7 +532,14 @@ class _ChatRoom extends ChatRoom {
                 .equals(other._memberUids, _memberUids) &&
             const DeepCollectionEquality()
                 .equals(other._memberNames, _memberNames) &&
-            const DeepCollectionEquality().equals(other._likedBy, _likedBy));
+            const DeepCollectionEquality().equals(other._likedBy, _likedBy) &&
+            (identical(other.lastMessage, lastMessage) ||
+                other.lastMessage == lastMessage) &&
+            const DeepCollectionEquality()
+                .equals(other._unreadCounts, _unreadCounts) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other._hiddenAt, _hiddenAt));
   }
 
   @override
@@ -400,11 +550,15 @@ class _ChatRoom extends ChatRoom {
       imageUrl,
       const DeepCollectionEquality().hash(_memberUids),
       const DeepCollectionEquality().hash(_memberNames),
-      const DeepCollectionEquality().hash(_likedBy));
+      const DeepCollectionEquality().hash(_likedBy),
+      lastMessage,
+      const DeepCollectionEquality().hash(_unreadCounts),
+      createdAt,
+      const DeepCollectionEquality().hash(_hiddenAt));
 
   @override
   String toString() {
-    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy)';
+    return 'ChatRoom(id: $id, name: $name, imageUrl: $imageUrl, memberUids: $memberUids, memberNames: $memberNames, likedBy: $likedBy, lastMessage: $lastMessage, unreadCounts: $unreadCounts, createdAt: $createdAt, hiddenAt: $hiddenAt)';
   }
 }
 
@@ -421,7 +575,14 @@ abstract mixin class _$ChatRoomCopyWith<$Res>
       String imageUrl,
       List<String> memberUids,
       Map<String, String> memberNames,
-      List<String> likedBy});
+      List<String> likedBy,
+      ChatLastMessage? lastMessage,
+      Map<String, int> unreadCounts,
+      DateTime? createdAt,
+      Map<String, DateTime> hiddenAt});
+
+  @override
+  $ChatLastMessageCopyWith<$Res>? get lastMessage;
 }
 
 /// @nodoc
@@ -442,6 +603,10 @@ class __$ChatRoomCopyWithImpl<$Res> implements _$ChatRoomCopyWith<$Res> {
     Object? memberUids = null,
     Object? memberNames = null,
     Object? likedBy = null,
+    Object? lastMessage = freezed,
+    Object? unreadCounts = null,
+    Object? createdAt = freezed,
+    Object? hiddenAt = null,
   }) {
     return _then(_ChatRoom(
       id: null == id
@@ -468,6 +633,389 @@ class __$ChatRoomCopyWithImpl<$Res> implements _$ChatRoomCopyWith<$Res> {
           ? _self._likedBy
           : likedBy // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      lastMessage: freezed == lastMessage
+          ? _self.lastMessage
+          : lastMessage // ignore: cast_nullable_to_non_nullable
+              as ChatLastMessage?,
+      unreadCounts: null == unreadCounts
+          ? _self._unreadCounts
+          : unreadCounts // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      hiddenAt: null == hiddenAt
+          ? _self._hiddenAt
+          : hiddenAt // ignore: cast_nullable_to_non_nullable
+              as Map<String, DateTime>,
+    ));
+  }
+
+  /// Create a copy of ChatRoom
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChatLastMessageCopyWith<$Res>? get lastMessage {
+    if (_self.lastMessage == null) {
+      return null;
+    }
+
+    return $ChatLastMessageCopyWith<$Res>(_self.lastMessage!, (value) {
+      return _then(_self.copyWith(lastMessage: value));
+    });
+  }
+}
+
+/// @nodoc
+mixin _$ChatLastMessage {
+  String get text;
+  String get senderUid;
+  String get senderName;
+  DateTime get sentAt;
+
+  /// Create a copy of ChatLastMessage
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $ChatLastMessageCopyWith<ChatLastMessage> get copyWith =>
+      _$ChatLastMessageCopyWithImpl<ChatLastMessage>(
+          this as ChatLastMessage, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is ChatLastMessage &&
+            (identical(other.text, text) || other.text == text) &&
+            (identical(other.senderUid, senderUid) ||
+                other.senderUid == senderUid) &&
+            (identical(other.senderName, senderName) ||
+                other.senderName == senderName) &&
+            (identical(other.sentAt, sentAt) || other.sentAt == sentAt));
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, text, senderUid, senderName, sentAt);
+
+  @override
+  String toString() {
+    return 'ChatLastMessage(text: $text, senderUid: $senderUid, senderName: $senderName, sentAt: $sentAt)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $ChatLastMessageCopyWith<$Res> {
+  factory $ChatLastMessageCopyWith(
+          ChatLastMessage value, $Res Function(ChatLastMessage) _then) =
+      _$ChatLastMessageCopyWithImpl;
+  @useResult
+  $Res call(
+      {String text, String senderUid, String senderName, DateTime sentAt});
+}
+
+/// @nodoc
+class _$ChatLastMessageCopyWithImpl<$Res>
+    implements $ChatLastMessageCopyWith<$Res> {
+  _$ChatLastMessageCopyWithImpl(this._self, this._then);
+
+  final ChatLastMessage _self;
+  final $Res Function(ChatLastMessage) _then;
+
+  /// Create a copy of ChatLastMessage
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? text = null,
+    Object? senderUid = null,
+    Object? senderName = null,
+    Object? sentAt = null,
+  }) {
+    return _then(_self.copyWith(
+      text: null == text
+          ? _self.text
+          : text // ignore: cast_nullable_to_non_nullable
+              as String,
+      senderUid: null == senderUid
+          ? _self.senderUid
+          : senderUid // ignore: cast_nullable_to_non_nullable
+              as String,
+      senderName: null == senderName
+          ? _self.senderName
+          : senderName // ignore: cast_nullable_to_non_nullable
+              as String,
+      sentAt: null == sentAt
+          ? _self.sentAt
+          : sentAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [ChatLastMessage].
+extension ChatLastMessagePatterns on ChatLastMessage {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_ChatLastMessage value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_ChatLastMessage value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_ChatLastMessage value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String text, String senderUid, String senderName, DateTime sentAt)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage() when $default != null:
+        return $default(
+            _that.text, _that.senderUid, _that.senderName, _that.sentAt);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String text, String senderUid, String senderName, DateTime sentAt)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage():
+        return $default(
+            _that.text, _that.senderUid, _that.senderName, _that.sentAt);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String text, String senderUid, String senderName, DateTime sentAt)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ChatLastMessage() when $default != null:
+        return $default(
+            _that.text, _that.senderUid, _that.senderName, _that.sentAt);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+
+class _ChatLastMessage implements ChatLastMessage {
+  const _ChatLastMessage(
+      {required this.text,
+      required this.senderUid,
+      required this.senderName,
+      required this.sentAt});
+
+  @override
+  final String text;
+  @override
+  final String senderUid;
+  @override
+  final String senderName;
+  @override
+  final DateTime sentAt;
+
+  /// Create a copy of ChatLastMessage
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ChatLastMessageCopyWith<_ChatLastMessage> get copyWith =>
+      __$ChatLastMessageCopyWithImpl<_ChatLastMessage>(this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _ChatLastMessage &&
+            (identical(other.text, text) || other.text == text) &&
+            (identical(other.senderUid, senderUid) ||
+                other.senderUid == senderUid) &&
+            (identical(other.senderName, senderName) ||
+                other.senderName == senderName) &&
+            (identical(other.sentAt, sentAt) || other.sentAt == sentAt));
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, text, senderUid, senderName, sentAt);
+
+  @override
+  String toString() {
+    return 'ChatLastMessage(text: $text, senderUid: $senderUid, senderName: $senderName, sentAt: $sentAt)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ChatLastMessageCopyWith<$Res>
+    implements $ChatLastMessageCopyWith<$Res> {
+  factory _$ChatLastMessageCopyWith(
+          _ChatLastMessage value, $Res Function(_ChatLastMessage) _then) =
+      __$ChatLastMessageCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {String text, String senderUid, String senderName, DateTime sentAt});
+}
+
+/// @nodoc
+class __$ChatLastMessageCopyWithImpl<$Res>
+    implements _$ChatLastMessageCopyWith<$Res> {
+  __$ChatLastMessageCopyWithImpl(this._self, this._then);
+
+  final _ChatLastMessage _self;
+  final $Res Function(_ChatLastMessage) _then;
+
+  /// Create a copy of ChatLastMessage
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? text = null,
+    Object? senderUid = null,
+    Object? senderName = null,
+    Object? sentAt = null,
+  }) {
+    return _then(_ChatLastMessage(
+      text: null == text
+          ? _self.text
+          : text // ignore: cast_nullable_to_non_nullable
+              as String,
+      senderUid: null == senderUid
+          ? _self.senderUid
+          : senderUid // ignore: cast_nullable_to_non_nullable
+              as String,
+      senderName: null == senderName
+          ? _self.senderName
+          : senderName // ignore: cast_nullable_to_non_nullable
+              as String,
+      sentAt: null == sentAt
+          ? _self.sentAt
+          : sentAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
     ));
   }
 }

@@ -20,7 +20,7 @@ class HomeFragment extends StatefulWidget {
 }
 
 class _HomeFragmentState extends State<HomeFragment> {
-  /// 홈 · 라운지 · 메신저 · 일기장 (검색은 홈 오른쪽 위 돋보기로 들어간다)
+  /// 홈 · 라운지 · 채팅 · 일기장 (검색은 홈 오른쪽 위 돋보기로 들어간다)
   final List<Widget> _tabItems = <Widget>[
     const HomeScreen(),
     const LoungeFragment(),

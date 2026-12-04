@@ -48,11 +48,13 @@ void main() {
   });
 
   test('sendMessage는 자동 ID로 sender(uid)·senderName·timestamp를 저장한다', () async {
+    await firestore.collection('UserChats').doc('r1').set({'chatName': '방', 'member': ['me', 'you']});
     final result = await repository.sendMessage(
       roomId: 'r1',
       senderUid: 'me',
       senderName: '나',
       text: '  안녕  ',
+      memberUids: ['me', 'you'],
     );
 
     expect(result.isSuccess, isTrue);
@@ -65,10 +67,45 @@ void main() {
   });
 
   test('빈 메시지는 보내지 않는다', () async {
-    final result = await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '   ');
+    final result = await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '   ', memberUids: ['me']);
 
     expect((result as Failed).failure, isA<InvalidRequestFailure>());
     expect(await repository.watchMessages('r1').first, isEmpty);
+  });
+
+  test('보내면 채팅방의 마지막 메시지가 바뀌고 다른 멤버의 안 읽은 수만 늘며, 읽으면 0이 된다', () async {
+    await firestore.collection('UserChats').doc('r1').set({'chatName': '방', 'member': ['me', 'a', 'b']});
+
+    await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '첫 번째', memberUids: ['me', 'a', 'b']);
+    await repository.sendMessage(roomId: 'r1', senderUid: 'me', senderName: '나', text: '두 번째', memberUids: ['me', 'a', 'b']);
+    var room = (await repository.watchRooms('a').first).single;
+
+    expect(room.lastMessage?.text, '두 번째');
+    expect(room.lastMessage?.senderName, '나');
+    expect(room.unreadFor('a'), 2);
+    expect(room.unreadFor('b'), 2);
+    expect(room.unreadFor('me'), 0);
+
+    await repository.markRead(roomId: 'r1', uid: 'a');
+    room = (await repository.watchRooms('a').first).single;
+    expect(room.unreadFor('a'), 0);
+    expect(room.unreadFor('b'), 2);
+  });
+
+  test('hideRoom은 지운 시각을 남기고 안 읽은 수를 0으로 한다', () async {
+    await firestore.collection('UserChats').doc('r1').set({
+      'chatName': '방',
+      'member': ['me', 'a'],
+      'unread': {'me': 4, 'a': 1},
+    });
+
+    await repository.hideRoom(roomId: 'r1', uid: 'me');
+    final room = (await repository.watchRooms('me').first).single;
+
+    expect(room.hiddenAt.containsKey('me'), isTrue);
+    expect(room.unreadFor('me'), 0);
+    expect(room.unreadFor('a'), 1);
+    expect(room.isHiddenFor('me'), isTrue);
   });
 
   test('watchMessages는 최신순이다', () async {

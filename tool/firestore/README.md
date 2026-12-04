@@ -26,6 +26,7 @@
 | `node reset-except-user.mjs <이메일> [--apply] [--skip-storage]` | 한 계정(Auth·UserInfo·UserPrivate, 비운 UserFriends)만 남기고 Firestore·Auth·Storage 초기화. 남기는 UserInfo의 옛 사진 필드도 지우고, Storage는 전부 지우기 전 `<백업 폴더>/storage-<시각>/`에 내려받음 (기본 dry-run) | `--apply` 시 |
 | `node remove-photo-data.mjs [--apply]` | 모든 UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)를 지우고 Storage를 비움. Storage는 지우기 전 `<백업 폴더>/storage-<시각>/`에 내려받음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node seed-dummy-users.mjs [--remove] [--apply]` | 더미 사용자 5명(비밀번호 123123)과 게시물 50개를 만들거나, `--remove`면 지움. 내용은 `seed/`에 있고 문서에 `isDummy: true`가 붙음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
+| `node seed-dummy-chats.mjs --email <메일> [--apply]` / `--remove [--apply]` | 대상 계정과 더미 사용자의 채팅방 10개를 상황별(안 읽음 3개·99+·다 읽음·즐겨찾기·지운 방·메시지 없음 등)로 만들거나 지움. 문서에 `isDummy: true`, 재실행하면 지우고 다시 만듦 (기본 dry-run) | `--apply` 시 |
 | `node backfill-usernames.mjs [--apply]` | 이미 가입한 사용자의 닉네임 선점 문서 `usernames/{이름}`을 채움. 빈 이름·`/`·중복 이름은 건너뛰고 알려 줌 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node backfill-story-records.mjs [--apply]` | 게시물의 순번(storyNumber)·공감 수(likeCount)와 사용자의 이야기 수(storyCount)·첫 이야기 날짜(firstStoryAt)를 채움 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 

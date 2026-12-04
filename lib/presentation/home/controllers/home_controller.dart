@@ -18,7 +18,7 @@ class HomeController extends GetxController {
 
   final me = Rxn<UserProfile>();
 
-  /// 하단 탭 번호. 홈 0 · 라운지 1 · 메신저 2 · 일기장 3
+  /// 하단 탭 번호. 홈 0 · 라운지 1 · 채팅 2 · 일기장 3
   final tabIndex = 0.obs;
 
   static const diaryTab = 3;

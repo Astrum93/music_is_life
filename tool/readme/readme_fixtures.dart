@@ -367,49 +367,79 @@ class FakeMessengerRepository implements MessengerRepository {
     ]);
   }
 
+  /// 예시 화면이라 읽음 표시는 저장하지 않는다.
   @override
-  Stream<List<ChatRoom>> watchRooms(String uid) => Stream.value(const [
-        ChatRoom(id: 'r1', name: '새벽 감성 모임', memberUids: [
-          me,
-          'night_neon',
-          'haneul.forest',
-          'morae_al'
-        ], memberNames: {
+  Future<Result<void>> markRead(
+          {required String roomId, required String uid}) async =>
+      const Success(null);
+
+  /// 채팅방 목록 예시: 안 읽은 방(마지막 메시지·배지)과 다 읽은 방(멤버 요약), 시간은 지금 기준
+  @override
+  Stream<List<ChatRoom>> watchRooms(String uid) {
+    final now = DateTime.now();
+    ChatLastMessage last(String uid, String text, Duration ago) =>
+        ChatLastMessage(
+            text: text,
+            senderUid: uid,
+            senderName: uid,
+            sentAt: now.subtract(ago));
+    return Stream.value([
+      ChatRoom(
+        id: 'r2',
+        name: 'night_neon',
+        memberUids: const [me, 'night_neon'],
+        memberNames: const {me: 'musicislife', 'night_neon': 'night_neon'},
+        likedBy: const [me],
+        lastMessage: last(me, '내일 그 곡 꼭 들어 봐', const Duration(hours: 5)),
+      ),
+      ChatRoom(
+        id: 'r1',
+        name: '새벽 감성 모임',
+        memberUids: const [me, 'night_neon', 'haneul.forest', 'morae_al'],
+        memberNames: const {
           me: 'musicislife',
           'night_neon': 'night_neon',
           'haneul.forest': 'haneul.forest',
           'morae_al': 'morae_al'
-        }),
-        ChatRoom(
-            id: 'r2',
-            name: 'night_neon',
-            memberUids: [me, 'night_neon'],
-            memberNames: {me: 'musicislife', 'night_neon': 'night_neon'},
-            likedBy: [me]),
-        ChatRoom(id: 'r3', name: '재즈 듣는 밤', memberUids: [
-          me,
-          'slow.afternoon',
-          'yeoreum_jam'
-        ], memberNames: {
+        },
+        lastMessage: last('haneul.forest', '나도 방금 들었는데 가사가 딱 그때 얘기 같더라',
+            const Duration(minutes: 2)),
+        unreadCounts: const {me: 3},
+      ),
+      ChatRoom(
+        id: 'r3',
+        name: '재즈 듣는 밤',
+        memberUids: const [me, 'slow.afternoon', 'yeoreum_jam'],
+        memberNames: const {
           me: 'musicislife',
           'slow.afternoon': 'slow.afternoon',
           'yeoreum_jam': 'yeoreum_jam'
-        }),
-        ChatRoom(
-            id: 'r4',
-            name: 'morae_al',
-            memberUids: [me, 'morae_al'],
-            memberNames: {me: 'musicislife', 'morae_al': 'morae_al'}),
-        ChatRoom(id: 'r5', name: '출근길 메이트', memberUids: [
-          me,
-          'banjjak',
-          'yeoreum_jam'
-        ], memberNames: {
+        },
+        lastMessage:
+            last('yeoreum_jam', '주말에 같이 들어요', const Duration(hours: 3)),
+        unreadCounts: const {me: 1},
+      ),
+      ChatRoom(
+        id: 'r4',
+        name: 'morae_al',
+        memberUids: const [me, 'morae_al'],
+        memberNames: const {me: 'musicislife', 'morae_al': 'morae_al'},
+        lastMessage:
+            last('morae_al', '먼저 잘게~ 내일 또 얘기해', const Duration(days: 1)),
+      ),
+      ChatRoom(
+        id: 'r5',
+        name: '출근길 메이트',
+        memberUids: const [me, 'banjjak', 'yeoreum_jam'],
+        memberNames: const {
           me: 'musicislife',
           'banjjak': 'banjjak',
           'yeoreum_jam': 'yeoreum_jam'
-        }),
-      ]);
+        },
+        lastMessage: last('banjjak', '오늘 아침 곡 추천해요', const Duration(days: 9)),
+      ),
+    ]);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
