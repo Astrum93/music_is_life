@@ -15,7 +15,7 @@ import 'package:music_is_life/presentation/messenger/widgets/chat_bubble_screen.
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
-/// 메신저: 친구들의 인생곡 · 채팅방 목록
+/// 채팅 탭: 친구들의 인생곡 · 채팅방 목록
 ///
 /// 하단 탭으로도, 마이페이지의 [메시지] 바로가기(새 화면)로도 열린다.
 class MessengerFragment extends StatelessWidget {
@@ -67,7 +67,7 @@ class _Header extends StatelessWidget {
                   size: 20, color: c.textPrimary),
             ),
           Expanded(
-              child: Text('메신저', style: context.textStyles.headlineMedium)),
+              child: Text('채팅', style: context.textStyles.headlineMedium)),
           IconButton.filled(
             tooltip: '새 채팅방 만들기',
             onPressed: () => Get.toNamed(Routes.createChat),

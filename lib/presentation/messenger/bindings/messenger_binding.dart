@@ -5,7 +5,7 @@ import 'package:music_is_life/presentation/messenger/controllers/create_chat_con
 import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
-/// 홈·마이페이지의 메신저 탭 (채팅방 목록, 채팅방)
+/// 홈의 채팅 탭 (채팅방 목록, 채팅방)
 class MessengerBinding extends Bindings {
   @override
   void dependencies() {

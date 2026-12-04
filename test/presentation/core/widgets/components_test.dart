@@ -257,7 +257,7 @@ void main() {
           bottomNavigationBar:
               AppTabBar(currentIndex: 0, onTap: (i) => picked = i)),
     ));
-    for (final label in ['홈', '라운지', '메신저', '일기장']) {
+    for (final label in ['홈', '라운지', '채팅', '일기장']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
