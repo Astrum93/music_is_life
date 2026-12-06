@@ -46,12 +46,12 @@
 ## 이렇게 동작해요
 
 <p align="center">
-  <img src="docs/readme/concept.png" width="830" alt="인생곡과 짧은 이야기, 누르면 뒤집히는 SIDE A·B 카드, 쌓이는 음악 일기장">
+  <img src="docs/readme/concept.png" width="830" alt="인생곡과 짧은 이야기, 누르면 뒤집히는 SIDE A·B 카드, 쌓이는 음악 레코드">
 </p>
 
 - **인생곡 + 짧은 이야기**: 사진은 올리지 않아요. 곡의 앨범 아트가 이야기의 유일한 이미지예요.
 - **누르면 뒤집혀요**: 카드 앞면(SIDE A)은 이야기, 뒷면(SIDE B)은 그 이야기에 어울리는 노래예요.
-- **쌓이는 음악 일기장**: 가입일부터 한 곡씩 쌓인 기록이 인생 스펙트럼, 칭호, 디스코그래피로 보여요.
+- **쌓이는 음악 레코드**: 한 해에 한 장씩, 한 곡씩 쌓인 기록이 인생 스펙트럼, 칭호, 디스코그래피로 보여요.
 
 ## 화면
 
@@ -75,7 +75,7 @@
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
     <td align="center"><img src="docs/readme/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
 </table>
@@ -84,14 +84,15 @@
 
 ## 기록이 쌓이면
 
-칭호는 인기도가 아니라 **쌓은 기록 수**로 올라요. 오래, 꾸준히 기록한 사람이 가장 빛나요.
+칭호는 인기도가 아니라 **한 해 동안 기록한 날 수**로 올라요. 하루에 여러 곡을 남겨도 하루로 세고, 1월 1일에 새로 시작해요.
+한 해의 기록은 앨범 한 장(N집)이 되어 디스코그래피에 쌓여요.
 
 | 칭호 | 기준 | 의미 |
 |---|---|---|
-| <img src="docs/readme/tier-collector.png" height="22" alt="수집가"> | 이야기 30개 | 음악 일기장을 시작한 사람 |
-| <img src="docs/readme/tier-recorder.png" height="22" alt="기록가"> | 이야기 100개 | 꾸준히 기록을 쌓는 사람 |
-| <img src="docs/readme/tier-archivist.png" height="22" alt="아카이비스트"> | 이야기 365개 | 1년치 인생곡을 모은 사람 |
-| <img src="docs/readme/tier-chronicler.png" height="22" alt="연대기 작가"> | 이야기 1,000개 | 음악으로 연대기를 쓴 사람 |
+| <img src="docs/readme/title-gatherer.png" height="22" alt="Gatherer"> | 한 해 10일 | 모으는 이 · 노래로 하루를 모으기 시작했어요 |
+| <img src="docs/readme/title-keeper.png" height="22" alt="Keeper"> | 한 해 50일 | 간직하는 이 · 기록을 꾸준히 간직하고 있어요 |
+| <img src="docs/readme/title-witness.png" height="22" alt="Witness"> | 한 해 100일 | 지켜본 이 · 한 해의 순간들을 노래로 지켜봤어요 |
+| <img src="docs/readme/title-chronicler.png" height="22" alt="Chronicler"> | 한 해 300일 | 써 내려간 이 · 한 해를 노래로 써 내려갔어요 |
 
 ## 디자인
 

@@ -164,16 +164,17 @@ void main() {
           size: const Size(830, 170),
           child: const _Design());
     });
-    for (final tier in Tier.values) {
-      testWidgets('tier-${tier.name}.png', (tester) async {
+    for (final title in RecordTitle.values) {
+      testWidgets('title-${title.name}.png', (tester) async {
         await _capture(
           tester,
-          name: 'tier-${tier.name}.png',
-          size: const Size(96, 24),
+          name: 'title-${title.name}.png',
+          size: const Size(112, 24),
           child: Theme(
             data: AppTheme.light,
-            child:
-                Align(alignment: Alignment.centerLeft, child: TierBadge(tier)),
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: RecordTitleBadge(title)),
           ),
         );
       });
@@ -384,7 +385,7 @@ class _Banner extends StatelessWidget {
   }
 }
 
-/// 개념 카드 3장: 인생곡 + 짧은 이야기 / 누르면 뒤집혀요 / 쌓이는 음악 일기장
+/// 개념 카드 3장: 인생곡 + 짧은 이야기 / 누르면 뒤집혀요 / 쌓이는 음악 레코드
 class _Concept extends StatelessWidget {
   const _Concept();
 
@@ -501,15 +502,15 @@ class _Concept extends StatelessWidget {
               children: [
                 Theme(
                     data: AppTheme.light,
-                    child: const TierBadge(Tier.archivist)),
+                    child: const RecordTitleBadge(RecordTitle.chronicler)),
                 const Spacer(),
                 LifeSpectrum(
                     colors: _spectrum(120, 'concept'), height: 52, radius: 6),
               ],
             ),
           ),
-          '쌓이는 음악 일기장',
-          '가입일부터 한 곡씩. 인생 스펙트럼·칭호·디스코그래피로 기록이 보여요.',
+          '쌓이는 음악 레코드',
+          '한 해에 한 장씩. 인생 스펙트럼·칭호·디스코그래피로 기록이 보여요.',
         ),
       ],
     );
