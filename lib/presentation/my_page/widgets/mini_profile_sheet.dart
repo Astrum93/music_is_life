@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/my_page/widgets/edit_introduction_dialog.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 import 'package:music_is_life/routing/app_routes.dart';
@@ -63,10 +64,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     navigator.push(MaterialPageRoute(builder: (_) => screen));
   }
 
-  /// 그 사람의 일기장. 나라면 내 마이페이지 화면으로 간다.
+  /// 그 사람의 레코드. 나라면 내 마이페이지 화면으로 간다.
   void _openDiary() {
     if (_isMe) {
-      // 내 일기장은 하단 일기장 탭으로 간다. 상세 화면 등 위에 쌓인 화면은 닫고 홈 탭 틀로 돌아간다.
+      // 내 레코드는 하단 레코드 탭으로 간다. 상세 화면 등 위에 쌓인 화면은 닫고 홈 탭 틀로 돌아간다.
       Navigator.of(context).pop();
       Get.until((route) => route.settings.name == Routes.home);
       Get.find<HomeController>().selectTab(HomeController.diaryTab);
@@ -113,7 +114,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
               final stories = [...?snapshot.data]
                 ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
               final count = profile.storyCount;
-              final tier = profile.tier;
+              final title = profile.recordTitle(DateTime.now());
               final days = profile.dayCount(DateTime.now());
 
               return Column(
@@ -143,19 +144,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(profile.userName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: t.headlineSmall),
-                                ),
-                                if (tier != null) ...[
-                                  const SizedBox(width: 6),
-                                  TierBadge(tier),
-                                ],
-                              ],
+                            NameWithRecordBadge(
+                              name: profile.userName,
+                              title: title,
+                              style: t.headlineSmall,
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -172,7 +164,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                   if (profile.introduction.trim().isNotEmpty) ...[
                     const SizedBox(height: 14),
                     Text(profile.introduction.trim(),
-                        maxLines: 4,
+                        maxLines: EditIntroductionDialog.maxLines,
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(fontSize: 14)),
                   ],
@@ -195,7 +187,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         stories: count,
                         following: relations?.following.length,
                         followers: relations?.followers.length,
-                        // 이야기는 그 사람의 일기장, 팔로잉·팔로워는 그 사람의 목록으로 간다.
+                        // 이야기는 그 사람의 레코드, 팔로잉·팔로워는 그 사람의 목록으로 간다.
                         onStories: _openDiary,
                         onFollowing: () => _openFriends(0),
                         onFollowers: () => _openFriends(1),

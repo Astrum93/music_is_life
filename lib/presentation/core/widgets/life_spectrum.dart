@@ -13,12 +13,16 @@ class LifeSpectrum extends StatelessWidget {
     this.height = 112,
     this.radius = AppRadius.m,
     this.semanticLabel,
+    this.emptyColor,
   });
 
   final List<Color> colors;
   final double height;
   final double radius;
   final String? semanticLabel;
+
+  /// 기록이 없을 때 칠하는 색. null이면 surfaceMuted (어두운 카드 위에서는 따로 준다)
+  final Color? emptyColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class LifeSpectrum extends StatelessWidget {
           child: CustomPaint(
             painter: LifeSpectrumPainter(
               colors: colors,
-              emptyColor: context.colors.surfaceMuted,
+              emptyColor: emptyColor ?? context.colors.surfaceMuted,
             ),
           ),
         ),

@@ -25,7 +25,7 @@ void main() {
     expect(recordedDayCount([]), 0);
   });
 
-  test('디스코그래피: 첫 해가 Vol.1, 최신 해가 앞, 빈 해가 있어도 번호는 해마다 센다', () {
+  test('디스코그래피: 첫 해가 1집, 최신 집이 앞, 빈 해가 있어도 번호는 해마다 센다', () {
     final volumes = discographyOf([
       _story('2026b', DateTime(2026, 5, 1)),
       _story('2024', DateTime(2024, 10, 8)),
@@ -33,6 +33,8 @@ void main() {
     ]);
     expect(volumes.map((v) => (v.volume, v.year)), [(3, 2026), (1, 2024)]);
     expect(volumes.first.stories.map((s) => s.id), ['2026a', '2026b']);
+    expect(volumes.first.isRecording(DateTime(2026, 12, 31)), isTrue);
+    expect(volumes.first.isRecording(DateTime(2027, 1, 1)), isFalse);
     expect(discographyOf([]), isEmpty);
   });
 
