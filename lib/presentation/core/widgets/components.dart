@@ -14,6 +14,7 @@ export 'life_spectrum.dart';
 export 'pill_segmented_control.dart';
 export 'read_more.dart';
 export 'reaction_bar.dart';
+export 'record_title.dart';
 export 'screen_top_bar.dart';
 export 'story_flip_card.dart';
 export 'tier_badge.dart';

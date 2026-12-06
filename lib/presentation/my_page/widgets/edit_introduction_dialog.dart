@@ -13,8 +13,36 @@ import 'package:music_is_life/presentation/my_page/controllers/profile_controlle
 class EditIntroductionDialog extends StatefulWidget {
   const EditIntroductionDialog({super.key});
 
-  /// 소개 최대 글자 수 (미니 프로필에서 네 줄 안에 보이는 정도)
-  static const maxLength = 100;
+  /// 소개 최대 줄 수. 내 레코드 카드에서 늘 전부 보이는 만큼이다.
+  static const maxLines = 3;
+
+  /// 내 레코드 카드에서 소개를 그리는 글자 모양
+  static TextStyle? cardStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .bodyMedium
+      ?.copyWith(fontSize: 14, height: 1.55);
+
+  /// 내 레코드 카드에서 소개가 차지하는 폭 (화면 여백 16×2, 카드 안쪽 여백 18×2)
+  static double cardTextWidth(BuildContext context) =>
+      MediaQuery.sizeOf(context).width - 32 - 36;
+
+  /// [text]가 내 레코드 카드에서 몇 줄로 그려지는지.
+  /// 줄바꿈뿐 아니라 긴 문장이 자동으로 줄을 바꾸는 것도 센다.
+  ///
+  /// 입력 자체를 막지는 않는다. (한글은 조합 중에 입력을 되돌리면 글자가 지워진다)
+  /// 대신 [maxLines]줄을 넘으면 경고를 보여 주고 저장을 막는다.
+  static int cardLineCount(BuildContext context, String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return 0;
+    final painter = TextPainter(
+      text: TextSpan(text: trimmed, style: cardStyle(context)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: cardTextWidth(context));
+    final lines = painter.computeLineMetrics().length;
+    painter.dispose();
+    return lines;
+  }
 
   static Future<void> show(BuildContext context) => showDialog(
         context: context,
@@ -35,8 +63,29 @@ class _EditIntroductionDialogState extends State<EditIntroductionDialog> {
     text: _controller.profile.value?.introduction ?? '',
   );
 
+  /// 카드에 그렸을 때 3줄을 넘는지 (입력할 때마다 다시 잰다)
+  var _tooLong = false;
+
+  void _measure() {
+    final tooLong =
+        EditIntroductionDialog.cardLineCount(context, _textController.text) >
+            EditIntroductionDialog.maxLines;
+    if (tooLong != _tooLong) setState(() => _tooLong = tooLong);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _textController.addListener(_measure);
+    // 예전에 길게 저장된 소개면 열자마자 안내한다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measure();
+    });
+  }
+
   @override
   void dispose() {
+    _textController.removeListener(_measure);
     _textController.dispose();
     super.dispose();
   }
@@ -69,21 +118,18 @@ class _EditIntroductionDialogState extends State<EditIntroductionDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('소개 수정', style: t.headlineSmall?.copyWith(fontSize: 20)),
-            const SizedBox(height: 4),
-            Text('미니 프로필과 내 일기장에 보여요.',
-                style: t.bodySmall?.copyWith(color: c.textSecondary)),
             const SizedBox(height: AppSpacing.l),
             TextField(
               controller: _textController,
               autofocus: true,
-              minLines: 3,
-              maxLines: 5,
-              maxLength: EditIntroductionDialog.maxLength,
+              minLines: EditIntroductionDialog.maxLines,
+              maxLines: EditIntroductionDialog.maxLines,
               keyboardType: TextInputType.multiline,
               style: t.bodyMedium,
               decoration: InputDecoration(
                 hintText: '어떤 노래로 위로받는 사람인지 적어 보세요.',
                 fillColor: c.background,
+                errorText: _tooLong ? '내 소개 입력 가능 글자 수를 초과했어요' : null,
               ),
             ),
             const SizedBox(height: AppSpacing.m),
@@ -106,10 +152,13 @@ class _EditIntroductionDialogState extends State<EditIntroductionDialog> {
                   const SizedBox(width: AppSpacing.s),
                   Expanded(
                     child: FilledButton(
-                      onPressed: saving ? null : _save,
+                      onPressed: saving || _tooLong ? null : _save,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(50),
-                        disabledBackgroundColor: c.textPrimary,
+                        // 저장 중에는 그대로, 3줄을 넘어 저장할 수 없을 때는 흐리게
+                        disabledBackgroundColor: saving
+                            ? c.textPrimary
+                            : c.textPrimary.withValues(alpha: 0.25),
                         disabledForegroundColor: c.surface,
                       ),
                       child: saving

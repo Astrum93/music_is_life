@@ -204,7 +204,7 @@ void main() {
       expect(find.text('LIFE SONG'), findsNothing);
     });
 
-    testWidgets('내 프로필에서 이야기를 누르면 위 화면을 닫고 하단 일기장 탭으로 간다', (tester) async {
+    testWidgets('내 프로필에서 이야기를 누르면 위 화면을 닫고 하단 레코드 탭으로 간다', (tester) async {
       _phone(tester);
       _putControllers();
       await tester.pumpWidget(GetMaterialApp(

@@ -9,6 +9,7 @@ import 'package:flutter/painting.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/models/record_progress.dart';
 import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
@@ -205,7 +206,7 @@ List<Content> buildStories(DateTime now) {
         song: 4,
         likes: 488,
         tags: ['이별', '출근길']),
-    // 나: 412일 전 첫 페이지, 1년 전 오늘의 기록 포함
+    // 나: 412일 전 첫 트랙, 1년 전 오늘의 기록 포함
     ..._myDiary(now),
   ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return stories;
@@ -277,7 +278,8 @@ class FakeContentsRepository implements ContentsRepository {
       throw UnimplementedError();
 }
 
-/// 예시 프로필. 앱처럼 프로필에 기록 수·첫 기록 날짜(storyCount·firstStoryAt)를 채워서 돌려준다.
+/// 예시 프로필. 앱처럼 프로필에 기록 수·첫 기록 날짜(storyCount·firstStoryAt)와
+/// 레코드 칭호 기록(올해 집 번호·올해 기록한 날·마지막 기록)을 채워서 돌려준다.
 class FakeProfileRepository implements ProfileRepository {
   FakeProfileRepository([List<Content> stories = const []])
       : _profiles = {
@@ -296,7 +298,22 @@ class FakeProfileRepository implements ProfileRepository {
         .map((c) => c.createdAt)
         .whereType<DateTime>()
         .reduce((a, b) => a.isBefore(b) ? a : b);
-    return p.copyWith(storyCount: mine.length, firstStoryAt: first);
+    final times = mine.map((c) => c.createdAt).toList();
+    final last = times.reduce((a, b) => a.isAfter(b) ? a : b);
+    final now = DateTime.now();
+    final volume = recordVolumeNumber(first, now);
+    final start = recordVolumeStart(first, volume);
+    final days = {
+      for (final t in times)
+        if (!t.isBefore(start)) DateTime(t.year, t.month, t.day),
+    }.length;
+    return p.copyWith(
+      storyCount: mine.length,
+      firstStoryAt: first,
+      recordVolume: volume,
+      recordDays: days,
+      lastRecordAt: last,
+    );
   }
 
   @override

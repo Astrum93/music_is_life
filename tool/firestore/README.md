@@ -27,8 +27,10 @@
 | `node remove-photo-data.mjs [--apply]` | 모든 UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)를 지우고 Storage를 비움. Storage는 지우기 전 `<백업 폴더>/storage-<시각>/`에 내려받음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node seed-dummy-users.mjs [--remove] [--apply]` | 더미 사용자 5명(비밀번호 123123)과 게시물 50개를 만들거나, `--remove`면 지움. 내용은 `seed/`에 있고 문서에 `isDummy: true`가 붙음 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node seed-dummy-chats.mjs --email <메일> [--apply]` / `--remove [--apply]` | 대상 계정과 더미 사용자의 채팅방 10개를 상황별(안 읽음 3개·99+·다 읽음·즐겨찾기·지운 방·메시지 없음 등)로 만들거나 지움. 문서에 `isDummy: true`, 재실행하면 지우고 다시 만듦 (기본 dry-run) | `--apply` 시 |
+| `node seed-dummy-stories.mjs --email <메일> [--count 300] [--apply]` / `--remove [--apply]` | 한 계정에 약 13개월에 걸친 더미 이야기를 만들어 레코드(스펙트럼·디스코그래피)가 쌓인 모습을 확인. `isDummy`·`dummySet: 'stories'`가 붙고 storyCount·firstStoryAt도 맞춤, `--remove`면 진짜 이야기 기준으로 되돌림 (기본 dry-run). `seed-dummy-users.mjs`를 다시 돌리면 함께 지워지니 그때는 `--remove`로 storyCount를 되돌릴 것 | `--apply` 시 |
 | `node backfill-usernames.mjs [--apply]` | 이미 가입한 사용자의 닉네임 선점 문서 `usernames/{이름}`을 채움. 빈 이름·`/`·중복 이름은 건너뛰고 알려 줌 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node backfill-story-records.mjs [--apply]` | 게시물의 순번(storyNumber)·공감 수(likeCount)와 사용자의 이야기 수(storyCount)·첫 이야기 날짜(firstStoryAt)를 채움 (기본 dry-run, 재실행 안전) | `--apply` 시 |
+| `node backfill-record-titles.mjs [--apply]` | 레코드 칭호 기록(recordVolume·recordDays·lastRecordAt)을 게시물로 계산해 채움. 달력 연도가 한 집(첫 이야기를 남긴 해가 1집), 올해 기록한 서로 다른 날 수 (앱의 `record_progress.dart`와 같은 규칙, 실행한 컴퓨터 시간대 기준, 더미 포함). 더미 이야기를 만들거나 지운 뒤에도 다시 돌릴 것 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 
 - 백업은 개인정보가 평문으로 들어 있어서 **저장소 밖**에 저장한다. 기본 위치는 저장소와 같은 높이의 `firestore_backups/music_is_life/`이고, `FIRESTORE_BACKUP_DIR` 환경 변수로 바꿀 수 있다. (`lib/paths.mjs`)
   프로젝트 폴더를 압축·공유·동기화해도 개인정보가 섞이지 않게 하기 위해서다. 다 쓴 백업은 지운다.

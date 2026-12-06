@@ -229,7 +229,7 @@ class UserResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    final tier = Tier.fromCount(storyCount);
+    final title = user.recordTitle(DateTime.now());
     return Material(
       color: c.surface,
       borderRadius: AppRadius.borderL,
@@ -251,19 +251,10 @@ class UserResultCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(user.userName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: t.titleMedium),
-                            ),
-                            if (tier != null) ...[
-                              const SizedBox(width: 6),
-                              TierBadge(tier),
-                            ],
-                          ],
+                        NameWithRecordBadge(
+                          name: user.userName,
+                          title: title,
+                          style: t.titleMedium,
                         ),
                         Text.rich(
                           TextSpan(children: [
@@ -280,8 +271,7 @@ class UserResultCard extends StatelessWidget {
                             ),
                             if (stories.isNotEmpty)
                               TextSpan(
-                                  text:
-                                      ' · 이야기 ${formatCount(storyCount)}개'),
+                                  text: ' · 이야기 ${formatCount(storyCount)}개'),
                           ]),
                           style: t.labelMedium
                               ?.copyWith(fontWeight: FontWeight.w400),
@@ -297,8 +287,7 @@ class UserResultCard extends StatelessWidget {
                 colors: stories.map(spectrumColorOf).toList(),
                 height: 10,
                 radius: 4,
-                semanticLabel:
-                    '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
+                semanticLabel: '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
               ),
             ],
           ),

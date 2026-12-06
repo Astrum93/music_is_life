@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/album_art.dart';
 
-/// 디스코그래피: 한 해의 기록을 묶은 "Vol.N" 커버 (그해 앨범 4장을 모자이크)
+/// 디스코그래피: 한 해의 기록을 묶은 "N집" 커버 (그해 앨범 4장을 모자이크)
 class DiscographyCover extends StatelessWidget {
   const DiscographyCover({
     super.key,
@@ -12,7 +12,7 @@ class DiscographyCover extends StatelessWidget {
     this.size = 150,
   });
 
-  /// 몇 번째 해인지 (가입한 해가 Vol.1)
+  /// 몇 집인지 (첫 기록을 남긴 해가 1집)
   final int volume;
 
   /// 모자이크에 쓸 앨범 (앞의 4장만 쓴다. 모자라면 회색 칸)
@@ -29,7 +29,7 @@ class DiscographyCover extends StatelessWidget {
     final four = List<ImageProvider?>.generate(
         4, (i) => i < covers.length ? covers[i] : null);
     return Semantics(
-      label: 'Vol.$volume${recording ? ', 기록 중' : ''}',
+      label: '$volume집${recording ? ', 기록 중' : ''}',
       child: Container(
         width: size,
         height: size,
@@ -59,7 +59,7 @@ class DiscographyCover extends StatelessWidget {
                   decoration: const BoxDecoration(
                       color: Color(0xB8111111),
                       borderRadius: AppRadius.borderXs),
-                  child: Text('Vol.$volume',
+                  child: Text('$volume집',
                       style:
                           AppTypography.display(size: 13, color: Colors.white)),
                 ),

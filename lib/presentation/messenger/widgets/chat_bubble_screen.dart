@@ -9,6 +9,7 @@ import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 
 const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -346,11 +347,13 @@ class _MessageRow extends StatelessWidget {
               if (startsGroup)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(message.senderName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600, color: c.textSecondary)),
+                  child: _SenderName(
+                    key: ValueKey(message.senderUid),
+                    uid: message.senderUid,
+                    name: message.senderName,
+                    style: t.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600, color: c.textSecondary),
+                  ),
                 ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -394,6 +397,42 @@ class _SenderAlbumState extends State<_SenderAlbum> {
         image: networkImageOrNull(snapshot.data?.track?.imageUrl),
         size: widget.size,
         radius: AppRadius.s,
+      ),
+    );
+  }
+}
+
+/// 보낸 사람 이름 + 오른쪽 레코드 칭호 배지. 프로필 스트림은 위젯마다 한 번만 만든다.
+class _SenderName extends StatefulWidget {
+  const _SenderName({
+    super.key,
+    required this.uid,
+    required this.name,
+    required this.style,
+  });
+
+  final String uid;
+
+  /// 메시지에 저장된 이름 (프로필을 불러오기 전에도 바로 보인다)
+  final String name;
+  final TextStyle? style;
+
+  @override
+  State<_SenderName> createState() => _SenderNameState();
+}
+
+class _SenderNameState extends State<_SenderName> {
+  late final Stream<UserProfile?> _profile =
+      Get.find<MessengerController>().watchSender(widget.uid);
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<UserProfile?>(
+      stream: _profile,
+      builder: (context, snapshot) => NameWithRecordBadge(
+        name: widget.name,
+        title: snapshot.data.recordTitle(DateTime.now()),
+        style: widget.style,
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -223,10 +224,11 @@ class FriendPickTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(friend.userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.titleMedium),
+                      NameWithRecordBadge(
+                        name: friend.userName,
+                        title: friend.recordTitle(DateTime.now()),
+                        style: t.titleMedium,
+                      ),
                       Text(
                         track == null
                             ? '인생곡을 아직 정하지 않았어요'

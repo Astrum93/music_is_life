@@ -16,30 +16,29 @@ import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/friends/widgets/add_friends_fragment.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/messenger/widgets/messenger_fragment.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/playlist_screen.dart';
-import 'package:music_is_life/presentation/music/widgets/youtube_search_screen.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
+import 'package:music_is_life/presentation/my_page/widgets/album_detail_screen.dart';
 import 'package:music_is_life/presentation/my_page/widgets/edit_introduction_dialog.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_sections.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
 
-/// 마이페이지 "내 일기장": 인생 스펙트럼 · 칭호 · 디스코그래피 · 타임라인
+/// 마이페이지 "내 레코드": 인생 스펙트럼 · 칭호 · 디스코그래피 · 타임라인
 ///
 /// 개인 사진(프로필·배경)은 올리지 않고, 나의 인생곡 앨범이 나를 대표한다.
-/// [uid]를 주면 그 사용자의 일기장을 같은 구성으로 보여 준다. (미니 프로필의 "이야기"에서 연다)
-/// 다른 사람의 일기장에서는 이야기 쓰기·소개 수정·바로가기처럼 내 것에만 있는 동작을 숨긴다.
+/// [uid]를 주면 그 사용자의 레코드를 같은 구성으로 보여 준다. (미니 프로필의 "이야기"에서 연다)
+/// 다른 사람의 레코드에서는 이야기 쓰기·소개 수정·바로가기처럼 내 것에만 있는 동작을 숨긴다.
 class MyScreen extends StatefulWidget {
   const MyScreen({super.key, this.uid, this.userName, this.showBack = true});
 
-  /// 하단 탭(일기장) 안에서 열 때는 false: 뒤로 가기 버튼을 숨긴다.
+  /// 하단 탭(레코드) 안에서 열 때는 false: 뒤로 가기 버튼을 숨긴다.
   final bool showBack;
 
   /// 볼 사용자. null이면 나.
   final String? uid;
 
-  /// 볼 사용자의 이름 (제목 "○○님의 일기장"). 프로필을 불러오기 전에 쓴다.
+  /// 볼 사용자의 이름 (제목 "○○님의 레코드"). 프로필을 불러오기 전에 쓴다.
   final String? userName;
 
   @override
@@ -53,7 +52,7 @@ class _MyScreenState extends State<MyScreen> {
 
   bool get _isMine => widget.uid == null || widget.uid == _contents.uid;
 
-  // 다른 사람의 일기장: 다시 그려질 때마다 스트림을 새로 만들지 않게 한 번만 만든다.
+  // 다른 사람의 레코드: 다시 그려질 때마다 스트림을 새로 만들지 않게 한 번만 만든다.
   late final Stream<UserProfile?> _otherProfile =
       _contents.watchAuthor(widget.uid ?? '');
   late final Stream<List<Content>> _otherStories =
@@ -126,6 +125,7 @@ class _MyScreenState extends State<MyScreen> {
     final now = DateTime.now();
     final stats = StoryStats(mine);
     final dayCount = stats.dayCountOf(profile.uid, now);
+    final recordVolume = currentRecordVolume(mine, now);
     final volumes = discographyOf(mine);
     final months = groupByMonth(mine);
     final track = profile.track;
@@ -134,9 +134,9 @@ class _MyScreenState extends State<MyScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: _Header(
-            title: isMine ? '내 일기장' : '${profile.userName}님의 일기장',
+            title: isMine ? '내 레코드' : '${profile.userName}님의 레코드',
             showBack: widget.showBack,
-            // 설정(로그아웃 등)은 내 일기장에만 둔다.
+            // 설정(로그아웃 등)은 내 레코드에만 둔다.
             onSettings: isMine ? () => _push(const SettingsScreen()) : null,
           ),
         ),
@@ -144,11 +144,11 @@ class _MyScreenState extends State<MyScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           sliver: SliverList.list(
             children: [
-              SpectrumCard(stories: mine, dayCount: dayCount),
-              const SizedBox(height: 20),
-              IdentitySection(
+              RecordCard(
                 profile: profile,
-                tier: Tier.fromCount(mine.length),
+                stories: mine,
+                volume: recordVolume,
+                now: now,
                 dayCount: dayCount,
                 recordedDays: recordedDayCount(mine),
                 followers: relations.followers.length,
@@ -157,23 +157,19 @@ class _MyScreenState extends State<MyScreen> {
                 onEditIntroduction: isMine ? _editIntroduction : null,
                 onChooseTrack:
                     isMine ? () => _push(const MusicCollectionScreen()) : null,
+                onWrite:
+                    isMine ? () => _push(const CreateContentScreen()) : null,
                 onPlayTrack: () {
                   if (track != null) _playTrack(track.id);
                 },
               ),
-              // 칭호 진행도와 바로가기는 내 일기장에만 둔다.
+              // 바로가기는 내 레코드에만 둔다.
               if (isMine) ...[
-                const SizedBox(height: AppSpacing.l),
-                TierProgressCard(storyCount: mine.length),
                 const SizedBox(height: 14),
                 _Actions(
-                  onWrite: () => _push(const CreateContentScreen()),
-                  onEditIntroduction: _editIntroduction,
                   onAddFriends: () => _push(const AddFriendsFragment()),
-                  onMessages: () => _push(const MessengerFragment()),
                   onMusic: () => _push(const MusicCollectionScreen()),
                   onFavorites: () => _push(const FavoritesFragment()),
-                  onYoutube: () => _push(const YoutubeSearchScreen()),
                 ),
               ],
             ],
@@ -185,7 +181,16 @@ class _MyScreenState extends State<MyScreen> {
             trailing: '정규 ${volumes.first.volume}집',
           ),
           SliverToBoxAdapter(
-            child: DiscographyShelf(volumes: volumes, now: now),
+            child: DiscographyShelf(
+              volumes: volumes,
+              now: now,
+              onOpen: (v) => _push(AlbumDetailScreen(
+                volume: v,
+                userName: profile.userName,
+                now: now,
+                indexOf: stats.indexOf,
+              )),
+            ),
           ),
         ],
         const _SectionTitle(title: '타임라인', trailing: '최신순'),
@@ -247,7 +252,7 @@ class _Header extends StatelessWidget {
   final String title;
   final bool showBack;
 
-  /// 설정 버튼. null이면 숨긴다. (다른 사람의 일기장)
+  /// 설정 버튼. null이면 숨긴다. (다른 사람의 레코드)
   final VoidCallback? onSettings;
 
   @override
@@ -290,81 +295,70 @@ class _Header extends StatelessWidget {
 }
 
 /// [이야기 쓰기] [소개 수정] + 바로가기 칩
+/// 내 레코드 바로가기: 흰 카드 한 장에 친구 찾기 · 음악 컬렉션 · 친구 목록 (칸 사이 얇은 선)
+///
+/// 채팅은 하단 탭에 있어서 따로 두지 않는다. (여기서 열면 레코드 위에 채팅 화면이 한 겹 더 쌓인다)
 class _Actions extends StatelessWidget {
   const _Actions({
-    required this.onWrite,
-    required this.onEditIntroduction,
     required this.onAddFriends,
-    required this.onMessages,
     required this.onMusic,
     required this.onFavorites,
-    required this.onYoutube,
   });
 
-  final VoidCallback onWrite;
-  final VoidCallback onEditIntroduction;
   final VoidCallback onAddFriends;
-  final VoidCallback onMessages;
   final VoidCallback onMusic;
   final VoidCallback onFavorites;
-  final VoidCallback onYoutube;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final shortcuts = <(String, IconData, VoidCallback)>[
       ('친구 찾기', Icons.person_add_alt_1_outlined, onAddFriends),
-      ('메시지', Icons.chat_bubble_outline_rounded, onMessages),
       ('음악 컬렉션', Icons.library_music_outlined, onMusic),
       ('친구 목록', Icons.people_outline_rounded, onFavorites),
-      ('YouTube', Icons.smart_display_outlined, onYoutube),
     ];
-    return Column(
-      children: [
-        Row(
+    return Material(
+      color: c.surface,
+      borderRadius: AppRadius.borderXl,
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
           children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: onWrite,
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: const Text('이야기 쓰기'),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s),
-            Expanded(
-              child: FilledButton(
-                onPressed: onEditIntroduction,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                  backgroundColor: c.surface,
-                  foregroundColor: c.textPrimary,
+            for (var i = 0; i < shortcuts.length; i++) ...[
+              // 칸 사이 얇은 선
+              if (i > 0)
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 22,
+                  endIndent: 22,
+                  color: c.border,
                 ),
-                child: const Text('소개 수정'),
+              Expanded(
+                child: InkWell(
+                  onTap: shortcuts[i].$3,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      children: [
+                        Icon(shortcuts[i].$2, size: 24, color: c.textPrimary),
+                        const SizedBox(height: 6),
+                        Text(
+                          shortcuts[i].$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.labelMedium
+                              ?.copyWith(fontSize: 12.5, color: c.textPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ],
         ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final (label, icon, onTap) in shortcuts)
-              ActionChip(
-                onPressed: onTap,
-                avatar: Icon(icon, size: 16, color: c.textPrimary),
-                label: Text(label),
-                labelStyle: context.textStyles.labelMedium?.copyWith(
-                  fontSize: 13,
-                  color: c.textPrimary,
-                ),
-                backgroundColor: c.surface,
-                side: BorderSide.none,
-                shape: const StadiumBorder(),
-              ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }
@@ -414,7 +408,7 @@ class _EmptyTimeline extends StatelessWidget {
           Text('아직 남긴 이야기가 없어요.', style: context.textStyles.titleMedium),
           const SizedBox(height: 2),
           if (isMine)
-            Text('첫 이야기가 일기장의 첫 페이지가 돼요.', style: context.textStyles.bodySmall),
+            Text('첫 이야기가 레코드의 첫 트랙이 돼요.', style: context.textStyles.bodySmall),
         ],
       ),
     );

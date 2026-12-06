@@ -38,7 +38,7 @@ abstract final class AppPages {
       page: () => const HomeFragment(),
       bindings: [
         HomeBinding(),
-        // 하단 탭의 일기장(마이페이지)이 쓴다.
+        // 하단 탭의 레코드(마이페이지)가 쓴다.
         ProfileBinding(),
         ContentsBinding(),
         FriendsBinding(),

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/album_art.dart';
 import 'package:music_is_life/presentation/core/widgets/format.dart';
-import 'package:music_is_life/presentation/core/widgets/tier_badge.dart';
+import 'package:music_is_life/presentation/core/widgets/record_title.dart';
 
-/// 이야기 카드 위의 작성자 줄: 앨범 아바타, 이름, 칭호, "142번째 이야기 · D+530"
+/// 이야기 카드 위의 작성자 줄: 앨범 아바타, 이름, 레코드 칭호 배지, "142번째 이야기 · D+530"
 class AuthorHeader extends StatelessWidget {
   const AuthorHeader({
     super.key,
@@ -12,7 +12,7 @@ class AuthorHeader extends StatelessWidget {
     required this.avatar,
     required this.storyIndex,
     required this.dayCount,
-    this.tier,
+    this.title,
     this.trailing,
     this.onTap,
     this.onImage = false,
@@ -29,7 +29,8 @@ class AuthorHeader extends StatelessWidget {
   /// 작성자의 가입일부터 지난 날
   final int dayCount;
 
-  final Tier? tier;
+  /// 작성자의 이번 Vol 레코드 칭호 (이름 오른쪽 배지)
+  final RecordTitle? title;
 
   /// 오른쪽 끝 (팔로우 버튼 등)
   final Widget? trailing;
@@ -56,22 +57,11 @@ class AuthorHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          t.titleMedium?.copyWith(fontSize: 14, color: primary),
-                    ),
-                  ),
-                  if (tier != null) ...[
-                    const SizedBox(width: 6),
-                    TierBadge(tier!),
-                  ],
-                ],
+              NameWithRecordBadge(
+                name: name,
+                title: title,
+                style: t.titleMedium?.copyWith(fontSize: 14, color: primary),
+                onDark: onImage ? true : null,
               ),
               Text.rich(
                 TextSpan(

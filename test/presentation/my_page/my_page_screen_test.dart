@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
@@ -119,7 +120,9 @@ Content _story(int i, DateTime at) => Content(
     );
 
 Future<void> _pump(WidgetTester tester,
-    {required List<Content> mine, ProfileTrack? track}) async {
+    {required List<Content> mine,
+    ProfileTrack? track,
+    String introduction = '새벽엔 조용한 노래'}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -127,7 +130,7 @@ Future<void> _pump(WidgetTester tester,
   final profile = UserProfile(
     uid: 'me',
     userName: 'musicislife',
-    introduction: '새벽엔 조용한 노래',
+    introduction: introduction,
     track: track,
   );
   Get.put(ProfileController(_FakeProfileRepository(profile), uid: 'me'));
@@ -145,9 +148,10 @@ Future<void> _pump(WidgetTester tester,
 void main() {
   tearDown(Get.reset);
 
-  testWidgets('기록이 쌓인 내 일기장: 스펙트럼·칭호·D+·팔로워·진행도', (tester) async {
-    // 2025-11-25부터 하루 한 곡씩 120곡 → 기록가, 다음 칭호(아카이비스트)까지 245곡
-    final start = DateTime(2025, 11, 25);
+  testWidgets('기록이 쌓인 내 레코드: 한 장의 카드에 프로필·N집 스펙트럼·칭호 진행', (tester) async {
+    // 작년 1월 1일부터 하루 한 곡씩 120곡. 올해는 2집이고 아직 기록이 0일 → 칭호 없음, Gatherer까지 10일
+    final thisYear = DateTime.now().year;
+    final start = DateTime(thisYear - 1);
     final mine =
         List.generate(120, (i) => _story(i + 1, start.add(Duration(days: i))));
     await _pump(
@@ -158,13 +162,50 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('LIFE SPECTRUM'), findsOneWidget);
-    expect(find.text('2025.11.25 첫 페이지'), findsOneWidget);
-    expect(find.text('기록가'), findsWidgets);
+    expect(find.text('2집 LIFE SPECTRUM'), findsOneWidget);
+    expect(find.text('2집이 시작됐어요'), findsOneWidget);
+    expect(find.text('$thisYear년 · 2집'), findsOneWidget);
+    expect(find.text('Gatherer'), findsWidgets); // 다음 칭호 + 진행 선
+    expect(find.text('이야기 쓰기'), findsOneWidget);
     expect(find.textContaining('기록한 날 120일'), findsOneWidget);
     expect(find.text('팔로워 3 · 팔로잉 1'), findsOneWidget);
-    expect(find.text('245곡'), findsOneWidget);
+    expect(find.text('10일'), findsWidgets);
     expect(find.text('나의 인생곡 · 빈 방 — 늦은 봄'), findsOneWidget);
+    // 바로가기는 3개 (채팅은 하단 탭에 있어서 빼고, YouTube도 뺐다)
+    for (final label in ['친구 찾기', '음악 컬렉션', '친구 목록']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('메시지'), findsNothing);
+    expect(find.text('YouTube'), findsNothing);
+  });
+
+  testWidgets('올해 60일 기록하면 Keeper 배지와 다음 칭호까지 남은 날', (tester) async {
+    // 첫 기록은 작년(1집), 올해 1월 1일부터 60일은 하루 한 곡(2집) → Keeper, Witness까지 40일
+    final thisYear = DateTime.now().year;
+    final mine = [
+      _story(1, DateTime(thisYear - 1, 6, 1)),
+      for (var i = 0; i < 60; i++) _story(i + 2, DateTime(thisYear, 1, 1 + i)),
+    ];
+    await _pump(tester, mine: mine);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('올해 60일을 기록했어요'), findsOneWidget);
+    expect(find.text('40일'), findsOneWidget);
+    // 스펙트럼은 올해 기록한 날 수만큼 (작년 1집 기록은 빠진다)
+    expect(tester.widget<LifeSpectrum>(find.byType(LifeSpectrum)).colors,
+        hasLength(60));
+    // 이름 옆 칭호와 4단계 목록
+    expect(find.bySemanticsLabel('Keeper 배지'), findsOneWidget);
+    expect(find.text('Keeper'), findsOneWidget);
+    expect(find.text('Chronicler'), findsOneWidget);
+    expect(find.text('간직하는 이'), findsOneWidget); // 진행 줄의 한글 뜻
+
+    // 칭호 진행을 누르면 내 진행 상황이 담긴 설명 시트
+    await tester.tap(find.text('간직하는 이'));
+    await tester.pumpAndSettle();
+    expect(find.text('레코드 칭호'), findsOneWidget);
+    expect(find.text('올해 60일 기록 · Witness까지 40일'), findsOneWidget);
+    expect(find.textContaining('· 지금'), findsOneWidget);
   });
 
   testWidgets('아래로 내리면 디스코그래피와 타임라인, 맨 끝에 DAY 1 카드가 있다', (tester) async {
@@ -175,12 +216,15 @@ void main() {
     ];
     await _pump(tester, mine: mine);
 
-    await tester.scrollUntilVisible(find.text('Vol.1'), 300,
+    // 해마다: 2025년이 1집, 2026년이 2집
+    await tester.scrollUntilVisible(find.text('1집'), 300,
         scrollable: _vertical);
-    expect(find.text('Vol.1'), findsOneWidget);
-    expect(find.text('Vol.2'), findsOneWidget);
+    expect(find.text('1집'), findsOneWidget);
+    expect(find.text('2집'), findsOneWidget);
+    expect(find.text('2025'), findsOneWidget);
+    expect(find.text('2026'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('DAY 1 · 첫 페이지'), 300,
+    await tester.scrollUntilVisible(find.text('DAY 1 · 첫 트랙'), 300,
         scrollable: _vertical);
     expect(find.text('2026년 11월 · 2곡'), findsOneWidget);
     expect(find.text('#3'), findsOneWidget);
@@ -188,7 +232,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('기록이 없으면 첫 페이지 안내와 인생곡 정하기를 보여준다', (tester) async {
+  testWidgets('기록이 없으면 첫 트랙 안내와 인생곡 정하기를 보여준다', (tester) async {
     await _pump(tester, mine: const []);
     expect(find.text('첫 이야기를 남기면 스펙트럼이 시작돼요'), findsOneWidget);
     expect(find.text('나의 인생곡 정하기'), findsOneWidget);
@@ -196,6 +240,46 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('아직 남긴 이야기가 없어요.'), 300,
         scrollable: _vertical);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('소개는 더보기 없이 최대 3줄로 보인다 (예전에 길게 저장된 소개도 3줄까지만)', (tester) async {
+    await _pump(tester,
+        mine: const [], introduction: '첫째 줄\n둘째 줄\n셋째 줄\n넷째 줄\n다섯째 줄');
+    expect(tester.widget<Text>(find.textContaining('첫째 줄')).maxLines, 3);
+    expect(find.text('더보기'), findsNothing);
+  });
+
+  testWidgets('디스코그래피 커버를 누르면 앨범 상세: 수록곡 정렬을 바꾸고, 누르면 이야기 상세로 간다',
+      (tester) async {
+    final mine = [
+      _story(1, DateTime(2025, 10, 8)),
+      _story(2, DateTime(2026, 11, 20)),
+      _story(3, DateTime(2026, 11, 24)),
+    ];
+    await _pump(tester, mine: mine);
+    // 디스코그래피 아래 '타임라인' 제목이 보일 때까지 내려 커버가 화면 안에 다 들어오게 한다.
+    await tester.scrollUntilVisible(find.text('타임라인'), 300,
+        scrollable: _vertical);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2집'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('musicislife · 정규 2집'), findsOneWidget);
+    expect(find.text('수록곡'), findsOneWidget);
+    // 2026년 이야기만, 기본은 최신순
+    expect(find.text('이야기 1'), findsNothing);
+    double y(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(y('이야기 3'), lessThan(y('이야기 2')));
+
+    await tester.tap(find.text('최신순'));
+    await tester.pump();
+    expect(find.text('오래된 순'), findsOneWidget);
+    expect(y('이야기 2'), lessThan(y('이야기 3')));
+
+    await tester.tap(find.text('이야기 3'));
+    await tester.pumpAndSettle();
+    expect(find.text('SIDE A · 이야기'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

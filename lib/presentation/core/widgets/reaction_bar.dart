@@ -5,7 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/format.dart';
 
-/// 이야기 아래 반응 줄: #해시태그 ··· 방명록 · (울림) 1.2k · 내 일기장에 담기
+/// 이야기 아래 반응 줄: #해시태그 ··· 방명록 · (울림) 1.2k · 내 레코드에 담기
 ///
 /// 하트 대신 "울림" 하나만 둔다. 이야기와 노래가 마음에 울렸다는 뜻으로,
 /// 동그란 유리 버튼(소리 파동 아이콘)과 그 오른쪽의 숫자로 보여 준다.
@@ -37,7 +37,7 @@ class ReactionBar extends StatelessWidget {
   final int? guestbookCount;
   final VoidCallback? onGuestbook;
 
-  /// 내 일기장에 담았는지. null이면 담기 버튼을 숨긴다.
+  /// 내 레코드에 담았는지. null이면 담기 버튼을 숨긴다.
   final bool? saved;
   final VoidCallback? onSave;
 
@@ -107,7 +107,7 @@ class ReactionBar extends StatelessWidget {
               if (saved != null)
                 IconButton(
                   onPressed: onSave,
-                  tooltip: saved! ? '내 일기장에서 빼기' : '내 일기장에 담기',
+                  tooltip: saved! ? '내 레코드에서 빼기' : '내 레코드에 담기',
                   color: iconColor,
                   icon: Icon(saved!
                       ? Icons.bookmark_rounded

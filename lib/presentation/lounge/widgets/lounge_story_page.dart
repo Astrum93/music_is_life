@@ -99,7 +99,7 @@ class LoungeStoryPage extends StatelessWidget {
                             networkImageOrNull(snapshot.data?.track?.imageUrl),
                         storyIndex: storyIndexOf(content),
                         dayCount: snapshot.data.dayCount(now),
-                        tier: snapshot.data.tier,
+                        // 칭호는 이름 옆 배지 대신 앨범 옆 레코드판으로 보여 준다.
                         onImage: true,
                         trailing: isMine
                             ? null
@@ -112,10 +112,14 @@ class LoungeStoryPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.l),
-                    AlbumWithRecord(
-                      cover: cover,
-                      size: albumSize,
-                      semanticLabel: '${track.name} 앨범 커버',
+                    StreamBuilder<UserProfile?>(
+                      stream: _contents.watchAuthor(content.authorUid),
+                      builder: (context, snapshot) => AlbumWithRecord(
+                        cover: cover,
+                        size: albumSize,
+                        title: snapshot.data.recordTitle(now),
+                        semanticLabel: '${track.name} 앨범 커버',
+                      ),
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -180,16 +184,22 @@ class LoungeStoryPage extends StatelessWidget {
 }
 
 /// 앨범 재킷 뒤로 LP판이 반쯤 빠져나온 모양
+///
+/// 작성자의 레코드 칭호가 있으면 그 칭호의 레코드판(배지 그림)이 빠져나온다.
 class AlbumWithRecord extends StatelessWidget {
   const AlbumWithRecord({
     super.key,
     required this.cover,
     required this.size,
+    this.title,
     this.semanticLabel,
   });
 
   final ImageProvider? cover;
   final double size;
+
+  /// 작성자의 이번 Vol 레코드 칭호. 없으면 기본 검은 판.
+  final RecordTitle? title;
   final String? semanticLabel;
 
   @override
@@ -203,35 +213,38 @@ class AlbumWithRecord extends StatelessWidget {
           Positioned(
             left: size * 0.47,
             top: (size - record) / 2,
-            child: Container(
-              width: record,
-              height: record,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                // 반복되는 원형 그라디언트로 LP 홈을 그린다.
-                gradient: RadialGradient(
-                  colors: [
-                    Color(0xFF1C1C1C),
-                    Color(0xFF1C1C1C),
-                    Color(0xFF101010),
-                    Color(0xFF101010),
-                  ],
-                  stops: [0, 0.5, 0.5, 1],
-                  radius: 0.02,
-                  tileMode: TileMode.repeated,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                      color: Color(0x59000000),
-                      blurRadius: 30,
-                      offset: Offset(0, 10)),
-                ],
-              ),
-              child: ClipOval(
-                child: AlbumArt(image: cover, size: record * 0.35, radius: 0),
-              ),
-            ),
+            child: title != null
+                ? _TitleRecord(title: title!, size: record, cover: cover)
+                : Container(
+                    width: record,
+                    height: record,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      // 반복되는 원형 그라디언트로 LP 홈을 그린다.
+                      gradient: RadialGradient(
+                        colors: [
+                          Color(0xFF1C1C1C),
+                          Color(0xFF1C1C1C),
+                          Color(0xFF101010),
+                          Color(0xFF101010),
+                        ],
+                        stops: [0, 0.5, 0.5, 1],
+                        radius: 0.02,
+                        tileMode: TileMode.repeated,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Color(0x59000000),
+                            blurRadius: 30,
+                            offset: Offset(0, 10)),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: AlbumArt(
+                          image: cover, size: record * 0.35, radius: 0),
+                    ),
+                  ),
           ),
           Container(
             decoration: BoxDecoration(
@@ -249,6 +262,46 @@ class AlbumWithRecord extends StatelessWidget {
               radius: 16,
               semanticLabel: semanticLabel,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 칭호 레코드판. 배지 그림은 원판이 크기의 86%라(둘레는 그림자 자리) 원판 지름이 [size]가 되게 키운다.
+class _TitleRecord extends StatelessWidget {
+  const _TitleRecord({
+    required this.title,
+    required this.size,
+    required this.cover,
+  });
+
+  final RecordTitle title;
+  final double size;
+
+  /// 가운데 라벨 자리에 넣는 앨범 표지 (기본 판처럼 앨범 옆으로 살짝 보인다)
+  final ImageProvider? cover;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = size / 0.86;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          OverflowBox(
+            maxWidth: full,
+            maxHeight: full,
+            child: ExcludeSemantics(
+              child: RecordBadge(title, size: full),
+            ),
+          ),
+          // 배지 그림의 라벨 지름(원판의 35.5%)에 앨범 표지를 덮는다.
+          ClipOval(
+            child: AlbumArt(image: cover, size: size * 0.355, radius: 0),
           ),
         ],
       ),

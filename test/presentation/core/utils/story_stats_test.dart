@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_is_life/presentation/core/widgets/record_title.dart';
 import 'package:music_is_life/presentation/core/widgets/tier_badge.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
@@ -116,5 +117,48 @@ void main() {
     final a = _story('1', author: 'a', at: DateTime(2026));
     final sameTrack = a.copyWith(id: '2');
     expect(spectrumColorOf(a), spectrumColorOf(sameTrack));
+  });
+
+  group('RecordTitle', () {
+    test('기록한 날 10·50·100·300일에 칭호가 오른다', () {
+      expect(RecordTitle.fromDays(9), isNull);
+      expect(RecordTitle.fromDays(10), RecordTitle.gatherer);
+      expect(RecordTitle.fromDays(50), RecordTitle.keeper);
+      expect(RecordTitle.fromDays(99), RecordTitle.keeper);
+      expect(RecordTitle.fromDays(100), RecordTitle.witness);
+      expect(RecordTitle.fromDays(300), RecordTitle.chronicler);
+      expect(RecordTitle.nextAfter(0), RecordTitle.gatherer);
+      expect(RecordTitle.nextAfter(60), RecordTitle.witness);
+      expect(RecordTitle.nextAfter(300), isNull);
+    });
+  });
+
+  group('currentRecordVolume', () {
+    test('기록이 없으면 null', () {
+      expect(currentRecordVolume(const [], DateTime(2026, 12, 6)), isNull);
+    });
+
+    test('달력의 한 해가 한 집이고, 올해 기록한 날만 센다', () {
+      final stories = [
+        _story('1', author: 'a', at: DateTime(2025, 3, 10, 22)),
+        _story('2', author: 'a', at: DateTime(2025, 12, 31, 23)), // 1집 마지막 날
+        _story('3', author: 'a', at: DateTime(2026, 1, 1, 1)), // 2집 첫날
+        _story('4', author: 'a', at: DateTime(2026, 1, 1, 21)), // 같은 날 두 번째
+        _story('5', author: 'a', at: DateTime(2026, 12, 5)),
+      ];
+      final v = currentRecordVolume(stories, DateTime(2026, 12, 6, 9))!;
+      expect(v.volume, 2);
+      expect(v.start, DateTime(2026));
+      expect(v.end, DateTime(2027));
+      expect(v.recordedDays, 2);
+      expect(v.title, isNull);
+      expect(v.daysLeft(DateTime(2026, 12, 6, 9)), 26);
+    });
+
+    test('1월 1일부터 새 집이다', () {
+      final stories = [_story('1', author: 'a', at: DateTime(2025, 12, 6))];
+      expect(currentRecordVolume(stories, DateTime(2025, 12, 31))!.volume, 1);
+      expect(currentRecordVolume(stories, DateTime(2026, 1, 1))!.volume, 2);
+    });
   });
 }

@@ -12,7 +12,7 @@ import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/presentation/search/widgets/search_fragment.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
 
-/// 홈: 내 일기장 카드, N년 전 오늘, 기념 카드, 지금 공감받는 이야기, YouTube에서 곡 찾기
+/// 홈: 내 레코드 카드, N년 전 오늘, 기념 카드, 지금 공감받는 이야기, YouTube에서 곡 찾기
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -182,7 +182,7 @@ class _HomeBodyState extends State<_HomeBody> {
   }
 }
 
-/// 로고 · 검색 · 설정 (내 일기장은 하단 탭으로 들어간다)
+/// 로고 · 검색 · 설정 (내 레코드는 하단 탭으로 들어간다)
 class _HomeHeader extends StatelessWidget {
   const _HomeHeader({this.elevated = false});
 

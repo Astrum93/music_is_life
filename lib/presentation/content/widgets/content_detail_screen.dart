@@ -62,7 +62,7 @@ class ContentDetailScreen extends StatelessWidget {
                             networkImageOrNull(snapshot.data?.track?.imageUrl),
                         storyIndex: storyIndexOf(current),
                         dayCount: snapshot.data.dayCount(DateTime.now()),
-                        tier: snapshot.data.tier,
+                        title: snapshot.data.recordTitle(DateTime.now()),
                         trailing: current.authorUid == _contents.uid
                             ? null
                             : FollowButton(uid: current.authorUid),
@@ -156,10 +156,15 @@ class _SongSide extends StatelessWidget {
                   .floorToDouble();
               return track == null
                   ? AlbumArt(image: cover, size: album, radius: 16)
-                  : AlbumWithRecord(
-                      cover: cover,
-                      size: album,
-                      semanticLabel: '${track.name} 앨범 커버');
+                  : StreamBuilder<UserProfile?>(
+                      stream: Get.find<ContentsController>()
+                          .watchAuthor(content.authorUid),
+                      builder: (context, snapshot) => AlbumWithRecord(
+                          cover: cover,
+                          size: album,
+                          title: snapshot.data.recordTitle(DateTime.now()),
+                          semanticLabel: '${track.name} 앨범 커버'),
+                    );
             },
           ),
           if (track != null) ...[
