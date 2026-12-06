@@ -8,7 +8,7 @@ import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 
 /// 설정: 계정 · 음악 · 알림 · 개인정보 · 지원 · 정보
 ///
-/// 홈 오른쪽 위와 내 일기장 제목 줄의 설정(⚙) 버튼으로 연다.
+/// 홈 오른쪽 위와 내 레코드 제목 줄의 설정(⚙) 버튼으로 연다.
 /// 지금은 로그아웃만 동작하고, 나머지는 자리만 잡아 두었다. (누르면 "준비 중" 안내)
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -48,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
                     const _SectionLabel('개인정보'),
                     const _Section(children: [
                       _SettingsTile.soon(
-                          icon: Icons.visibility_outlined, label: '일기장 공개 범위'),
+                          icon: Icons.visibility_outlined, label: '레코드 공개 범위'),
                       _SettingsTile.soon(
                           icon: Icons.block_rounded, label: '차단한 사용자'),
                       _SettingsTile.soon(

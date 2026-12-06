@@ -13,10 +13,10 @@ class AppTabItem {
   final IconData icon;
   final IconData selectedIcon;
 
-  /// 아이콘 대신 그릴 위젯 (일기장 탭의 내 인생곡 앨범처럼). 선택 여부를 받는다.
+  /// 아이콘 대신 그릴 위젯 (레코드 탭의 내 인생곡 앨범처럼). 선택 여부를 받는다.
   final Widget Function(BuildContext context, bool selected)? iconBuilder;
 
-  /// 홈 · 라운지 · 채팅 · 일기장
+  /// 홈 · 라운지 · 채팅 · 레코드
   static const defaults = <AppTabItem>[
     AppTabItem(
         label: '홈',
@@ -31,7 +31,7 @@ class AppTabItem {
         icon: Icons.chat_bubble_outline_rounded,
         selectedIcon: Icons.chat_bubble_rounded),
     AppTabItem(
-        label: '일기장',
+        label: '레코드',
         icon: Icons.account_circle_outlined,
         selectedIcon: Icons.account_circle_rounded),
   ];

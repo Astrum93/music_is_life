@@ -20,7 +20,7 @@ class HomeFragment extends StatefulWidget {
 }
 
 class _HomeFragmentState extends State<HomeFragment> {
-  /// 홈 · 라운지 · 채팅 · 일기장 (검색은 홈 오른쪽 위 돋보기로 들어간다)
+  /// 홈 · 라운지 · 채팅 · 레코드 (검색은 홈 오른쪽 위 돋보기로 들어간다)
   final List<Widget> _tabItems = <Widget>[
     const HomeScreen(),
     const LoungeFragment(),
@@ -52,7 +52,7 @@ class _HomeFragmentState extends State<HomeFragment> {
       child: Theme(
         data: AppTheme.light,
         child: Scaffold(
-          // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 일기장 탭으로 보낼 수 있게.
+          // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
           body: SafeArea(
             child: Obx(() => _tabItems.elementAt(_home.tabIndex.value)),
           ),
@@ -69,7 +69,7 @@ class _HomeFragmentState extends State<HomeFragment> {
   }
 }
 
-/// 하단 탭 4개. 일기장 탭 아이콘은 내 인생곡 앨범을 보여 준다. (개인 사진 대신 인생곡이 나를 대표한다)
+/// 하단 탭 4개. 레코드 탭 아이콘은 내 인생곡 앨범을 보여 준다. (개인 사진 대신 인생곡이 나를 대표한다)
 ///
 /// README 이미지 생성기도 같은 탭을 그리려고 이 함수를 쓴다.
 List<AppTabItem> homeTabBarItems() => [
@@ -82,7 +82,7 @@ List<AppTabItem> homeTabBarItems() => [
       ),
     ];
 
-/// 일기장 탭 아이콘: 내 인생곡 앨범을 홈 오른쪽 위처럼 모서리 둥근 네모로. 선택되면 테두리를 두른다.
+/// 레코드 탭 아이콘: 내 인생곡 앨범을 홈 오른쪽 위처럼 모서리 둥근 네모로. 선택되면 테두리를 두른다.
 class MyAlbumTabIcon extends StatelessWidget {
   const MyAlbumTabIcon({super.key, required this.selected});
 

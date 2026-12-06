@@ -205,7 +205,7 @@ List<Content> buildStories(DateTime now) {
         song: 4,
         likes: 488,
         tags: ['이별', '출근길']),
-    // 나: 412일 전 첫 페이지, 1년 전 오늘의 기록 포함
+    // 나: 412일 전 첫 트랙, 1년 전 오늘의 기록 포함
     ..._myDiary(now),
   ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return stories;

@@ -70,12 +70,12 @@
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
-    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 일기장과 목록으로</sub></td>
+    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 레코드와 목록으로</sub></td>
     <td align="center"><img src="docs/readme/screen-messenger.png" width="240" alt="채팅 화면"><br><b>채팅</b><br><sub>친구들의 인생곡</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="일기장 탭 화면"><br><b>일기장</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>스펙트럼 · 디스코그래피 · 타임라인</sub></td>
     <td align="center"><img src="docs/readme/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
 </table>
