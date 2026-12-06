@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/domain/models/record_progress.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/data/models/content_mapper.dart';
@@ -157,6 +158,22 @@ class FirebaseContentsRepository implements ContentsRepository {
         final count = author[UserInfoFields.storyCount] is int
             ? author[UserInfoFields.storyCount] as int
             : 0;
+        final now = _now();
+        DateTime? time(String key) => author[key] is Timestamp
+            ? (author[key] as Timestamp).toDate()
+            : null;
+        // 레코드 칭호: 이번 Vol에 기록한 날 수 (같은 날 두 번째 기록이면 그대로)
+        final (recordVolume, recordDays) = nextRecordProgress(
+          first: time(UserInfoFields.firstStoryAt),
+          lastRecordAt: time(UserInfoFields.lastRecordAt),
+          volume: author[UserInfoFields.recordVolume] is int
+              ? author[UserInfoFields.recordVolume] as int
+              : 0,
+          days: author[UserInfoFields.recordDays] is int
+              ? author[UserInfoFields.recordDays] as int
+              : 0,
+          now: now,
+        );
         final created = Content(
           id: doc.id,
           authorUid: authorUid,
@@ -164,7 +181,7 @@ class FirebaseContentsRepository implements ContentsRepository {
           title: content.title.trim(),
           body: content.body.trim(),
           imageUrl: '',
-          createdAt: _now(),
+          createdAt: now,
           hashTags: content.hashTags.map((t) => t.trim()).toList(),
           storyNumber: count + 1,
           track: content.track,
@@ -176,6 +193,9 @@ class FirebaseContentsRepository implements ContentsRepository {
         });
         tx.update(authorRef, {
           UserInfoFields.storyCount: count + 1,
+          UserInfoFields.recordVolume: recordVolume,
+          UserInfoFields.recordDays: recordDays,
+          UserInfoFields.lastRecordAt: FieldValue.serverTimestamp(),
           if (author[UserInfoFields.firstStoryAt] == null)
             UserInfoFields.firstStoryAt: FieldValue.serverTimestamp(),
         });

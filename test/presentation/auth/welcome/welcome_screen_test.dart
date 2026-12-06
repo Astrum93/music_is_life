@@ -29,7 +29,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('당신의 인생곡은\n무엇인가요?'), findsOneWidget);
     expect(find.text('1,180일 동안 1,042곡을 기록하면'), findsOneWidget);
-    expect(find.text('연대기 작가'), findsOneWidget);
+    expect(find.text('Chronicler'), findsOneWidget);
     expect(find.text('DAY 1,180'), findsOneWidget);
   });
 

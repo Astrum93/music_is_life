@@ -1,6 +1,8 @@
 import 'package:flutter/painting.dart';
+import 'package:music_is_life/presentation/core/widgets/record_title.dart';
 import 'package:music_is_life/presentation/core/widgets/tier_badge.dart';
 import 'package:music_is_life/domain/models/content.dart';
+import 'package:music_is_life/domain/models/record_progress.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 게시물 목록에서 작성자별 기록(몇 번째 이야기, 기록 수, DAY 1)을 계산한다.
@@ -56,9 +58,8 @@ int storyIndexOf(Content content) =>
     content.storyNumber > 0 ? content.storyNumber : 1;
 
 /// [first]부터 [now]까지의 날 수. [first] 당일이 D+1이다. [first]가 없으면 0.
-int dayCountSince(DateTime? first, DateTime now) => first == null
-    ? 0
-    : _dateOnly(now).difference(_dateOnly(first)).inDays + 1;
+int dayCountSince(DateTime? first, DateTime now) =>
+    first == null ? 0 : _dateOnly(now).difference(_dateOnly(first)).inDays + 1;
 
 /// 프로필에 저장된 작성자 기록(storyCount·firstStoryAt). 게시물을 쓸 때 함께 갱신된다.
 /// 프로필을 아직 불러오지 못했으면(null) 기록이 없는 것으로 본다.
@@ -68,6 +69,14 @@ extension ProfileStoryRecord on UserProfile? {
   Tier? get tier => Tier.fromCount(storyCount);
 
   int dayCount(DateTime now) => dayCountSince(this?.firstStoryAt, now);
+
+  /// 이번 Vol의 레코드 칭호. 저장된 기록이 지난 Vol 것이면 이번 Vol에는 아직 없다(null).
+  RecordTitle? recordTitle(DateTime now) {
+    final first = this?.firstStoryAt;
+    if (first == null) return null;
+    if (this!.recordVolume != recordVolumeNumber(first, now)) return null;
+    return RecordTitle.fromDays(this!.recordDays);
+  }
 }
 
 /// 홈 "지금 공감받는 이야기": 곡이 붙은 이야기 중 공감이 많은 순 (같으면 최신순)
@@ -161,39 +170,115 @@ Color spectrumColorForKey(String key) {
 int recordedDayCount(List<Content> stories) =>
     stories.map((c) => _dateOnly(c.createdAt)).toSet().length;
 
-/// 디스코그래피의 한 장: 한 해의 이야기를 묶은 "Vol.N"
+/// 레코드 칭호를 세는 한 해: 달력의 한 해가 "N집" (첫 기록을 남긴 해가 1집, 디스코그래피와 같은 기준)
+class RecordVolume {
+  const RecordVolume({
+    required this.volume,
+    required this.start,
+    required this.end,
+    required this.recordedDays,
+  });
+
+  /// 1부터
+  final int volume;
+
+  /// 이 Vol의 첫날 (자정)
+  final DateTime start;
+
+  /// 다음 Vol의 첫날 (이 날은 포함하지 않는다)
+  final DateTime end;
+
+  /// 이 Vol 안에서 이야기를 남긴 서로 다른 날의 수
+  final int recordedDays;
+
+  RecordTitle? get title => RecordTitle.fromDays(recordedDays);
+
+  RecordTitle? get next => RecordTitle.nextAfter(recordedDays);
+
+  /// [now]부터 이 Vol이 끝날 때까지 남은 날 수 (오늘 포함)
+  int daysLeft(DateTime now) => end.difference(_dateOnly(now)).inDays;
+}
+
+/// [volume] 안에서 기록한 날마다 한 줄씩 칠할 색 (날짜순). 하루에 여러 곡이면 그날 첫 곡의 색.
+List<Color> recordVolumeColors(List<Content> stories, RecordVolume volume) {
+  final byDay = <DateTime, Content>{};
+  for (final c in stories) {
+    final d = _dateOnly(c.createdAt);
+    if (d.isBefore(volume.start) || !d.isBefore(volume.end)) continue;
+    final first = byDay[d];
+    if (first == null || c.createdAt.isBefore(first.createdAt)) byDay[d] = c;
+  }
+  final days = byDay.keys.toList()..sort();
+  return [for (final d in days) spectrumColorOf(byDay[d]!)];
+}
+
+/// [now]가 속한 Vol. 기록이 없으면 null.
+RecordVolume? currentRecordVolume(List<Content> stories, DateTime now) {
+  if (stories.isEmpty) return null;
+  final first =
+      stories.map((c) => c.createdAt).reduce((a, b) => a.isBefore(b) ? a : b);
+  final volume = recordVolumeNumber(first, now);
+  final start = recordVolumeStart(first, volume);
+  final end = recordVolumeStart(first, volume + 1);
+  final days = stories
+      .map((c) => _dateOnly(c.createdAt))
+      .where((d) => !d.isBefore(start) && d.isBefore(end))
+      .toSet()
+      .length;
+  return RecordVolume(
+      volume: volume, start: start, end: end, recordedDays: days);
+}
+
+/// 디스코그래피의 한 장: 한 해의 이야기를 묶은 "N집" (레코드 칭호와 같은 기준)
 class DiscographyVolume {
   const DiscographyVolume({
     required this.volume,
-    required this.year,
+    required this.start,
+    required this.end,
     required this.stories,
   });
 
-  /// 첫 이야기를 남긴 해가 Vol.1
+  /// 첫 기록을 남긴 해가 1집
   final int volume;
-  final int year;
+
+  /// 몇 년도인지
+  int get year => start.year;
+
+  /// 이 집의 첫날 (그해 1월 1일)
+  final DateTime start;
+
+  /// 다음 해 1월 1일 (이 날은 포함하지 않는다)
+  final DateTime end;
 
   /// 그해 이야기 (오래된 순)
   final List<Content> stories;
+
+  /// 올해라서 아직 기록이 쌓이는 중인지
+  bool isRecording(DateTime now) {
+    final today = _dateOnly(now);
+    return !today.isBefore(start) && today.isBefore(end);
+  }
 }
 
-/// 내 이야기를 해마다 묶는다. 최신 해가 앞에 온다.
+/// 내 이야기를 해마다 묶는다. 최신 집이 앞에 온다.
 ///
-/// 이야기가 없는 해가 있어도 Vol 번호는 첫 해부터 해마다 하나씩 센다.
+/// 이야기가 없는 해가 있어도 번호는 첫 해부터 해마다 하나씩 센다.
 List<DiscographyVolume> discographyOf(List<Content> stories) {
   if (stories.isEmpty) return const [];
-  final byYear = <int, List<Content>>{};
+  final first =
+      stories.map((c) => c.createdAt).reduce((a, b) => a.isBefore(b) ? a : b);
+  final byVolume = <int, List<Content>>{};
   for (final c in stories) {
-    (byYear[c.createdAt.year] ??= []).add(c);
+    (byVolume[recordVolumeNumber(first, c.createdAt)] ??= []).add(c);
   }
-  final firstYear = byYear.keys.reduce((a, b) => a < b ? a : b);
-  final years = byYear.keys.toList()..sort((a, b) => b.compareTo(a));
+  final volumes = byVolume.keys.toList()..sort((a, b) => b.compareTo(a));
   return [
-    for (final year in years)
+    for (final volume in volumes)
       DiscographyVolume(
-        volume: year - firstYear + 1,
-        year: year,
-        stories: byYear[year]!
+        volume: volume,
+        start: recordVolumeStart(first, volume),
+        end: recordVolumeStart(first, volume + 1),
+        stories: byVolume[volume]!
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
       ),
   ];

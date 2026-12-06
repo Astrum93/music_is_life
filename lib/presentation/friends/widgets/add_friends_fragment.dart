@@ -184,7 +184,7 @@ class FriendCandidateCard extends StatelessWidget {
             uid: profile.uid,
             builder: (context, stories) => Obx(() {
               final count = profile.storyCount;
-              final tier = profile.tier;
+              final title = profile.recordTitle(DateTime.now());
               final days = profile.dayCount(DateTime.now());
               final isFriend = friends.relations.value.isFriend(profile.uid);
               final track = profile.track;
@@ -202,19 +202,10 @@ class FriendCandidateCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(profile.userName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: t.titleMedium),
-                                ),
-                                if (tier != null) ...[
-                                  const SizedBox(width: 6),
-                                  TierBadge(tier),
-                                ],
-                              ],
+                            NameWithRecordBadge(
+                              name: profile.userName,
+                              title: title,
+                              style: t.titleMedium,
                             ),
                             Text(
                               count > 0

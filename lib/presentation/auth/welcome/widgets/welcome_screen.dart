@@ -102,7 +102,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// 검은 예시 카드: 연대기 작가 칭호 · "1,180일 동안 1,042곡을 기록하면" · 스펙트럼 · Vol.1~4
+/// 검은 예시 카드: Chronicler 칭호 · "1,180일 동안 1,042곡을 기록하면" · 스펙트럼 · 1~4집
 class _ExampleSpectrumCard extends StatelessWidget {
   const _ExampleSpectrumCard({required this.stories, required this.days});
 
@@ -127,7 +127,7 @@ class _ExampleSpectrumCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const TierBadge(Tier.chronicler),
+              const RecordTitleBadge(RecordTitle.chronicler),
               const SizedBox(width: AppSpacing.s),
               Expanded(
                 child: Text(
@@ -189,7 +189,7 @@ class _VolumeBlock extends StatelessWidget {
         decoration: BoxDecoration(
             color: const Color(0xBF111111),
             borderRadius: BorderRadius.circular(4)),
-        child: Text('Vol.$volume',
+        child: Text('$volume집',
             style: AppTypography.display(size: 10, color: Colors.white)),
       ),
     );

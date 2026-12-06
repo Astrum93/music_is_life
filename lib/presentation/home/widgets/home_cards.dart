@@ -283,7 +283,7 @@ class HomeStoryCard extends StatelessWidget {
                   // 피드는 일부만 읽으므로 작성자 기록은 프로필에 저장된 값으로 보여 준다.
                   storyIndex: storyIndexOf(content),
                   dayCount: profile.dayCount(now),
-                  tier: profile.tier,
+                  title: profile.recordTitle(DateTime.now()),
                   trailing:
                       isMine ? null : FollowButton(uid: content.authorUid),
                   onTap: profile == null

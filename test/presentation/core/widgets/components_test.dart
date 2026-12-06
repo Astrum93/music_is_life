@@ -98,16 +98,16 @@ void main() {
     expect(find.text('아카이비스트'), findsOneWidget);
   });
 
-  testWidgets('AuthorHeader는 이름·칭호·순번·D+를 보여준다', (tester) async {
+  testWidgets('AuthorHeader는 이름·칭호 배지·순번·D+를 보여준다', (tester) async {
     await tester.pumpWidget(_wrap(AuthorHeader(
       name: 'night_neon',
       avatar: _image,
       storyIndex: 1042,
       dayCount: 1180,
-      tier: Tier.chronicler,
+      title: RecordTitle.chronicler,
     )));
     expect(find.text('night_neon'), findsOneWidget);
-    expect(find.text('연대기 작가'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chronicler 배지'), findsOneWidget);
     expect(find.textContaining('1,042번째 이야기'), findsOneWidget);
     expect(find.textContaining('D+1,180'), findsOneWidget);
   });
@@ -167,11 +167,12 @@ void main() {
     expect(find.byTooltip('울림'), findsOneWidget);
     await tester.tap(find.text('1.2k'));
     await tester.tap(find.text('86'));
-    await tester.tap(find.byTooltip('내 일기장에 담기'));
+    await tester.tap(find.byTooltip('내 레코드에 담기'));
     expect(taps, ['공감', '방명록', '담기']);
   });
 
-  testWidgets('ReactionBar: 동그란 울림 버튼 오른쪽에 울림 수를 보여 주고, 숫자를 눌러도 동작한다', (tester) async {
+  testWidgets('ReactionBar: 동그란 울림 버튼 오른쪽에 울림 수를 보여 주고, 숫자를 눌러도 동작한다',
+      (tester) async {
     var taps = 0;
     await tester.pumpWidget(_wrap(ReactionBar(
         resonanceCount: 1284, resonated: false, onResonance: () => taps++)));
@@ -179,8 +180,10 @@ void main() {
     expect(find.byTooltip('울림'), findsOneWidget);
     expect(find.byIcon(Symbols.graphic_eq_rounded), findsOneWidget);
     // 숫자는 동그라미 오른쪽에 있다.
-    expect(tester.getCenter(find.text('1.2k')).dx,
-        greaterThan(tester.getCenter(find.byIcon(Symbols.graphic_eq_rounded)).dx));
+    expect(
+        tester.getCenter(find.text('1.2k')).dx,
+        greaterThan(
+            tester.getCenter(find.byIcon(Symbols.graphic_eq_rounded)).dx));
     await tester.tap(find.text('1.2k'));
     await tester.tap(find.byIcon(Symbols.graphic_eq_rounded));
     expect(taps, 2);
@@ -208,7 +211,7 @@ void main() {
       ),
     ));
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byTooltip('내 일기장에 담기'));
+    await tester.tap(find.byTooltip('내 레코드에 담기'));
     expect(saved, 1);
   });
 
@@ -227,10 +230,10 @@ void main() {
     expect(find.text('♪ 빈 방 · 늦은 봄'), findsOneWidget);
   });
 
-  testWidgets('DiscographyCover는 Vol.N과 기록 중 표시를 보여준다', (tester) async {
+  testWidgets('DiscographyCover는 N집과 기록 중 표시를 보여준다', (tester) async {
     await tester.pumpWidget(_wrap(DiscographyCover(
         volume: 2, covers: [_image, _image], recording: true)));
-    expect(find.text('Vol.2'), findsOneWidget);
+    expect(find.text('2집'), findsOneWidget);
     expect(find.text('기록 중'), findsOneWidget);
 
     await tester
@@ -257,13 +260,28 @@ void main() {
           bottomNavigationBar:
               AppTabBar(currentIndex: 0, onTap: (i) => picked = i)),
     ));
-    for (final label in ['홈', '라운지', '채팅', '일기장']) {
+    for (final label in ['홈', '라운지', '채팅', '레코드']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.byIcon(Icons.home_rounded), findsOneWidget);
     await tester.tap(find.text('라운지'));
     expect(picked, 1);
-    await tester.tap(find.text('일기장'));
+    await tester.tap(find.text('레코드'));
     expect(picked, 3);
+  });
+
+  testWidgets('닉네임 옆 배지를 누르면 칭호 설명 시트(4단계 뜻·기준)가 열린다', (tester) async {
+    await tester.pumpWidget(_wrap(const NameWithRecordBadge(
+        name: 'musicislife', title: RecordTitle.keeper)));
+    await tester.tap(find.bySemanticsLabel('Keeper 배지'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('레코드 칭호'), findsOneWidget);
+    for (final title in RecordTitle.values) {
+      expect(find.textContaining(title.meaning), findsOneWidget);
+      expect(find.text(title.description), findsOneWidget);
+    }
+    // 다른 사람 배지에서는 진행 상황 없이 설명만
+    expect(find.textContaining('올해'), findsNothing);
   });
 }

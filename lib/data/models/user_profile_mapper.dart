@@ -12,6 +12,9 @@ abstract final class UserInfoFields {
   static const trackImage = 'userProfileTrackImage';
   static const storyCount = 'storyCount';
   static const firstStoryAt = 'firstStoryAt';
+  static const recordVolume = 'recordVolume';
+  static const recordDays = 'recordDays';
+  static const lastRecordAt = 'lastRecordAt';
 }
 
 /// Firestore 문서를 [UserProfile]로 바꾼다.
@@ -36,6 +39,15 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
         : 0,
     firstStoryAt: data[UserInfoFields.firstStoryAt] is Timestamp
         ? (data[UserInfoFields.firstStoryAt] as Timestamp).toDate()
+        : null,
+    recordVolume: data[UserInfoFields.recordVolume] is int
+        ? data[UserInfoFields.recordVolume] as int
+        : 0,
+    recordDays: data[UserInfoFields.recordDays] is int
+        ? data[UserInfoFields.recordDays] as int
+        : 0,
+    lastRecordAt: data[UserInfoFields.lastRecordAt] is Timestamp
+        ? (data[UserInfoFields.lastRecordAt] as Timestamp).toDate()
         : null,
     track: trackId != null && trackName != null
         ? ProfileTrack(

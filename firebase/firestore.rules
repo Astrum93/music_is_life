@@ -52,7 +52,24 @@ service cloud.firestore {
       let firstAfter = request.resource.data.get('firstStoryAt', null);
       return (countAfter == countBefore || countAfter == countBefore + 1)
         && ((firstBefore != null && firstAfter == firstBefore)
-            || (firstBefore == null && (firstAfter == null || firstAfter == request.time)));
+            || (firstBefore == null && (firstAfter == null || firstAfter == request.time)))
+        && recordProgressOk(countBefore, countAfter);
+    }
+
+    // 레코드 칭호(recordVolume·recordDays·lastRecordAt)는 이야기를 쓸 때(이야기 수 +1)만 바뀐다.
+    // 기록한 날은 그대로(같은 날)·하루 늘거나, 새 Vol이면 1부터 다시 센다.
+    function recordProgressOk(countBefore, countAfter) {
+      let keys = ['recordVolume', 'recordDays', 'lastRecordAt'];
+      let volBefore = resource.data.get('recordVolume', 0);
+      let daysBefore = resource.data.get('recordDays', 0);
+      let volAfter = request.resource.data.get('recordVolume', 0);
+      let daysAfter = request.resource.data.get('recordDays', 0);
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys)
+        || (countAfter == countBefore + 1
+            && request.resource.data.get('lastRecordAt', null) == request.time
+            && volAfter is int && daysAfter is int
+            && ((volAfter == volBefore && (daysAfter == daysBefore || daysAfter == daysBefore + 1))
+                || (volAfter > volBefore && daysAfter == 1)));
     }
 
     // 공개 프로필에는 메일·전화번호를 담을 수 없다. (UserPrivate에 저장)
@@ -70,7 +87,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
         && isValidName(request.resource.data.userName)
-        && request.resource.data.get('storyCount', 0) == 0;
+        && request.resource.data.get('storyCount', 0) == 0
+        && request.resource.data.get('recordDays', 0) == 0;
       // 규칙이 생기기 전에 만든 이름(예: 이모지)도 프로필은 고칠 수 있게, 이름을 바꿀 때만 검사한다.
       allow update: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
         && (request.resource.data.get('userName', '') == resource.data.get('userName', '')

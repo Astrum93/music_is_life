@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 /// | labelMedium     | 12   | 500  | 메타 정보 (142번째 이야기 · D+530)     |
 /// | labelSmall      | 11   | 700  | 하단 탭, 칭호 배지                     |
 ///
-/// 로고와 숫자(D+412, Vol.2, 날짜)는 [display]로 쓴다.
+/// 로고와 숫자(D+412, 2집, 날짜)는 [display]로 쓴다.
 abstract final class AppTypography {
   /// 한글·본문 글꼴
   static const fontFamily = 'Pretendard';

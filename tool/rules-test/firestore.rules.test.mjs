@@ -158,11 +158,11 @@ describe('UserFriends', () => {
 
 describe('UserContents', () => {
   // 앱처럼 게시물과 작성자 기록(storyCount·firstStoryAt)을 한 번에 쓴다.
-  const post = (uid, data, { storyNumber = 1, storyCount = storyNumber, first = true } = {}) => {
+  const post = (uid, data, { storyNumber = 1, storyCount = storyNumber, first = true, record = {} } = {}) => {
     const db = as(uid);
     const batch = writeBatch(db);
     batch.set(doc(db, 'UserContents', 'new'), { likedMember: [], likeCount: 0, storyNumber, time: serverTimestamp(), ...data });
-    batch.update(doc(db, 'UserInfo', uid), { storyCount, ...(first ? { firstStoryAt: serverTimestamp() } : {}) });
+    batch.update(doc(db, 'UserInfo', uid), { storyCount, ...(first ? { firstStoryAt: serverTimestamp() } : {}), ...record });
     return batch.commit();
   };
 
@@ -194,6 +194,29 @@ describe('UserContents', () => {
     await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { storyCount: 10 }));
     await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { firstStoryAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { userProfileInfo: '안녕' }));
+  });
+
+  test('레코드 칭호: 이야기를 쓸 때 기록한 날을 하루 늘리거나 새 Vol이면 1부터 센다', async () => {
+    // alice는 칭호 기록이 아직 없음(Vol 0) → 이번 Vol 첫 기록
+    await assertSucceeds(post(ALICE, { authorUid: ALICE, name: 'alice' }, {
+      storyNumber: 2, first: false,
+      record: { recordVolume: 1, recordDays: 1, lastRecordAt: serverTimestamp() },
+    }));
+  });
+
+  test('레코드 칭호: 기록한 날을 한 번에 여러 날 늘리거나, 마지막 기록 시간을 기기 시계로 쓸 수 없다', async () => {
+    await assertFails(post(ALICE, { authorUid: ALICE, name: 'alice' }, {
+      storyNumber: 2, first: false,
+      record: { recordVolume: 1, recordDays: 5, lastRecordAt: serverTimestamp() },
+    }));
+    await assertFails(post(ALICE, { authorUid: ALICE, name: 'alice' }, {
+      storyNumber: 2, first: false,
+      record: { recordVolume: 1, recordDays: 1, lastRecordAt: Timestamp.fromDate(new Date(2026, 0, 1)) },
+    }));
+  });
+
+  test('레코드 칭호: 이야기를 쓰지 않고 기록한 날만 바꿀 수 없다', async () => {
+    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { recordVolume: 1, recordDays: 365, lastRecordAt: serverTimestamp() }));
   });
 
   test('작성자도 작성 시간은 바꿀 수 없다', async () => {

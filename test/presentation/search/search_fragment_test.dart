@@ -126,13 +126,20 @@ Future<void> _pump(WidgetTester tester) async {
 
   final users = [
     _user('me', '여름의나'),
-    _user('sea', '여름바다'),
+    // 여름바다: 올해 60일 기록 → Keeper 배지
+    UserProfile(
+      uid: 'sea',
+      userName: '여름바다',
+      firstStoryAt: DateTime.now().subtract(const Duration(days: 40)),
+      recordVolume: 1,
+      recordDays: 60,
+    ),
     _user('jam', '여름잠'),
     _user('etc', '겨울')
   ];
   final start = DateTime(2026, 1, 1);
   final contents = [
-    // 여름바다: 이야기 100개 → 기록가
+    // 여름바다: 이야기 100개
     for (var i = 0; i < 100; i++)
       _story('sea$i', 'sea', i == 99 ? '스무 살 여름 바다' : '바다 $i',
           start.add(Duration(days: i))),
@@ -166,7 +173,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('사용자 3명'), findsOneWidget);
     expect(find.text('여름바다'), findsOneWidget);
-    expect(find.text('기록가'), findsOneWidget);
+    expect(find.bySemanticsLabel('Keeper 배지'), findsOneWidget);
     expect(find.textContaining('이야기 100개'), findsOneWidget);
     expect(find.text('아직 기록 없음'), findsOneWidget); // 여름의나(나)
     expect(find.text('팔로우'), findsNWidgets(2)); // 여름바다, 여름잠 (나는 제외)

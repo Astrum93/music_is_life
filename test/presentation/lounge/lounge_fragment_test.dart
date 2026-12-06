@@ -7,6 +7,7 @@ import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
+import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
@@ -212,5 +213,16 @@ void main() {
     await tester.tap(_segment('팔로워'));
     await tester.pump();
     expect(_shown('아직 나를 팔로우한 사람이 없어요.'), findsOneWidget);
+  });
+
+  testWidgets('앨범 옆 레코드판: 작성자 칭호가 있으면 그 칭호의 판, 없으면 기본 판', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Column(children: [
+        AlbumWithRecord(cover: null, size: 120, title: RecordTitle.witness),
+        AlbumWithRecord(cover: null, size: 120),
+      ]),
+    ));
+    final badges = tester.widgetList<RecordBadge>(find.byType(RecordBadge));
+    expect(badges.map((b) => b.title), [RecordTitle.witness]);
   });
 }

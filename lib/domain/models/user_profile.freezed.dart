@@ -24,6 +24,16 @@ mixin _$UserProfile {
   /// 첫 이야기를 남긴 때 (D+일수 계산). 아직 없으면 null.
   DateTime? get firstStoryAt;
 
+  /// 레코드 칭호: [recordDays]를 센 Vol 번호. 게시물을 쓸 때 함께 정한다.
+  /// 지금 Vol과 다르면 이번 Vol에는 아직 기록이 없는 것이다.
+  int get recordVolume;
+
+  /// 레코드 칭호: [recordVolume] 안에서 이야기를 남긴 날 수 (하루에 여러 번이어도 하루)
+  int get recordDays;
+
+  /// 마지막으로 이야기를 남긴 때 (같은 날인지 판단)
+  DateTime? get lastRecordAt;
+
   /// 프로필 대표곡. 설정하지 않았으면 null.
   ProfileTrack? get track;
 
@@ -48,16 +58,22 @@ mixin _$UserProfile {
                 other.storyCount == storyCount) &&
             (identical(other.firstStoryAt, firstStoryAt) ||
                 other.firstStoryAt == firstStoryAt) &&
+            (identical(other.recordVolume, recordVolume) ||
+                other.recordVolume == recordVolume) &&
+            (identical(other.recordDays, recordDays) ||
+                other.recordDays == recordDays) &&
+            (identical(other.lastRecordAt, lastRecordAt) ||
+                other.lastRecordAt == lastRecordAt) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, uid, userName, introduction,
-      storyCount, firstStoryAt, track);
+      storyCount, firstStoryAt, recordVolume, recordDays, lastRecordAt, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, track: $track)';
   }
 }
 
@@ -73,6 +89,9 @@ abstract mixin class $UserProfileCopyWith<$Res> {
       String introduction,
       int storyCount,
       DateTime? firstStoryAt,
+      int recordVolume,
+      int recordDays,
+      DateTime? lastRecordAt,
       ProfileTrack? track});
 
   $ProfileTrackCopyWith<$Res>? get track;
@@ -95,6 +114,9 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
     Object? introduction = null,
     Object? storyCount = null,
     Object? firstStoryAt = freezed,
+    Object? recordVolume = null,
+    Object? recordDays = null,
+    Object? lastRecordAt = freezed,
     Object? track = freezed,
   }) {
     return _then(_self.copyWith(
@@ -117,6 +139,18 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
       firstStoryAt: freezed == firstStoryAt
           ? _self.firstStoryAt
           : firstStoryAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      recordVolume: null == recordVolume
+          ? _self.recordVolume
+          : recordVolume // ignore: cast_nullable_to_non_nullable
+              as int,
+      recordDays: null == recordDays
+          ? _self.recordDays
+          : recordDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastRecordAt: freezed == lastRecordAt
+          ? _self.lastRecordAt
+          : lastRecordAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       track: freezed == track
           ? _self.track
@@ -233,16 +267,32 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(String uid, String userName, String introduction,
-            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)?
+    TResult Function(
+            String uid,
+            String userName,
+            String introduction,
+            int storyCount,
+            DateTime? firstStoryAt,
+            int recordVolume,
+            int recordDays,
+            DateTime? lastRecordAt,
+            ProfileTrack? track)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(_that.uid, _that.userName, _that.introduction,
-            _that.storyCount, _that.firstStoryAt, _that.track);
+        return $default(
+            _that.uid,
+            _that.userName,
+            _that.introduction,
+            _that.storyCount,
+            _that.firstStoryAt,
+            _that.recordVolume,
+            _that.recordDays,
+            _that.lastRecordAt,
+            _that.track);
       case _:
         return orElse();
     }
@@ -263,15 +313,31 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String uid, String userName, String introduction,
-            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)
+    TResult Function(
+            String uid,
+            String userName,
+            String introduction,
+            int storyCount,
+            DateTime? firstStoryAt,
+            int recordVolume,
+            int recordDays,
+            DateTime? lastRecordAt,
+            ProfileTrack? track)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile():
-        return $default(_that.uid, _that.userName, _that.introduction,
-            _that.storyCount, _that.firstStoryAt, _that.track);
+        return $default(
+            _that.uid,
+            _that.userName,
+            _that.introduction,
+            _that.storyCount,
+            _that.firstStoryAt,
+            _that.recordVolume,
+            _that.recordDays,
+            _that.lastRecordAt,
+            _that.track);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -291,15 +357,31 @@ extension UserProfilePatterns on UserProfile {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(String uid, String userName, String introduction,
-            int storyCount, DateTime? firstStoryAt, ProfileTrack? track)?
+    TResult? Function(
+            String uid,
+            String userName,
+            String introduction,
+            int storyCount,
+            DateTime? firstStoryAt,
+            int recordVolume,
+            int recordDays,
+            DateTime? lastRecordAt,
+            ProfileTrack? track)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _UserProfile() when $default != null:
-        return $default(_that.uid, _that.userName, _that.introduction,
-            _that.storyCount, _that.firstStoryAt, _that.track);
+        return $default(
+            _that.uid,
+            _that.userName,
+            _that.introduction,
+            _that.storyCount,
+            _that.firstStoryAt,
+            _that.recordVolume,
+            _that.recordDays,
+            _that.lastRecordAt,
+            _that.track);
       case _:
         return null;
     }
@@ -315,6 +397,9 @@ class _UserProfile implements UserProfile {
       this.introduction = '',
       this.storyCount = 0,
       this.firstStoryAt,
+      this.recordVolume = 0,
+      this.recordDays = 0,
+      this.lastRecordAt,
       this.track});
 
   @override
@@ -333,6 +418,21 @@ class _UserProfile implements UserProfile {
   /// 첫 이야기를 남긴 때 (D+일수 계산). 아직 없으면 null.
   @override
   final DateTime? firstStoryAt;
+
+  /// 레코드 칭호: [recordDays]를 센 Vol 번호. 게시물을 쓸 때 함께 정한다.
+  /// 지금 Vol과 다르면 이번 Vol에는 아직 기록이 없는 것이다.
+  @override
+  @JsonKey()
+  final int recordVolume;
+
+  /// 레코드 칭호: [recordVolume] 안에서 이야기를 남긴 날 수 (하루에 여러 번이어도 하루)
+  @override
+  @JsonKey()
+  final int recordDays;
+
+  /// 마지막으로 이야기를 남긴 때 (같은 날인지 판단)
+  @override
+  final DateTime? lastRecordAt;
 
   /// 프로필 대표곡. 설정하지 않았으면 null.
   @override
@@ -360,16 +460,22 @@ class _UserProfile implements UserProfile {
                 other.storyCount == storyCount) &&
             (identical(other.firstStoryAt, firstStoryAt) ||
                 other.firstStoryAt == firstStoryAt) &&
+            (identical(other.recordVolume, recordVolume) ||
+                other.recordVolume == recordVolume) &&
+            (identical(other.recordDays, recordDays) ||
+                other.recordDays == recordDays) &&
+            (identical(other.lastRecordAt, lastRecordAt) ||
+                other.lastRecordAt == lastRecordAt) &&
             (identical(other.track, track) || other.track == track));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, uid, userName, introduction,
-      storyCount, firstStoryAt, track);
+      storyCount, firstStoryAt, recordVolume, recordDays, lastRecordAt, track);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, track: $track)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, track: $track)';
   }
 }
 
@@ -387,6 +493,9 @@ abstract mixin class _$UserProfileCopyWith<$Res>
       String introduction,
       int storyCount,
       DateTime? firstStoryAt,
+      int recordVolume,
+      int recordDays,
+      DateTime? lastRecordAt,
       ProfileTrack? track});
 
   @override
@@ -410,6 +519,9 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
     Object? introduction = null,
     Object? storyCount = null,
     Object? firstStoryAt = freezed,
+    Object? recordVolume = null,
+    Object? recordDays = null,
+    Object? lastRecordAt = freezed,
     Object? track = freezed,
   }) {
     return _then(_UserProfile(
@@ -432,6 +544,18 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
       firstStoryAt: freezed == firstStoryAt
           ? _self.firstStoryAt
           : firstStoryAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      recordVolume: null == recordVolume
+          ? _self.recordVolume
+          : recordVolume // ignore: cast_nullable_to_non_nullable
+              as int,
+      recordDays: null == recordDays
+          ? _self.recordDays
+          : recordDays // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastRecordAt: freezed == lastRecordAt
+          ? _self.lastRecordAt
+          : lastRecordAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       track: freezed == track
           ? _self.track

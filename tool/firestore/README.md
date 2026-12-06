@@ -29,6 +29,7 @@
 | `node seed-dummy-chats.mjs --email <메일> [--apply]` / `--remove [--apply]` | 대상 계정과 더미 사용자의 채팅방 10개를 상황별(안 읽음 3개·99+·다 읽음·즐겨찾기·지운 방·메시지 없음 등)로 만들거나 지움. 문서에 `isDummy: true`, 재실행하면 지우고 다시 만듦 (기본 dry-run) | `--apply` 시 |
 | `node backfill-usernames.mjs [--apply]` | 이미 가입한 사용자의 닉네임 선점 문서 `usernames/{이름}`을 채움. 빈 이름·`/`·중복 이름은 건너뛰고 알려 줌 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 | `node backfill-story-records.mjs [--apply]` | 게시물의 순번(storyNumber)·공감 수(likeCount)와 사용자의 이야기 수(storyCount)·첫 이야기 날짜(firstStoryAt)를 채움 (기본 dry-run, 재실행 안전) | `--apply` 시 |
+| `node backfill-record-titles.mjs [--apply]` | 레코드 칭호 기록(recordVolume·recordDays·lastRecordAt)을 게시물로 계산해 채움. 달력 연도가 한 집(첫 이야기를 남긴 해가 1집), 올해 기록한 서로 다른 날 수 (앱의 `record_progress.dart`와 같은 규칙, 실행한 컴퓨터 시간대 기준, 더미 포함). 더미 이야기를 만들거나 지운 뒤에도 다시 돌릴 것 (기본 dry-run, 재실행 안전) | `--apply` 시 |
 
 - 백업은 개인정보가 평문으로 들어 있어서 **저장소 밖**에 저장한다. 기본 위치는 저장소와 같은 높이의 `firestore_backups/music_is_life/`이고, `FIRESTORE_BACKUP_DIR` 환경 변수로 바꿀 수 있다. (`lib/paths.mjs`)
   프로젝트 폴더를 압축·공유·동기화해도 개인정보가 섞이지 않게 하기 위해서다. 다 쓴 백업은 지운다.

@@ -38,9 +38,18 @@ class _FakeMessengerRepository implements MessengerRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _NoProfiles implements ProfileRepository {
+/// 상대(you)만 올해 60일 기록한 프로필(Keeper)이 있다.
+class _Profiles implements ProfileRepository {
   @override
-  Stream<UserProfile?> watchProfile(String uid) => Stream.value(null);
+  Stream<UserProfile?> watchProfile(String uid) => Stream.value(uid == 'you'
+      ? UserProfile(
+          uid: 'you',
+          userName: '너',
+          firstStoryAt: DateTime.now().subtract(const Duration(days: 40)),
+          recordVolume: 1,
+          recordDays: 60,
+        )
+      : null);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -68,7 +77,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester) async {
 
   final repository = _FakeMessengerRepository();
   Get.put(
-      MessengerController(repository, _NoProfiles(), uid: 'me', userName: '나'));
+      MessengerController(repository, _Profiles(), uid: 'me', userName: '나'));
   await tester
       .pumpWidget(const MaterialApp(home: ChatBubbleScreen(room: _room)));
   return repository;
@@ -112,6 +121,9 @@ void main() {
     // 상대 이름: 26일 묶음 1번, 27일 묶음 1번 (내 메시지에는 이름이 없다)
     expect(find.text('너'), findsNWidgets(2));
     expect(find.text('나'), findsNothing);
+    // 이름 오른쪽에 상대의 레코드 칭호 배지
+    await tester.pump(); // 프로필 스트림이 값을 내면 배지가 붙는다
+    expect(find.bySemanticsLabel('Keeper 배지'), findsNWidgets(2));
     // 21:05에 보낸 두 메시지는 시각을 한 번만
     expect(find.text('오후 9:05'), findsOneWidget);
     expect(find.text('오후 9:06'), findsOneWidget);
