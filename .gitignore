@@ -56,3 +56,6 @@ app.*.map.json
 
 # Config
 *.env
+
+# README 이미지와 그리는 코드는 readme-assets 브랜치에서 관리한다
+/tool/readme/

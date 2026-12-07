@@ -58,43 +58,41 @@ class _LoungeFragmentState extends State<LoungeFragment> {
         value: SystemUiOverlayStyle.dark,
         child: Builder(
           builder: (context) => Scaffold(
-            body: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text('라운지',
-                            style: context.textStyles.headlineMedium),
-                      ),
-                      PillSegmentedControl(
-                        labels: const ['전체', '팔로잉', '팔로워'],
-                        selectedIndex: _tab,
-                        onChanged: (i) => setState(() => _tab = i),
-                      ),
-                    ],
-                  ),
+            body: StickyHeader(
+              // 탭마다 보던 위치가 달라서, 지금 탭이 스크롤됐는지로 그림자를 켜고 끈다.
+              section: _tab,
+              header: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child:
+                          Text('라운지', style: context.textStyles.headlineMedium),
+                    ),
+                    PillSegmentedControl(
+                      labels: const ['전체', '팔로잉', '팔로워'],
+                      selectedIndex: _tab,
+                      onChanged: (i) => setState(() => _tab = i),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  // 세 탭을 모두 한 번 만들어 겹쳐 두고, 보이는 것만 바로 바꾼다.
-                  // - 탭을 바꿀 때마다 새로 만들면 앨범 이미지·작성자 정보를 다시 읽는 동안 빈 카드가 보인다.
-                  // - 겹친 두 탭을 서로 엇갈려 흐리게(크로스페이드) 바꾸면, 중간에 둘 다 반투명해져
-                  //   뒤 배경이 비쳐 번쩍인다. 그래서 애니메이션 없이 바로 바꾼다.
-                  // 탭마다 보던 위치도 남는다. 숨은 탭은 그리지 않고 애니메이션도 멈춘다.
-                  child: IndexedStack(
-                    index: _tab,
-                    sizing: StackFit.expand,
-                    children: [
-                      for (final tab in _LoungeTab.values)
-                        TickerMode(
-                          enabled: tab.index == _tab,
-                          child: _LoungeFeed(tab: tab),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
+              // 세 탭을 모두 한 번 만들어 겹쳐 두고, 보이는 것만 바로 바꾼다.
+              // - 탭을 바꿀 때마다 새로 만들면 앨범 이미지·작성자 정보를 다시 읽는 동안 빈 카드가 보인다.
+              // - 겹친 두 탭을 서로 엇갈려 흐리게(크로스페이드) 바꾸면, 중간에 둘 다 반투명해져
+              //   뒤 배경이 비쳐 번쩍인다. 그래서 애니메이션 없이 바로 바꾼다.
+              // 탭마다 보던 위치도 남는다. 숨은 탭은 그리지 않고 애니메이션도 멈춘다.
+              child: IndexedStack(
+                index: _tab,
+                sizing: StackFit.expand,
+                children: [
+                  for (final tab in _LoungeTab.values)
+                    TickerMode(
+                      enabled: tab.index == _tab,
+                      child: _LoungeFeed(tab: tab),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

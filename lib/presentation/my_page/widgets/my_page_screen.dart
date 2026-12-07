@@ -20,7 +20,7 @@ import 'package:music_is_life/presentation/core/controllers/music_controller.dar
 import 'package:music_is_life/presentation/music/widgets/playlist_screen.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 import 'package:music_is_life/presentation/my_page/widgets/album_detail_screen.dart';
-import 'package:music_is_life/presentation/my_page/widgets/edit_introduction_dialog.dart';
+import 'package:music_is_life/presentation/my_page/widgets/edit_profile_screen.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_sections.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
 
@@ -28,7 +28,7 @@ import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart
 ///
 /// 개인 사진(프로필·배경)은 올리지 않고, 나의 인생곡 앨범이 나를 대표한다.
 /// [uid]를 주면 그 사용자의 레코드를 같은 구성으로 보여 준다. (미니 프로필의 "이야기"에서 연다)
-/// 다른 사람의 레코드에서는 이야기 쓰기·소개 수정·바로가기처럼 내 것에만 있는 동작을 숨긴다.
+/// 다른 사람의 레코드에서는 이야기 쓰기·프로필 수정·바로가기처럼 내 것에만 있는 동작을 숨긴다.
 class MyScreen extends StatefulWidget {
   const MyScreen({super.key, this.uid, this.userName, this.showBack = true});
 
@@ -64,8 +64,8 @@ class _MyScreenState extends State<MyScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
-  /// 소개 수정 창은 자체적으로 라이트 테마를 입혀서 연다.
-  void _editIntroduction() => EditIntroductionDialog.show(context);
+  /// 프로필 수정(인생곡·소개)은 전체 화면으로 연다.
+  void _editProfile() => _push(const EditProfileScreen());
 
   /// 나의 인생곡을 Spotify 앱으로 재생한다.
   Future<void> _playTrack(String trackId) async {
@@ -130,118 +130,120 @@ class _MyScreenState extends State<MyScreen> {
     final months = groupByMonth(mine);
     final track = profile.track;
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: _Header(
-            title: isMine ? '내 레코드' : '${profile.userName}님의 레코드',
-            showBack: widget.showBack,
-            // 설정(로그아웃 등)은 내 레코드에만 둔다.
-            onSettings: isMine ? () => _push(const SettingsScreen()) : null,
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverList.list(
-            children: [
-              RecordCard(
-                profile: profile,
-                stories: mine,
-                volume: recordVolume,
-                now: now,
-                dayCount: dayCount,
-                recordedDays: recordedDayCount(mine),
-                followers: relations.followers.length,
-                following: relations.following.length,
-                isMine: isMine,
-                onEditIntroduction: isMine ? _editIntroduction : null,
-                onChooseTrack:
-                    isMine ? () => _push(const MusicCollectionScreen()) : null,
-                onWrite:
-                    isMine ? () => _push(const CreateContentScreen()) : null,
-                onPlayTrack: () {
-                  if (track != null) _playTrack(track.id);
-                },
-              ),
-              // 바로가기는 내 레코드에만 둔다.
-              if (isMine) ...[
-                const SizedBox(height: 14),
-                _Actions(
-                  onAddFriends: () => _push(const AddFriendsFragment()),
-                  onMusic: () => _push(const MusicCollectionScreen()),
-                  onFavorites: () => _push(const FavoritesFragment()),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (volumes.isNotEmpty) ...[
-          _SectionTitle(
-            title: '디스코그래피',
-            trailing: '정규 ${volumes.first.volume}집',
-          ),
-          SliverToBoxAdapter(
-            child: DiscographyShelf(
-              volumes: volumes,
-              now: now,
-              onOpen: (v) => _push(AlbumDetailScreen(
-                volume: v,
-                userName: profile.userName,
-                now: now,
-                indexOf: stats.indexOf,
-              )),
-            ),
-          ),
-        ],
-        const _SectionTitle(title: '타임라인', trailing: '최신순'),
-        if (mine.isEmpty)
+    // 제목·뒤로 가기·설정 버튼은 스크롤해도 위에 남는다.
+    return StickyHeader(
+      header: _Header(
+        title: isMine ? '내 레코드' : '${profile.userName}님의 레코드',
+        showBack: widget.showBack,
+        // 설정(로그아웃 등)은 내 레코드에만 둔다.
+        onSettings: isMine ? () => _push(const SettingsScreen()) : null,
+      ),
+      child: CustomScrollView(
+        slivers: [
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(child: _EmptyTimeline(isMine: isMine)),
-          )
-        else ...[
-          for (final group in months) ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  '${group.year}년 ${group.month}월 · ${formatCount(group.stories.length)}곡',
-                  style: context.textStyles.labelLarge?.copyWith(
-                    fontSize: 13,
-                    color: context.colors.textSecondary,
-                  ),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            sliver: SliverList.list(
+              children: [
+                RecordCard(
+                  profile: profile,
+                  stories: mine,
+                  volume: recordVolume,
+                  now: now,
+                  dayCount: dayCount,
+                  recordedDays: recordedDayCount(mine),
+                  followers: relations.followers.length,
+                  following: relations.following.length,
+                  isMine: isMine,
+                  onEditProfile: isMine ? _editProfile : null,
+                  onChooseTrack: isMine
+                      ? () => _push(const MusicCollectionScreen())
+                      : null,
+                  onWrite:
+                      isMine ? () => _push(const CreateContentScreen()) : null,
+                  onPlayTrack: () {
+                    if (track != null) _playTrack(track.id);
+                  },
                 ),
-              ),
+                // 바로가기는 내 레코드에만 둔다.
+                if (isMine) ...[
+                  const SizedBox(height: 14),
+                  _Actions(
+                    onAddFriends: () => _push(const AddFriendsFragment()),
+                    onMusic: () => _push(const MusicCollectionScreen()),
+                    onFavorites: () => _push(const FavoritesFragment()),
+                  ),
+                ],
+              ],
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList.builder(
-                itemCount: group.stories.length,
-                itemBuilder: (context, index) {
-                  final story = group.stories[index];
-                  final t = story.track;
-                  return TimelineEntryTile(
-                    date: story.createdAt,
-                    storyIndex: stats.indexOf(story),
-                    title: story.title,
-                    trackLabel:
-                        t == null ? '곡 없음' : '${t.name} · ${t.artistsName}',
-                    cover: networkImageOrNull(t?.imageUrl),
-                    dotColor: spectrumColorOf(story),
-                    onTap: () => _push(ContentDetailScreen(content: story)),
-                  );
-                },
+          ),
+          if (volumes.isNotEmpty) ...[
+            _SectionTitle(
+              title: '디스코그래피',
+              trailing: '정규 ${volumes.first.volume}집',
+            ),
+            SliverToBoxAdapter(
+              child: DiscographyShelf(
+                volumes: volumes,
+                now: now,
+                onOpen: (v) => _push(AlbumDetailScreen(
+                  volume: v,
+                  userName: profile.userName,
+                  now: now,
+                  indexOf: stats.indexOf,
+                )),
               ),
             ),
           ],
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            sliver: SliverToBoxAdapter(
-              child: FirstPageCard(first: mine.first),
+          const _SectionTitle(title: '타임라인', trailing: '최신순'),
+          if (mine.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverToBoxAdapter(child: _EmptyTimeline(isMine: isMine)),
+            )
+          else ...[
+            for (final group in months) ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    '${group.year}년 ${group.month}월 · ${formatCount(group.stories.length)}곡',
+                    style: context.textStyles.labelLarge?.copyWith(
+                      fontSize: 13,
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: group.stories.length,
+                  itemBuilder: (context, index) {
+                    final story = group.stories[index];
+                    final t = story.track;
+                    return TimelineEntryTile(
+                      date: story.createdAt,
+                      storyIndex: stats.indexOf(story),
+                      title: story.title,
+                      trackLabel:
+                          t == null ? '곡 없음' : '${t.name} · ${t.artistsName}',
+                      cover: networkImageOrNull(t?.imageUrl),
+                      dotColor: spectrumColorOf(story),
+                      onTap: () => _push(ContentDetailScreen(content: story)),
+                    );
+                  },
+                ),
+              ),
+            ],
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              sliver: SliverToBoxAdapter(
+                child: FirstPageCard(first: mine.first),
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -294,7 +296,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// [이야기 쓰기] [소개 수정] + 바로가기 칩
+/// [이야기 쓰기] [프로필 수정] + 바로가기 칩
 /// 내 레코드 바로가기: 흰 카드 한 장에 친구 찾기 · 음악 컬렉션 · 친구 목록 (칸 사이 얇은 선)
 ///
 /// 채팅은 하단 탭에 있어서 따로 두지 않는다. (여기서 열면 레코드 위에 채팅 화면이 한 겹 더 쌓인다)

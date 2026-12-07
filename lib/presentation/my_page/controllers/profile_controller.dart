@@ -28,6 +28,20 @@ class ProfileController extends GetxController {
   Future<Result<void>> updateIntroduction(String introduction) =>
       _saving(() => _profileRepository.updateIntroduction(uid, introduction));
 
+  /// 프로필 수정 화면의 [완료]: 바뀐 것만 저장한다. (인생곡 → 소개 순, 하나라도 실패하면 거기서 멈춘다)
+  Future<Result<void>> saveProfile(
+          {String? introduction, ProfileTrack? track}) =>
+      _saving(() async {
+        if (track != null) {
+          final result = await _profileRepository.updateTrack(uid, track);
+          if (result is Failed) return result;
+        }
+        if (introduction != null) {
+          return _profileRepository.updateIntroduction(uid, introduction);
+        }
+        return const Success(null);
+      });
+
   Future<Result<void>> _saving(Future<Result<void>> Function() action) async {
     isSaving.value = true;
     try {

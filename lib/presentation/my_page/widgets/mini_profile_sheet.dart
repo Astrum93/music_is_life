@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/presentation/my_page/widgets/edit_introduction_dialog.dart';
+import 'package:music_is_life/presentation/my_page/widgets/edit_profile_screen.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 import 'package:music_is_life/routing/app_routes.dart';
@@ -164,7 +164,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                   if (profile.introduction.trim().isNotEmpty) ...[
                     const SizedBox(height: 14),
                     Text(profile.introduction.trim(),
-                        maxLines: EditIntroductionDialog.maxLines,
+                        maxLines: EditProfileScreen.maxLines,
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(fontSize: 14)),
                   ],

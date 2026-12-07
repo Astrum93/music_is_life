@@ -6,12 +6,12 @@ import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/domain/models/record_progress.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
-import 'package:music_is_life/presentation/my_page/widgets/edit_introduction_dialog.dart';
+import 'package:music_is_life/presentation/my_page/widgets/edit_profile_screen.dart';
 
 /// 내 레코드 맨 위 검은 카드 하나: 프로필 · 소개 · 인생곡 · 이번 Vol 스펙트럼 · 칭호 진행 · 이야기 쓰기
 ///
 /// 스펙트럼은 올해(이번 집) 기록한 날마다 한 줄씩, 빈 날 없이 꽉 채운다.
-/// 칭호 진행과 [이야기 쓰기]·[소개 수정]은 내 레코드에만 있다.
+/// 칭호 진행과 [이야기 쓰기]·[프로필 수정]은 내 레코드에만 있다.
 class RecordCard extends StatelessWidget {
   const RecordCard({
     super.key,
@@ -24,7 +24,7 @@ class RecordCard extends StatelessWidget {
     required this.followers,
     required this.following,
     required this.onPlayTrack,
-    this.onEditIntroduction,
+    this.onEditProfile,
     this.onChooseTrack,
     this.onWrite,
     this.isMine = true,
@@ -48,8 +48,8 @@ class RecordCard extends StatelessWidget {
   final int following;
   final VoidCallback onPlayTrack;
 
-  /// 내 레코드가 아니면 null (소개 수정·인생곡 정하기·이야기 쓰기를 하지 않는다)
-  final VoidCallback? onEditIntroduction;
+  /// 내 레코드가 아니면 null (프로필 수정·인생곡 정하기·이야기 쓰기를 하지 않는다)
+  final VoidCallback? onEditProfile;
   final VoidCallback? onChooseTrack;
   final VoidCallback? onWrite;
 
@@ -90,7 +90,7 @@ class RecordCard extends StatelessWidget {
           _Introduction(
             text: profile.introduction,
             emptyText: isMine ? '소개를 적어보세요.' : '아직 소개가 없어요.',
-            onEdit: onEditIntroduction,
+            onEdit: onEditProfile,
           ),
           const SizedBox(height: AppSpacing.s),
           _TrackChip(
@@ -164,13 +164,13 @@ class RecordCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: FilledButton(
-                    onPressed: onEditIntroduction,
+                    onPressed: onEditProfile,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 44),
                       backgroundColor: w.withValues(alpha: 0.12),
                       foregroundColor: w,
                     ),
-                    child: const Text('소개 수정'),
+                    child: const Text('프로필 수정'),
                   ),
                 ),
               ],
@@ -208,9 +208,9 @@ class _Introduction extends StatelessWidget {
         child: Text(
           empty ? emptyText : text.trim(),
           // 예전에 길게 저장된 소개도 3줄까지만 그린다.
-          maxLines: EditIntroductionDialog.maxLines,
+          maxLines: EditProfileScreen.maxLines,
           overflow: TextOverflow.ellipsis,
-          style: EditIntroductionDialog.cardStyle(context)?.copyWith(
+          style: EditProfileScreen.cardStyle(context)?.copyWith(
             color: empty
                 ? c.onInverseSurfaceMuted
                 : c.onInverseSurface.withValues(alpha: 0.9),

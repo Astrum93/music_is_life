@@ -28,47 +28,40 @@ class AuthPage extends StatelessWidget {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: GestureDetector(
-                  // 입력칸 밖을 누르면 키보드를 내린다.
-                  onTap: () => FocusScope.of(context).unfocus(),
-                  behavior: HitTestBehavior.opaque,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          tooltip: '뒤로 가기',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          style: IconButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              alignment: Alignment.centerLeft),
-                          icon: Icon(Icons.arrow_back_ios_new_rounded,
-                              size: 20, color: c.textPrimary),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.l),
-                      Text.rich(
-                        TextSpan(children: [
-                          const TextSpan(text: 'music is life'),
-                          TextSpan(
-                              text: '.', style: TextStyle(color: c.accent)),
-                        ]),
-                        style: AppTypography.display(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        tooltip: '뒤로 가기',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            alignment: Alignment.centerLeft),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded,
                             size: 20, color: c.textPrimary),
                       ),
-                      const SizedBox(height: AppSpacing.l),
-                      Text(title,
-                          style: t.headlineMedium
-                              ?.copyWith(fontSize: 28, height: 1.32)),
-                      const SizedBox(height: AppSpacing.s),
-                      Text(subtitle,
-                          style:
-                              t.bodyMedium?.copyWith(color: c.textSecondary)),
-                      const SizedBox(height: AppSpacing.xxl),
-                      ...children,
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    Text.rich(
+                      TextSpan(children: [
+                        const TextSpan(text: 'music is life'),
+                        TextSpan(text: '.', style: TextStyle(color: c.accent)),
+                      ]),
+                      style:
+                          AppTypography.display(size: 20, color: c.textPrimary),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    Text(title,
+                        style: t.headlineMedium
+                            ?.copyWith(fontSize: 28, height: 1.32)),
+                    const SizedBox(height: AppSpacing.s),
+                    Text(subtitle,
+                        style: t.bodyMedium?.copyWith(color: c.textSecondary)),
+                    const SizedBox(height: AppSpacing.xxl),
+                    ...children,
+                  ],
                 ),
               ),
             );
