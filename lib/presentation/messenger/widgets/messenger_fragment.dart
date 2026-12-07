@@ -37,14 +37,17 @@ class MessengerFragment extends StatelessWidget {
           builder: (context) => Scaffold(
             body: SafeArea(
               // 채팅방 줄을 밀어 버튼을 열면, 다른 줄은 닫히고 스크롤하면 모두 닫힌다.
-              child: SlidableAutoCloseBehavior(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(child: _Header(canPop: canPop)),
-                    const SliverToBoxAdapter(child: _FriendsLifeSongs()),
-                    const SliverToBoxAdapter(child: _RoomFilter()),
-                    const _RoomList(),
-                  ],
+              // 제목과 새 채팅방 만들기 버튼은 스크롤해도 위에 남는다.
+              child: StickyHeader(
+                header: _Header(canPop: canPop),
+                child: const SlidableAutoCloseBehavior(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(child: _FriendsLifeSongs()),
+                      SliverToBoxAdapter(child: _RoomFilter()),
+                      _RoomList(),
+                    ],
+                  ),
                 ),
               ),
             ),

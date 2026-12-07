@@ -232,6 +232,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('아래로 내려도 제목과 설정 버튼은 위에 남는다', (tester) async {
+    final start = DateTime(DateTime.now().year - 1);
+    final mine =
+        List.generate(30, (i) => _story(i + 1, start.add(Duration(days: i))));
+    await _pump(tester, mine: mine);
+    final settings = find.byTooltip('설정');
+    final top = tester.getTopLeft(settings).dy;
+
+    await tester.scrollUntilVisible(find.text('타임라인'), 300,
+        scrollable: _vertical);
+    await tester.pumpAndSettle();
+    expect(find.text('이야기 쓰기').hitTestable(), findsNothing); // 카드는 올라갔고
+    expect(tester.getTopLeft(settings).dy, top); // 설정 버튼은 그 자리
+    expect(find.text('내 레코드').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('기록이 없으면 첫 트랙 안내와 인생곡 정하기를 보여준다', (tester) async {
     await _pump(tester, mine: const []);
     expect(find.text('첫 이야기를 남기면 스펙트럼이 시작돼요'), findsOneWidget);

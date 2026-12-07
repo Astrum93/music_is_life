@@ -65,143 +65,151 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: '뒤로 가기',
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Icon(Icons.arrow_back_ios_new_rounded,
-                          size: 20, color: c.textPrimary),
-                    ),
-                    Expanded(
-                      child: Text('${v.volume}집',
-                          textAlign: TextAlign.center,
-                          style: t.titleMedium?.copyWith(fontSize: 16)),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
+        child: Column(
+          children: [
+            // 뒤로 가기·제목은 스크롤해도 위에 남는다.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: '뒤로 가기',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(Icons.arrow_back_ios_new_rounded,
+                        size: 20, color: c.textPrimary),
+                  ),
+                  Expanded(
+                    child: Text('${v.volume}집',
+                        textAlign: TextAlign.center,
+                        style: t.titleMedium?.copyWith(fontSize: 16)),
+                  ),
+                  const SizedBox(width: 48),
+                ],
               ),
             ),
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  const SizedBox(height: 12),
-                  DiscographyCover(
-                    volume: v.volume,
-                    covers: v.stories.reversed
-                        .take(4)
-                        .map((s) => networkImageOrNull(s.track?.imageUrl))
-                        .toList(),
-                    recording: recording,
-                    size: cover,
-                  ),
-                  const SizedBox(height: 20),
-                  Text('${v.year}',
-                      style: AppTypography.display(
-                          size: 30,
-                          weight: FontWeight.w800,
-                          color: c.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text('${widget.userName} · 정규 ${v.volume}집',
-                      style: t.titleSmall?.copyWith(color: c.textSecondary)),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${formatCount(v.stories.length)}곡 · 기록한 날 ${formatCount(days)}일'
-                    '${recording ? ' · 기록 중' : ''}',
-                    style: t.bodySmall?.copyWith(color: c.textTertiary),
-                  ),
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                      decoration: BoxDecoration(
-                          color: c.inverseSurface,
-                          borderRadius: AppRadius.borderXl),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text('${v.year} LIFE SPECTRUM',
-                                  style: AppTypography.display(
-                                      size: 12,
-                                      weight: FontWeight.w700,
-                                      color: c.onInverseSurfaceMuted)),
-                              const Spacer(),
-                              // 그해 받은 칭호 (기록한 날로 다시 센다)
-                              if (title != null) ...[
-                                RecordBadge(title, size: 18),
-                                const SizedBox(width: 4),
-                                Text(title.label,
-                                    style: AppTypography.display(
-                                        size: 12,
-                                        weight: FontWeight.w800,
-                                        color: c.gold)),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          LifeSpectrum(
-                            colors: colors,
-                            height: 56,
-                            emptyColor:
-                                c.onInverseSurface.withValues(alpha: 0.08),
-                            semanticLabel: '${v.year}년에 기록한 $days일로 그린 스펙트럼',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
                       children: [
-                        Text('수록곡',
-                            style: t.titleLarge?.copyWith(fontSize: 18)),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => _newestFirst = !_newestFirst),
-                          style: TextButton.styleFrom(
-                            foregroundColor: c.textSecondary,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            minimumSize: const Size(0, 36),
+                        const SizedBox(height: 12),
+                        DiscographyCover(
+                          volume: v.volume,
+                          covers: v.stories.reversed
+                              .take(4)
+                              .map((s) => networkImageOrNull(s.track?.imageUrl))
+                              .toList(),
+                          recording: recording,
+                          size: cover,
+                        ),
+                        const SizedBox(height: 20),
+                        Text('${v.year}',
+                            style: AppTypography.display(
+                                size: 30,
+                                weight: FontWeight.w800,
+                                color: c.textPrimary)),
+                        const SizedBox(height: 2),
+                        Text('${widget.userName} · 정규 ${v.volume}집',
+                            style:
+                                t.titleSmall?.copyWith(color: c.textSecondary)),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${formatCount(v.stories.length)}곡 · 기록한 날 ${formatCount(days)}일'
+                          '${recording ? ' · 기록 중' : ''}',
+                          style: t.bodySmall?.copyWith(color: c.textTertiary),
+                        ),
+                        const SizedBox(height: 20),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                            decoration: BoxDecoration(
+                                color: c.inverseSurface,
+                                borderRadius: AppRadius.borderXl),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text('${v.year} LIFE SPECTRUM',
+                                        style: AppTypography.display(
+                                            size: 12,
+                                            weight: FontWeight.w700,
+                                            color: c.onInverseSurfaceMuted)),
+                                    const Spacer(),
+                                    // 그해 받은 칭호 (기록한 날로 다시 센다)
+                                    if (title != null) ...[
+                                      RecordBadge(title, size: 18),
+                                      const SizedBox(width: 4),
+                                      Text(title.label,
+                                          style: AppTypography.display(
+                                              size: 12,
+                                              weight: FontWeight.w800,
+                                              color: c.gold)),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                LifeSpectrum(
+                                  colors: colors,
+                                  height: 56,
+                                  emptyColor: c.onInverseSurface
+                                      .withValues(alpha: 0.08),
+                                  semanticLabel:
+                                      '${v.year}년에 기록한 $days일로 그린 스펙트럼',
+                                ),
+                              ],
+                            ),
                           ),
+                        ),
+                        const SizedBox(height: 22),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(_newestFirst ? '최신순' : '오래된 순',
-                                  style: t.labelMedium
-                                      ?.copyWith(color: c.textSecondary)),
-                              const SizedBox(width: 2),
-                              Icon(Icons.swap_vert_rounded,
-                                  size: 16, color: c.textSecondary),
+                              Text('수록곡',
+                                  style: t.titleLarge?.copyWith(fontSize: 18)),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () => setState(
+                                    () => _newestFirst = !_newestFirst),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: c.textSecondary,
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 8),
+                                  minimumSize: const Size(0, 36),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(_newestFirst ? '최신순' : '오래된 순',
+                                        style: t.labelMedium
+                                            ?.copyWith(color: c.textSecondary)),
+                                    const SizedBox(width: 2),
+                                    Icon(Icons.swap_vert_rounded,
+                                        size: 16, color: c.textSecondary),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
                   ),
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    sliver: SliverList.builder(
+                      itemCount: tracks.length,
+                      itemBuilder: (context, i) => _TrackRow(
+                        story: tracks[i],
+                        index: widget.indexOf(tracks[i]),
+                        onTap: () => _open(tracks[i]),
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.only(bottom: 24),
-              sliver: SliverList.builder(
-                itemCount: tracks.length,
-                itemBuilder: (context, i) => _TrackRow(
-                  story: tracks[i],
-                  index: widget.indexOf(tracks[i]),
-                  onTap: () => _open(tracks[i]),
-                ),
               ),
             ),
           ],

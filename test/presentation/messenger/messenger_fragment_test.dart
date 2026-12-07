@@ -298,6 +298,25 @@ void main() {
     expect(find.text('안 읽은 메시지가 없어요.'), findsOneWidget);
   });
 
+  testWidgets('목록을 내려도 제목과 새 채팅방 만들기 버튼은 위에 남는다', (tester) async {
+    await _pump(
+      tester,
+      following: const ['neon', 'sea'],
+      rooms: [
+        for (var i = 0; i < 20; i++)
+          ChatRoom(id: 'r$i', name: '방 $i', memberUids: const ['me', 'sea']),
+      ],
+    );
+    final button = find.byTooltip('새 채팅방 만들기');
+    final top = tester.getTopLeft(button).dy;
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('친구들의 인생곡').hitTestable(), findsNothing); // 내용은 올라갔고
+    expect(tester.getTopLeft(button).dy, top); // 버튼은 그 자리
+    expect(button.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('채팅방이 없으면 안내 문구, 인생곡 있는 친구가 없으면 그 줄을 숨긴다', (tester) async {
     await _pump(tester, rooms: const []);
     expect(find.text('아직 채팅방이 없어요.'), findsOneWidget);
