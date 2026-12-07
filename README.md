@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
-  <img src="docs/readme/banner-light.png" width="830" alt="music is life. 당신의 인생곡은 무엇인가요? 인생곡과 짧은 이야기로 쌓아 가는 음악 일기장 SNS">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/banner-light.png" width="830" alt="music is life. 당신의 인생곡은 무엇인가요? 인생곡과 짧은 이야기로 쌓아 가는 음악 일기장 SNS">
 </picture>
 
 <br><br>
@@ -46,7 +46,7 @@
 ## 이렇게 동작해요
 
 <p align="center">
-  <img src="docs/readme/concept.png" width="830" alt="인생곡과 짧은 이야기, 누르면 뒤집히는 SIDE A·B 카드, 쌓이는 음악 레코드">
+  <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/concept.png" width="830" alt="인생곡과 짧은 이야기, 누르면 뒤집히는 SIDE A·B 카드, 쌓이는 음악 레코드">
 </p>
 
 - **인생곡 + 짧은 이야기**: 사진은 올리지 않아요. 곡의 앨범 아트가 이야기의 유일한 이미지예요.
@@ -59,24 +59,24 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/readme/screen-welcome.png" width="240" alt="웰컴 화면"><br><b>웰컴</b><br><sub>당신의 인생곡은 무엇인가요?</sub></td>
-    <td align="center"><img src="docs/readme/screen-login.png" width="240" alt="로그인 화면"><br><b>로그인</b><br><sub>다시 만나서 반가워요</sub></td>
-    <td align="center"><img src="docs/readme/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-welcome.png" width="240" alt="웰컴 화면"><br><b>웰컴</b><br><sub>당신의 인생곡은 무엇인가요?</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-login.png" width="240" alt="로그인 화면"><br><b>로그인</b><br><sub>다시 만나서 반가워요</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screen-write.png" width="240" alt="이야기 쓰기 화면"><br><b>이야기 쓰기</b><br><sub>곡 하나 + 짧은 이야기</sub></td>
-    <td align="center"><img src="docs/readme/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
-    <td align="center"><img src="docs/readme/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드 · 해시태그와 울림</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-write.png" width="240" alt="이야기 쓰기 화면"><br><b>이야기 쓰기</b><br><sub>곡 하나 + 짧은 이야기</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-detail.png" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드 · 해시태그와 울림</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
-    <td align="center"><img src="docs/readme/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 레코드와 목록으로</sub></td>
-    <td align="center"><img src="docs/readme/screen-messenger.png" width="240" alt="채팅 화면"><br><b>채팅</b><br><sub>친구들의 인생곡</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-miniprofile.png" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 레코드와 목록으로</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-messenger.png" width="240" alt="채팅 화면"><br><b>채팅</b><br><sub>친구들의 인생곡</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="docs/readme/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
-    <td align="center"><img src="docs/readme/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
 </table>
 
@@ -89,15 +89,15 @@
 
 | 칭호 | 기준 | 의미 |
 |---|---|---|
-| <img src="docs/readme/title-gatherer.png" height="22" alt="Gatherer"> | 한 해 10일 | 모으는 이 · 노래로 하루를 모으기 시작했어요 |
-| <img src="docs/readme/title-keeper.png" height="22" alt="Keeper"> | 한 해 50일 | 간직하는 이 · 기록을 꾸준히 간직하고 있어요 |
-| <img src="docs/readme/title-witness.png" height="22" alt="Witness"> | 한 해 100일 | 지켜본 이 · 한 해의 순간들을 노래로 지켜봤어요 |
-| <img src="docs/readme/title-chronicler.png" height="22" alt="Chronicler"> | 한 해 300일 | 써 내려간 이 · 한 해를 노래로 써 내려갔어요 |
+| <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/title-gatherer.png" height="22" alt="Gatherer"> | 한 해 10일 | 모으는 이 · 노래로 하루를 모으기 시작했어요 |
+| <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/title-keeper.png" height="22" alt="Keeper"> | 한 해 50일 | 간직하는 이 · 기록을 꾸준히 간직하고 있어요 |
+| <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/title-witness.png" height="22" alt="Witness"> | 한 해 100일 | 지켜본 이 · 한 해의 순간들을 노래로 지켜봤어요 |
+| <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/title-chronicler.png" height="22" alt="Chronicler"> | 한 해 300일 | 써 내려간 이 · 한 해를 노래로 써 내려갔어요 |
 
 ## 디자인
 
 <p align="center">
-  <img src="docs/readme/design.png" width="830" alt="색: 바탕·카드·글자·강조·칭호·기록 중, 글꼴: Pretendard와 Bricolage Grotesque">
+  <img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/design.png" width="830" alt="색: 바탕·카드·글자·강조·칭호·기록 중, 글꼴: Pretendard와 Bricolage Grotesque">
 </p>
 
 색·글자·간격·모서리는 디자인 토큰(`lib/presentation/core/themes/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/presentation/core/widgets/`에 있어요.
