@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:get/get.dart';
@@ -177,6 +178,16 @@ void main() {
     }
     expect(find.text('메시지'), findsNothing);
     expect(find.text('YouTube'), findsNothing);
+  });
+
+  testWidgets('폭 390에서도 프로필 수정 버튼 글자가 한 줄에 들어간다', (tester) async {
+    await _pump(tester, mine: const []);
+
+    final edit = tester.getSize(find.text('프로필 수정'));
+    final write = tester.getSize(find.text('이야기 쓰기'));
+    expect(edit.height, write.height); // 두 줄로 꺾이면 더 높아진다
+    final paragraph = tester.renderObject<RenderParagraph>(find.text('프로필 수정'));
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 
   testWidgets('올해 60일 기록하면 Keeper 배지와 다음 칭호까지 남은 날', (tester) async {

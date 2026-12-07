@@ -149,12 +149,14 @@ class RecordCard extends StatelessWidget {
             const SizedBox(height: 18),
             Row(
               children: [
+                // 폭 390 화면에서도 '프로필 수정'이 한 줄에 들어가도록 3:2로 나눈다.
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: FilledButton(
                     onPressed: onWrite,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       backgroundColor: w,
                       foregroundColor: c.inverseSurface,
                     ),
@@ -163,14 +165,16 @@ class RecordCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s),
                 Expanded(
+                  flex: 2,
                   child: FilledButton(
                     onPressed: onEditProfile,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       backgroundColor: w.withValues(alpha: 0.12),
                       foregroundColor: w,
                     ),
-                    child: const Text('프로필 수정'),
+                    child: const Text('프로필 수정', maxLines: 1, softWrap: false),
                   ),
                 ),
               ],
