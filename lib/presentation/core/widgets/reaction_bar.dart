@@ -130,7 +130,7 @@ class ReactionBar extends StatelessWidget {
 /// 울림 버튼(공감): 동그란 리퀴드 글래스 버튼(소리 파동 아이콘) + 오른쪽에 울림 수.
 ///
 /// 뒤를 흐리게 비추는 반투명 유리 위에 형광 초록을 살짝 입힌다.
-/// 눌렀으면 초록을 진하게 채우고 빛나게, 아니면 아주 옅게 둔다.
+/// 눌렀으면 초록을 진하게 채우고 빛나게, 아니면 회색으로 꺼진 느낌을 준다.
 /// 앨범 위(라운지)에서는 유리 효과 없이 반투명 흰 원과 형광 초록 아이콘, 흰 숫자로 단순하게 그린다.
 /// 버튼에 글자가 없으므로 화면 읽기 프로그램과 툴팁(길게 누르기)에는 [label]을 알려 준다.
 class ResonanceButton extends StatelessWidget {
@@ -163,7 +163,12 @@ class ResonanceButton extends StatelessWidget {
 
     // 앨범 위(라운지)는 뒤가 복잡해서, 유리 효과(테두리·그라데이션·반사광) 없이 단순하게 그린다.
     // 안 눌렀으면 아래 "듣기" 줄과 같은 반투명 흰 원 + 형광 초록 아이콘, 눌렀으면 형광 초록으로 꽉 채운다.
-    final glass = onImage ? _flat(c) : _glass(c, tintTop, tintBottom, border);
+    // 밝은 바탕에서 안 눌렀으면 초록 없이 회색 테두리·아이콘으로 꺼진 느낌만 준다.
+    final glass = onImage
+        ? _flat(c)
+        : active
+            ? _glass(c, tintTop, tintBottom, border)
+            : _inactive(c);
 
     return Tooltip(
       message: label,
@@ -224,7 +229,20 @@ class ResonanceButton extends StatelessWidget {
         child: _icon(active ? c.onResonance : c.resonance),
       );
 
-  /// 밝은 바탕용: 뒤를 흐리게 비추는 유리 위에 형광 초록을 입힌다.
+  /// 밝은 바탕용, 안 눌렀을 때: 회색 테두리 원 + 회색 아이콘 (빛 번짐·초록 없음)
+  Widget _inactive(AppColorTokens c) => AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        width: diameter,
+        height: diameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: c.border, width: 1.2),
+        ),
+        child: _icon(c.textTertiary),
+      );
+
+  /// 밝은 바탕용, 눌렀을 때: 뒤를 흐리게 비추는 유리 위에 형광 초록을 채운다.
   Widget _glass(
           AppColorTokens c, double tintTop, double tintBottom, Color border) =>
       AnimatedContainer(
