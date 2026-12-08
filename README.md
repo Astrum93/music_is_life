@@ -52,6 +52,7 @@
 - **인생곡 + 짧은 이야기**: 사진은 올리지 않아요. 곡의 앨범 아트가 이야기의 유일한 이미지예요.
 - **누르면 뒤집혀요**: 카드 앞면(SIDE A)은 이야기, 뒷면(SIDE B)은 그 이야기에 어울리는 노래예요.
 - **쌓이는 음악 레코드**: 한 해에 한 장씩, 한 곡씩 쌓인 기록이 인생 스펙트럼, 칭호, 디스코그래피로 보여요.
+- **앨범으로 보여 주는 나**: 프로필 사진도 인생곡이나 내 이야기의 앨범 중에서 골라요. 좋아하는 아티스트·장르·분위기·듣는 시간으로 취향을 남겨요.
 
 ## 화면
 
@@ -77,6 +78,11 @@
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-editprofile.png" width="240" alt="프로필 수정 화면"><br><b>프로필 수정</b><br><sub>프로필 사진은 앨범으로만 · 인생곡 · 소개</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-taste.png" width="240" alt="나의 취향 화면"><br><b>나의 취향</b><br><sub>좋아하는 아티스트 · 장르 · 분위기 · 듣는 시간</sub></td>
+    <td></td>
   </tr>
 </table>
 
