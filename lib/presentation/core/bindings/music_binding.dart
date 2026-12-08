@@ -19,7 +19,8 @@ class MusicBinding extends Bindings {
   @override
   void dependencies() {
     final clientId = dotenv.env['CLIENT_ID'] ?? '';
-    final redirectUri = dotenv.env['REDIRECT_URI'] ?? '$_customUriScheme://callback';
+    final redirectUri =
+        dotenv.env['REDIRECT_URI'] ?? '$_customUriScheme://callback';
     final uid = Get.find<SessionController>().currentUser.value!.uid;
 
     Get.lazyPut(() {
@@ -31,8 +32,11 @@ class MusicBinding extends Bindings {
       return MusicController(
         spotifyAccountRepository: spotify,
         trackSearchRepository: spotify,
-        playlistRepository: FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
-        playbackRepository: SpotifyPlaybackRepository(clientId: clientId, redirectUri: redirectUri),
+        artistSearchRepository: spotify,
+        playlistRepository:
+            FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
+        playbackRepository: SpotifyPlaybackRepository(
+            clientId: clientId, redirectUri: redirectUri),
         youtubeRepository: NaverYoutubeRepository(),
         profileRepository: Get.find<ProfileRepository>(),
         uid: uid,

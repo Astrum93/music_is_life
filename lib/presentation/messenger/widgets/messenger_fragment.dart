@@ -385,14 +385,14 @@ class ChatRoomTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
                     children: [
-                      // 채팅방 사진 대신 상대 멤버의 인생곡 앨범을 보여준다. (개인 사진은 쓰지 않는다)
+                      // 채팅방 사진 대신 상대 멤버의 프로필 앨범을 보여준다. (개인 사진은 쓰지 않는다)
                       StreamBuilder<UserProfile?>(
                         stream: others.isEmpty
                             ? null
                             : messenger.watchSender(others.first),
                         builder: (context, snapshot) => AlbumArt(
                           image: networkImageOrNull(
-                              snapshot.data?.track?.imageUrl),
+                              snapshot.data?.avatarTrack?.imageUrl),
                           size: 50,
                           radius: 14,
                         ),

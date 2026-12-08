@@ -1,5 +1,6 @@
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 내 Spotify 계정 연결 (PKCE 로그인)
 ///
@@ -21,6 +22,12 @@ abstract interface class TrackSearchRepository {
   Future<Result<List<Track>>> search(String query);
 }
 
+/// Spotify 아티스트 검색 (나의 취향 · 좋아하는 아티스트)
+abstract interface class ArtistSearchRepository {
+  /// 계정이 연결되지 않았으면 `AuthFailure(code: 'spotify-not-connected')`를 돌려준다.
+  Future<Result<List<ProfileArtist>>> searchArtists(String query);
+}
+
 /// 내 플레이리스트 (마이 뮤직)
 abstract interface class PlaylistRepository {
   /// 최근에 담은 순
@@ -38,5 +45,6 @@ abstract interface class PlaybackRepository {
 
 /// 곡 제목·가수로 유튜브 영상 찾기
 abstract interface class YoutubeRepository {
-  Future<Result<String>> findVideoId({required String title, required String singer});
+  Future<Result<String>> findVideoId(
+      {required String title, required String singer});
 }

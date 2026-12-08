@@ -22,17 +22,28 @@ class _FakeProfileRepository implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String uid) => profiles.stream;
 
   @override
-  Future<Result<List<UserProfile>>> fetchProfiles(List<String> uids) async => const Success([]);
+  Future<Result<List<UserProfile>>> fetchProfiles(List<String> uids) async =>
+      const Success([]);
 
   @override
-  Future<Result<List<UserProfile>>> fetchAllProfiles() async => const Success([]);
+  Future<Result<List<UserProfile>>> fetchAllProfiles() async =>
+      const Success([]);
 
   @override
   Future<Result<void>> updateIntroduction(String uid, String introduction) =>
       _record('intro:$uid:$introduction');
 
   @override
-  Future<Result<void>> updateTrack(String uid, ProfileTrack track) => _record('track:$uid');
+  Future<Result<void>> updateTrack(String uid, ProfileTrack track) =>
+      _record('track:$uid');
+
+  @override
+  Future<Result<void>> updateAvatar(String uid, ProfileTrack? avatar) =>
+      _record('avatar:$uid:${avatar?.id}');
+
+  @override
+  Future<Result<void>> updateTaste(String uid, ProfileTaste taste) =>
+      _record('taste:$uid:${taste.genres.join(',')}');
 }
 
 void main() {

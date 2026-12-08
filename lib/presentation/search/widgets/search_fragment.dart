@@ -243,7 +243,7 @@ class UserResultCard extends StatelessWidget {
               Row(
                 children: [
                   AlbumArt(
-                      image: networkImageOrNull(user.track?.imageUrl),
+                      image: networkImageOrNull(user.avatarTrack?.imageUrl),
                       size: 48,
                       radius: 13),
                   const SizedBox(width: AppSpacing.m),

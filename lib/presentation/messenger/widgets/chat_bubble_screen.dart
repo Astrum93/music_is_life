@@ -394,7 +394,7 @@ class _SenderAlbumState extends State<_SenderAlbum> {
     return StreamBuilder<UserProfile?>(
       stream: _profile,
       builder: (context, snapshot) => AlbumArt(
-        image: networkImageOrNull(snapshot.data?.track?.imageUrl),
+        image: networkImageOrNull(snapshot.data?.avatarTrack?.imageUrl),
         size: widget.size,
         radius: AppRadius.s,
       ),

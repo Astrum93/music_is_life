@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:music_is_life/presentation/my_page/widgets/taste_widgets.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/domain/models/content.dart';
@@ -99,6 +100,10 @@ class RecordCard extends StatelessWidget {
             onChooseTrack: onChooseTrack,
             onPlayTrack: onPlayTrack,
           ),
+          if (!profile.taste.isEmpty) ...[
+            const SizedBox(height: AppSpacing.l),
+            TasteSummary(taste: profile.taste, onImage: true),
+          ],
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: Divider(height: 1, color: w.withValues(alpha: 0.1)),
@@ -247,15 +252,15 @@ class _Identity extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    final track = profile.track;
+    final avatar = profile.avatarTrack;
     final meta = t.bodySmall?.copyWith(color: c.onInverseSurfaceMuted);
     return Row(
       children: [
         AlbumArt(
-          image: networkImageOrNull(track?.imageUrl),
+          image: networkImageOrNull(avatar?.imageUrl),
           size: 60,
           radius: 16,
-          semanticLabel: track == null ? null : '나의 인생곡 ${track.name} 앨범',
+          semanticLabel: avatar == null ? null : '나의 프로필 앨범 ${avatar.name}',
         ),
         const SizedBox(width: 14),
         Expanded(

@@ -17,4 +17,10 @@ abstract interface class ProfileRepository {
 
   /// 프로필 대표곡을 바꾼다.
   Future<Result<void>> updateTrack(String uid, ProfileTrack track);
+
+  /// 프로필 사진 앨범을 바꾼다. null이면 인생곡 앨범을 따라간다.
+  Future<Result<void>> updateAvatar(String uid, ProfileTrack? avatar);
+
+  /// 나의 취향(장르·분위기·듣는 시간·아티스트)을 통째로 바꾼다.
+  Future<Result<void>> updateTaste(String uid, ProfileTaste taste);
 }

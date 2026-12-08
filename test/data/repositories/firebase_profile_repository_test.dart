@@ -39,7 +39,28 @@ void main() {
         ),
       );
     });
+  });
 
+  group('profileTasteFromFirestore', () {
+    test('취향 필드가 없으면 빈 취향, 모르는 코드나 잘못된 항목은 건너뛴다', () {
+      expect(
+          userProfileFromFirestore('u', const {}).taste, const ProfileTaste());
+
+      final taste = profileTasteFromFirestore({
+        'tasteGenres': ['indie', 'unknown', 3, ''],
+        'tasteListenTimes': ['night', 'noon'],
+        'tasteMoods': ' 새벽 ',
+        'tasteArtists': [
+          {'id': 'a', 'name': '가수'},
+          {'name': 'id 없음'},
+          'x',
+        ],
+      });
+      expect(taste.genres, ['indie']);
+      expect(taste.listenTimes, ['night']);
+      expect(taste.moods, isEmpty);
+      expect(taste.artists.map((a) => a.name), ['가수']);
+    });
   });
 
   group('FirebaseProfileRepository', () {
@@ -80,11 +101,50 @@ void main() {
     test('updateTrack은 대표곡 필드 4개를 저장한다', () async {
       await repository.updateTrack(
         uid,
-        const ProfileTrack(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'),
+        const ProfileTrack(
+            id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'),
       );
 
       final profile = await repository.watchProfile(uid).first;
       expect(profile?.track?.name, '곡');
+    });
+
+    test('updateAvatar는 프로필 사진 앨범을 저장하고, null이면 지워 인생곡을 따라간다', () async {
+      await repository.updateAvatar(
+          uid,
+          const ProfileTrack(
+              id: 'a1', name: '앨범곡', artistsName: '가수', imageUrl: 'a.png'));
+      var profile = await repository.watchProfile(uid).first;
+      expect(profile?.avatar?.imageUrl, 'a.png');
+      expect(profile?.avatarTrack?.name, '앨범곡');
+
+      await repository.updateAvatar(uid, null);
+      profile = await repository.watchProfile(uid).first;
+      expect(profile?.avatar, isNull);
+      final doc = await firestore.collection('UserInfo').doc(uid).get();
+      expect(doc.data()!.containsKey('avatarTrackImage'), isFalse);
+    });
+
+    test('updateTaste는 나의 취향을 저장하고 고른 순서대로 다시 읽는다', () async {
+      await repository.updateTaste(
+          uid,
+          const ProfileTaste(
+            genres: ['indie', 'ballad'],
+            moods: ['새벽', '퇴근길 노을'],
+            listenTimes: ['night'],
+            artists: [
+              ProfileArtist(id: 'ar2', name: '노을 상점', imageUrl: 'b.png'),
+              ProfileArtist(id: 'ar1', name: '바다의 오후'),
+            ],
+          ));
+
+      final taste = (await repository.watchProfile(uid).first)!.taste;
+      expect(taste.genres, ['indie', 'ballad']);
+      expect(taste.moods, ['새벽', '퇴근길 노을']);
+      expect(taste.listenTimes, ['night']);
+      expect(taste.artists.map((a) => a.id), ['ar2', 'ar1']);
+      expect(taste.artists.first.imageUrl, 'b.png');
+      expect(taste.artists.last.imageUrl, '');
     });
 
     test('문서가 없으면 실패를 돌려준다 (예외를 던지지 않음)', () async {
