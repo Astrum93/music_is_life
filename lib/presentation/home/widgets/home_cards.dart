@@ -165,7 +165,7 @@ class MilestoneCard extends StatelessWidget {
           Row(
             children: [
               AlbumArt(
-                image: networkImageOrNull(author?.track?.imageUrl),
+                image: networkImageOrNull(author?.avatarTrack?.imageUrl),
                 size: 36,
                 radius: 10,
               ),
@@ -279,7 +279,7 @@ class HomeStoryCard extends StatelessWidget {
                 final profile = snapshot.data;
                 return AuthorHeader(
                   name: content.authorName,
-                  avatar: networkImageOrNull(profile?.track?.imageUrl),
+                  avatar: networkImageOrNull(profile?.avatarTrack?.imageUrl),
                   // 피드는 일부만 읽으므로 작성자 기록은 프로필에 저장된 값으로 보여 준다.
                   storyIndex: storyIndexOf(content),
                   dayCount: profile.dayCount(now),

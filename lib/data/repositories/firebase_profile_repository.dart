@@ -15,7 +15,8 @@ class FirebaseProfileRepository implements ProfileRepository {
 
   @override
   Stream<UserProfile?> watchProfile(String uid) => _doc(uid).snapshots().map(
-        (snap) => snap.exists ? userProfileFromFirestore(uid, snap.data()!) : null,
+        (snap) =>
+            snap.exists ? userProfileFromFirestore(uid, snap.data()!) : null,
       );
 
   @override
@@ -61,15 +62,28 @@ class FirebaseProfileRepository implements ProfileRepository {
 
   @override
   Future<Result<void>> updateIntroduction(String uid, String introduction) =>
-      _guard('프로필 소개를 저장하지 못했습니다.', () =>
-          _doc(uid).update({UserInfoFields.introduction: introduction.trim()}));
+      _guard(
+          '프로필 소개를 저장하지 못했습니다.',
+          () => _doc(uid)
+              .update({UserInfoFields.introduction: introduction.trim()}));
 
   @override
-  Future<Result<void>> updateTrack(String uid, ProfileTrack track) =>
-      _guard('대표곡을 저장하지 못했습니다.', () =>
-          _doc(uid).update(profileTrackToFirestore(track)));
+  Future<Result<void>> updateTrack(String uid, ProfileTrack track) => _guard(
+      '대표곡을 저장하지 못했습니다.',
+      () => _doc(uid).update(profileTrackToFirestore(track)));
 
-  Future<Result<void>> _guard(String message, Future<void> Function() body) async {
+  @override
+  Future<Result<void>> updateAvatar(String uid, ProfileTrack? avatar) => _guard(
+      '프로필 사진을 저장하지 못했습니다.',
+      () => _doc(uid).update(profileAvatarToFirestore(avatar)));
+
+  @override
+  Future<Result<void>> updateTaste(String uid, ProfileTaste taste) => _guard(
+      '나의 취향을 저장하지 못했습니다.',
+      () => _doc(uid).update(profileTasteToFirestore(taste)));
+
+  Future<Result<void>> _guard(
+      String message, Future<void> Function() body) async {
     try {
       await body();
       return const Success(null);

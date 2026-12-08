@@ -96,7 +96,7 @@ class LoungeStoryPage extends StatelessWidget {
                       builder: (context, snapshot) => AuthorHeader(
                         name: content.authorName,
                         avatar:
-                            networkImageOrNull(snapshot.data?.track?.imageUrl),
+                            networkImageOrNull(snapshot.data?.avatarTrack?.imageUrl),
                         storyIndex: storyIndexOf(content),
                         dayCount: snapshot.data.dayCount(now),
                         // 칭호는 이름 옆 배지 대신 앨범 옆 레코드판으로 보여 준다.

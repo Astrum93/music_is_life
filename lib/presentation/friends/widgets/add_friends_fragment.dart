@@ -194,7 +194,7 @@ class FriendCandidateCard extends StatelessWidget {
                   Row(
                     children: [
                       AlbumArt(
-                          image: networkImageOrNull(track?.imageUrl),
+                          image: networkImageOrNull(profile.avatarTrack?.imageUrl),
                           size: 48,
                           radius: 13),
                       const SizedBox(width: AppSpacing.m),

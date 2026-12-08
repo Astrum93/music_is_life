@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/my_page/widgets/taste_widgets.dart';
 import 'package:music_is_life/presentation/my_page/widgets/edit_profile_screen.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
@@ -98,6 +99,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     final profile = widget.profile;
     final track = profile.track;
     final cover = networkImageOrNull(track?.imageUrl);
+    final avatar = profile.avatarTrack;
 
     return Container(
       decoration: BoxDecoration(
@@ -132,12 +134,12 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                   Row(
                     children: [
                       AlbumArt(
-                        image: cover,
+                        image: networkImageOrNull(avatar?.imageUrl),
                         size: 68,
                         radius: AppRadius.l,
-                        semanticLabel: track == null
+                        semanticLabel: avatar == null
                             ? null
-                            : '${profile.userName}님의 인생곡 ${track.name} 앨범',
+                            : '${profile.userName}님의 프로필 앨범 ${avatar.name}',
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -201,6 +203,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                       artist: track.artistsName,
                       cover: cover,
                     ),
+                  ],
+                  if (!profile.taste.isEmpty) ...[
+                    const SizedBox(height: 18),
+                    TasteSummary(taste: profile.taste),
                   ],
                   if (!_isMe) ...[
                     const SizedBox(height: AppSpacing.m),

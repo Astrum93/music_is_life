@@ -18,7 +18,8 @@ import 'package:oauth2_client/spotify_oauth2_client.dart';
 class _FakeHelper extends OAuth2Helper {
   _FakeHelper({this.hasToken = true, this.response})
       : super(
-          SpotifyOAuth2Client(redirectUri: 'app://callback', customUriScheme: 'app'),
+          SpotifyOAuth2Client(
+              redirectUri: 'app://callback', customUriScheme: 'app'),
           clientId: 'client-id',
         );
 
@@ -27,11 +28,14 @@ class _FakeHelper extends OAuth2Helper {
   String? requestedUrl;
 
   @override
-  Future<AccessTokenResponse?> getTokenFromStorage() async =>
-      hasToken ? AccessTokenResponse.fromMap({'access_token': 't', 'token_type': 'Bearer'}) : null;
+  Future<AccessTokenResponse?> getTokenFromStorage() async => hasToken
+      ? AccessTokenResponse.fromMap(
+          {'access_token': 't', 'token_type': 'Bearer'})
+      : null;
 
   @override
-  Future<http.Response> get(String url, {Map<String, String>? headers, http.Client? httpClient}) async {
+  Future<http.Response> get(String url,
+      {Map<String, String>? headers, http.Client? httpClient}) async {
     requestedUrl = url;
     return response!;
   }
@@ -54,7 +58,12 @@ final _searchJson = jsonEncode({
           ],
         },
       },
-      {'id': 'track-2', 'name': '이미지 없음', 'artists': <Object>[], 'album': {'images': <Object>[]}},
+      {
+        'id': 'track-2',
+        'name': '이미지 없음',
+        'artists': <Object>[],
+        'album': {'images': <Object>[]}
+      },
     ],
   },
 });
@@ -77,20 +86,56 @@ void main() {
     });
   });
 
+  group('parseArtistSearchResponse', () {
+    test('아티스트 ID·이름과 중간 크기 사진을 읽고, 사진이 없으면 빈 문자열', () {
+      final artists = parseArtistSearchResponse(jsonEncode({
+        'artists': {
+          'items': [
+            {
+              'id': 'ar1',
+              'name': '아이유',
+              'images': [
+                {'url': 'https://img/640.png'},
+                {'url': 'https://img/320.png'},
+                {'url': 'https://img/160.png'},
+              ],
+            },
+            {'id': 'ar2', 'name': '사진 없음', 'images': []},
+            {'name': 'ID 없음'},
+          ],
+        },
+      }));
+
+      expect(artists.map((a) => a.id), ['ar1', 'ar2']);
+      expect(artists.first.imageUrl, 'https://img/320.png');
+      expect(artists.last.imageUrl, '');
+    });
+  });
+
   group('SpotifyRepository', () {
     test('계정이 연결되지 않았으면 로그인 화면을 띄우지 않고 not-connected 실패를 돌려준다', () async {
       final helper = _FakeHelper(hasToken: false);
-      final repository = SpotifyRepository(clientId: 'id', redirectUri: 'r', customUriScheme: 's', helper: helper);
+      final repository = SpotifyRepository(
+          clientId: 'id',
+          redirectUri: 'r',
+          customUriScheme: 's',
+          helper: helper);
 
       final result = await repository.search('love');
 
-      expect(((result as Failed).failure as AuthFailure).code, 'spotify-not-connected');
+      expect(((result as Failed).failure as AuthFailure).code,
+          'spotify-not-connected');
       expect(helper.requestedUrl, isNull);
     });
 
     test('검색어를 URL 인코딩해서 요청하고 결과를 Track으로 돌려준다', () async {
-      final helper = _FakeHelper(response: http.Response.bytes(utf8.encode(_searchJson), 200));
-      final repository = SpotifyRepository(clientId: 'id', redirectUri: 'r', customUriScheme: 's', helper: helper);
+      final helper = _FakeHelper(
+          response: http.Response.bytes(utf8.encode(_searchJson), 200));
+      final repository = SpotifyRepository(
+          clientId: 'id',
+          redirectUri: 'r',
+          customUriScheme: 's',
+          helper: helper);
 
       final result = await repository.search('  아이유 & 친구 ');
 
@@ -104,25 +149,33 @@ void main() {
 
     test('토큰이 만료돼 401이 오면 다시 연결하라는 실패를 돌려준다', () async {
       final helper = _FakeHelper(response: http.Response('{}', 401));
-      final repository = SpotifyRepository(clientId: 'id', redirectUri: 'r', customUriScheme: 's', helper: helper);
+      final repository = SpotifyRepository(
+          clientId: 'id',
+          redirectUri: 'r',
+          customUriScheme: 's',
+          helper: helper);
 
       final result = await repository.search('love');
 
-      expect(((result as Failed).failure as AuthFailure).code, 'spotify-not-connected');
+      expect(((result as Failed).failure as AuthFailure).code,
+          'spotify-not-connected');
     });
   });
 
   group('extractYoutubeVideoId', () {
     test('검색 결과 링크에서 영상 ID를 꺼낸다', () {
-      const html = '<a class="info_title" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">x</a>';
+      const html =
+          '<a class="info_title" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">x</a>';
 
       expect(extractYoutubeVideoId(html), 'dQw4w9WgXcQ');
     });
 
     test('youtu.be 주소와 파라미터가 섞인 주소도 처리한다', () {
-      expect(extractYoutubeVideoId('<a href="https://youtu.be/abcdefghijk">'), 'abcdefghijk');
+      expect(extractYoutubeVideoId('<a href="https://youtu.be/abcdefghijk">'),
+          'abcdefghijk');
       expect(
-        extractYoutubeVideoId('<a class="info_title" href="https://www.youtube.com/watch?feature=x&amp;v=ABCDEFGHIJK">'),
+        extractYoutubeVideoId(
+            '<a class="info_title" href="https://www.youtube.com/watch?feature=x&amp;v=ABCDEFGHIJK">'),
         'ABCDEFGHIJK',
       );
     });
@@ -141,18 +194,25 @@ void main() {
       repository = FirebasePlaylistRepository(firestore);
     });
 
-    const track = Track(id: 'track-1', name: '같은 제목', artistsName: 'A', imageUrl: 'img');
+    const track =
+        Track(id: 'track-1', name: '같은 제목', artistsName: 'A', imageUrl: 'img');
 
     test('곡 ID를 문서 ID로 저장해서, 제목이 같은 다른 곡끼리 덮어쓰지 않는다', () async {
       await repository.add('me', track);
-      await repository.add('me', track.copyWith(id: 'track-2', artistsName: 'B'));
+      await repository.add(
+          'me', track.copyWith(id: 'track-2', artistsName: 'B'));
 
       final entries = await repository.watch('me').first;
       expect(entries.map((e) => e.docId).toSet(), {'track-1', 'track-2'});
     });
 
     test('예전 문서(제목이 문서 ID)도 읽고, 문서 ID로 지운다', () async {
-      await firestore.collection('UserInfo').doc('me').collection('UserPlayList').doc('Love wins all').set({
+      await firestore
+          .collection('UserInfo')
+          .doc('me')
+          .collection('UserPlayList')
+          .doc('Love wins all')
+          .set({
         'trackName': 'Love wins all',
         'trackImage': 'img',
         'artistsName': 'IU',

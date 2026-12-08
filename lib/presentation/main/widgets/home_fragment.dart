@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_is_life/data/services/fcm_manager.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/auth/widgets/logout_dialog.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
 import 'package:music_is_life/presentation/home/widgets/home_screen.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
@@ -108,7 +109,7 @@ class MyAlbumTabIcon extends StatelessWidget {
           ),
         ),
         child: AlbumArt(
-          image: networkImageOrNull(me?.track?.imageUrl),
+          image: networkImageOrNull(me?.avatarTrack?.imageUrl),
           size: _size - 5,
           radius: AppRadius.s - 2,
         ),

@@ -79,6 +79,14 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<void>> updateTrack(String uid, ProfileTrack track) =>
       throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateAvatar(String uid, ProfileTrack? avatar) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateTaste(String uid, ProfileTaste taste) =>
+      throw UnimplementedError();
 }
 
 class _FakeFriendsRepository implements FriendsRepository {

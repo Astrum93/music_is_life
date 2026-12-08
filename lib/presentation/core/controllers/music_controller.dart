@@ -13,6 +13,7 @@ class MusicController extends GetxController {
   MusicController({
     required SpotifyAccountRepository spotifyAccountRepository,
     required TrackSearchRepository trackSearchRepository,
+    ArtistSearchRepository? artistSearchRepository,
     required PlaylistRepository playlistRepository,
     required PlaybackRepository playbackRepository,
     required YoutubeRepository youtubeRepository,
@@ -20,6 +21,7 @@ class MusicController extends GetxController {
     required this.uid,
   })  : _spotifyAccountRepository = spotifyAccountRepository,
         _trackSearchRepository = trackSearchRepository,
+        _artistSearchRepository = artistSearchRepository,
         _playlistRepository = playlistRepository,
         _playbackRepository = playbackRepository,
         _youtubeRepository = youtubeRepository,
@@ -27,6 +29,7 @@ class MusicController extends GetxController {
 
   final SpotifyAccountRepository _spotifyAccountRepository;
   final TrackSearchRepository _trackSearchRepository;
+  final ArtistSearchRepository? _artistSearchRepository;
   final PlaylistRepository _playlistRepository;
   final PlaybackRepository _playbackRepository;
   final YoutubeRepository _youtubeRepository;
@@ -88,6 +91,18 @@ class MusicController extends GetxController {
   }
 
   void clearSearch() => searchResults.clear();
+
+  /// 좋아하는 아티스트 검색. 결과는 부른 쪽(바텀 시트)이 들고 있는다.
+  Future<Result<List<ProfileArtist>>> searchArtists(String query) async {
+    final repository = _artistSearchRepository;
+    if (repository == null) return const Success([]);
+    final result = await repository.searchArtists(query);
+    if (result
+        case Failed(failure: AuthFailure(code: 'spotify-not-connected'))) {
+      isSpotifyConnected.value = false;
+    }
+    return result;
+  }
 
   Future<Result<void>> addToPlaylist(Track track) =>
       _playlistRepository.add(uid, track);

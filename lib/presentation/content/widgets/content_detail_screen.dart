@@ -59,7 +59,7 @@ class ContentDetailScreen extends StatelessWidget {
                       builder: (context, snapshot) => AuthorHeader(
                         name: current.authorName,
                         avatar:
-                            networkImageOrNull(snapshot.data?.track?.imageUrl),
+                            networkImageOrNull(snapshot.data?.avatarTrack?.imageUrl),
                         storyIndex: storyIndexOf(current),
                         dayCount: snapshot.data.dayCount(DateTime.now()),
                         title: snapshot.data.recordTitle(DateTime.now()),
