@@ -4,8 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
+import 'package:music_is_life/data/repositories/deezer_repository.dart';
 import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
 import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_repository.dart';
@@ -86,29 +88,74 @@ void main() {
     });
   });
 
-  group('parseArtistSearchResponse', () {
-    test('아티스트 ID·이름과 중간 크기 사진을 읽고, 사진이 없으면 빈 문자열', () {
-      final artists = parseArtistSearchResponse(jsonEncode({
-        'artists': {
-          'items': [
-            {
-              'id': 'ar1',
-              'name': '아이유',
-              'images': [
-                {'url': 'https://img/640.png'},
-                {'url': 'https://img/320.png'},
-                {'url': 'https://img/160.png'},
-              ],
-            },
-            {'id': 'ar2', 'name': '사진 없음', 'images': []},
-            {'name': 'ID 없음'},
-          ],
-        },
+  group('parseDeezerArtistSearchResponse', () {
+    test('ID에 deezer:를 붙이고 중간 크기 사진을 읽는다. 기본 그림이면 빈 문자열', () {
+      final artists = parseDeezerArtistSearchResponse(jsonEncode({
+        'data': [
+          {
+            'id': 5,
+            'name': '아이유',
+            'picture_medium': 'https://cdn/images/artist/abc/250x250.jpg',
+          },
+          {
+            'id': 6,
+            'name': '사진 없음',
+            'picture_medium': 'https://cdn/images/artist//250x250.jpg',
+          },
+          {'name': 'ID 없음'},
+        ],
       }));
 
-      expect(artists.map((a) => a.id), ['ar1', 'ar2']);
-      expect(artists.first.imageUrl, 'https://img/320.png');
+      expect(artists.map((a) => a.id), ['deezer:5', 'deezer:6']);
+      expect(
+          artists.first.imageUrl, 'https://cdn/images/artist/abc/250x250.jpg');
       expect(artists.last.imageUrl, '');
+    });
+  });
+
+  group('DeezerRepository', () {
+    test('검색어를 인코딩해 10개까지 요청하고 결과를 돌려준다', () async {
+      late Uri requested;
+      final repository = DeezerRepository(client: MockClient((request) async {
+        requested = request.url;
+        return http.Response.bytes(
+            utf8.encode(jsonEncode({
+              'data': [
+                {'id': 1, 'name': '검정치마', 'picture_medium': 'https://p/1.jpg'}
+              ]
+            })),
+            200);
+      }));
+
+      final result = await repository.searchArtists(' 검정 치마 ');
+
+      expect(requested.host, 'api.deezer.com');
+      expect(requested.queryParameters, {'q': '검정 치마', 'limit': '10'});
+      expect((result as Success).value.single.name, '검정치마');
+    });
+
+    test('200이어도 본문에 error가 있으면 실패로 돌려준다', () async {
+      final repository = DeezerRepository(
+          client: MockClient((_) async => http.Response(
+              jsonEncode({
+                'error': {'type': 'Exception', 'code': 4}
+              }),
+              200)));
+
+      final result = await repository.searchArtists('아이유');
+
+      expect(result, isA<Failed>());
+    });
+
+    test('검색어가 비어 있으면 요청하지 않는다', () async {
+      var called = false;
+      final repository = DeezerRepository(client: MockClient((_) async {
+        called = true;
+        return http.Response('{}', 200);
+      }));
+
+      expect(await repository.searchArtists('  '), isA<Success>());
+      expect(called, isFalse);
     });
   });
 

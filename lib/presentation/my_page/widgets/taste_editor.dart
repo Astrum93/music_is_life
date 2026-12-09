@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/models/taste.dart';
@@ -708,7 +707,7 @@ class _TimeTile extends StatelessWidget {
 /// 좋아하는 아티스트 시트: 몇 명이든 고른다. (보이지 않는 상한 [maxArtists])
 ///
 /// 위: 고른 아티스트 가로 목록 (길게 눌러 끌면 순서 바꾸기, ⓧ로 빼기)
-/// 가운데: Spotify 아티스트 검색
+/// 가운데: 아티스트 검색 (Deezer)
 /// 아래: 검색하지 않을 때는 [내 이야기]·[내 플레이리스트]에 자주 나온 아티스트를 바로 고르게 보여 준다.
 class _ArtistSheet extends StatefulWidget {
   const _ArtistSheet({required this.initial});
@@ -730,21 +729,19 @@ class _ArtistSheetState extends State<_ArtistSheet> {
   var _searching = false;
   List<ProfileArtist> _results = const [];
   String? _error;
-  var _notConnected = false;
 
-  /// 추천 이름을 눌러 Spotify에서 찾는 중인 이름
+  /// 추천 이름을 눌러 Deezer에서 찾는 중인 이름
   String? _resolving;
 
-  /// 추천 이름 → Spotify에서 찾은 아티스트 (사진을 보여 주고, 누르면 바로 넣는다). 못 찾았으면 null.
+  /// 추천 이름 → Deezer에서 찾은 아티스트 (사진을 보여 주고, 누르면 바로 넣는다). 못 찾았으면 null.
   final _resolved = <String, ProfileArtist?>{};
   final _resolvingNames = <String>{};
 
-  /// 추천 줄이 처음 보일 때 Spotify에서 같은 이름의 아티스트를 찾아 둔다.
+  /// 추천 줄이 처음 보일 때 Deezer에서 같은 이름의 아티스트를 찾아 둔다.
   void _resolveInBackground(String name) {
     final key = _normalize(name);
     final music = _music;
     if (music == null ||
-        _notConnected ||
         _resolved.containsKey(key) ||
         !_resolvingNames.add(key)) {
       return;
@@ -756,8 +753,6 @@ class _ArtistSheetState extends State<_ArtistSheet> {
         switch (result) {
           case Success(:final value):
             _resolved[key] = _bestMatch(name, value);
-          case Failed(failure: AuthFailure(code: 'spotify-not-connected')):
-            _notConnected = true;
           case Failed():
             _resolved[key] = null;
         }
@@ -869,10 +864,6 @@ class _ArtistSheetState extends State<_ArtistSheet> {
         case Success(:final value):
           _results = value;
           _error = null;
-          _notConnected = false;
-        case Failed(failure: AuthFailure(code: 'spotify-not-connected')):
-          _results = const [];
-          _notConnected = true;
         case Failed(:final failure):
           _results = const [];
           _error = failure.message;
@@ -880,7 +871,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
     });
   }
 
-  /// 추천 이름을 누르면 Spotify에서 같은 이름의 아티스트를 찾아 넣는다. (없으면 첫 번째 결과)
+  /// 추천 이름을 누르면 Deezer에서 같은 이름의 아티스트를 찾아 넣는다. (없으면 첫 번째 결과)
   Future<void> _pickByName(String name) async {
     if (_isPickedName(name)) {
       setState(() => _picked = [..._picked]
@@ -907,24 +898,11 @@ class _ArtistSheetState extends State<_ArtistSheet> {
           _error = null;
           if (!_isPicked(artist)) _picked = [..._picked, artist];
         case Success():
-          _error = '"$name"을(를) Spotify에서 찾지 못했어요';
-        case Failed(failure: AuthFailure(code: 'spotify-not-connected')):
-          _notConnected = true;
+          _error = '"$name"을(를) 찾지 못했어요';
         case Failed(:final failure):
           _error = failure.message;
       }
     });
-  }
-
-  Future<void> _connect() async {
-    final music = _music;
-    if (music == null) return;
-    final result = await music.connectSpotify();
-    if (!mounted) return;
-    if (result is Success) {
-      setState(() => _notConnected = false);
-      if (_query.text.trim().isNotEmpty) _search();
-    }
   }
 
   @override
@@ -1039,9 +1017,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
             Text(_error!, style: t.bodySmall?.copyWith(color: c.danger)),
           ],
           const SizedBox(height: AppSpacing.m),
-          if (_notConnected)
-            _ConnectHint(onConnect: _connect)
-          else if (searching)
+          if (searching)
             Expanded(child: _searchResults(context))
           else ...[
             Row(children: [
@@ -1210,29 +1186,6 @@ class _ArtistRow extends StatelessWidget {
           ]),
         ),
       ),
-    );
-  }
-}
-
-/// Spotify 계정이 연결되지 않았을 때: 아티스트를 찾으려면 연결해야 한다.
-class _ConnectHint extends StatelessWidget {
-  const _ConnectHint({required this.onConnect});
-
-  final VoidCallback onConnect;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.textStyles;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
-      child: Column(children: [
-        Text('Spotify 계정을 연결하면 아티스트를 찾을 수 있어요',
-            textAlign: TextAlign.center,
-            style: t.bodyMedium?.copyWith(color: c.textSecondary)),
-        const SizedBox(height: AppSpacing.m),
-        FilledButton(onPressed: onConnect, child: const Text('Spotify 연결')),
-      ]),
     );
   }
 }

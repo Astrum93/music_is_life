@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
-import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:oauth2_client/oauth2_helper.dart';
 import 'package:oauth2_client/spotify_oauth2_client.dart';
@@ -13,10 +12,7 @@ import 'package:oauth2_client/spotify_oauth2_client.dart';
 /// 예전에는 앱 안의 CLIENT_SECRET으로 client_credentials 토큰을 받았다.
 /// 앱 파일에서 secret을 꺼낼 수 있어서, secret이 필요 없는 PKCE 로그인으로 바꿨다.
 class SpotifyRepository
-    implements
-        SpotifyAccountRepository,
-        TrackSearchRepository,
-        ArtistSearchRepository {
+    implements SpotifyAccountRepository, TrackSearchRepository {
   SpotifyRepository({
     required String clientId,
     required String redirectUri,
@@ -71,11 +67,6 @@ class SpotifyRepository
   @override
   Future<Result<List<Track>>> search(String query) =>
       _search(query, type: 'track', what: '곡을', parse: parseSearchResponse);
-
-  @override
-  Future<Result<List<ProfileArtist>>> searchArtists(String query) =>
-      _search(query,
-          type: 'artist', what: '아티스트를', parse: parseArtistSearchResponse);
 
   Future<Result<List<T>>> _search<T>(String query,
       {required String type,
@@ -136,25 +127,5 @@ List<Track> parseSearchResponse(String body) {
                 as Map?)?['url'] as String? ??
             '',
       ),
-  ];
-}
-
-/// Spotify 아티스트 검색 응답(JSON)을 [ProfileArtist] 목록으로 바꾼다.
-List<ProfileArtist> parseArtistSearchResponse(String body) {
-  final json = jsonDecode(body) as Map<String, dynamic>;
-  final items = (json['artists']?['items'] as List?) ?? const [];
-  return [
-    for (final item in items.whereType<Map<String, dynamic>>())
-      if ((item['id'] as String? ?? '').isNotEmpty)
-        ProfileArtist(
-          id: item['id'] as String,
-          name: item['name'] as String? ?? '',
-          // 큰 사진부터 오므로 목록용으로 두 번째(중간 크기)를 쓰고, 없으면 첫 번째
-          imageUrl: (((item['images'] as List?) ?? const []).elementAtOrNull(1)
-                  as Map?)?['url'] as String? ??
-              ((((item['images'] as List?) ?? const []).firstOrNull
-                  as Map?)?['url'] as String?) ??
-              '',
-        ),
   ];
 }
