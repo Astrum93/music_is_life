@@ -76,7 +76,7 @@
   </tr>
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png?v=20261210" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>인생곡 앨범 배경 · 취향·기록·디스코그래피 카드 · 타임라인 달력</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
   <tr>
