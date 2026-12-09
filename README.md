@@ -76,7 +76,7 @@
   </tr>
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>칭호 · 올해 스펙트럼 · 연도별 디스코그래피 · 타임라인</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png?v=20261210" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>인생곡 앨범 배경 · 취향·기록·디스코그래피 카드 · 타임라인 달력</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
   <tr>
@@ -140,11 +140,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-10 | 레코드 탭 개편, 음악 검색 API 한계 확인 |
 | 2026-12-09 | 아티스트 검색을 Deezer로, 취향 저장 확인 |
 | 2026-12-08 | 프로필 사진은 앨범으로만, 나의 취향 추가 |
 | 2026-12-07 | 프로필 수정 전체 화면, README 이미지를 3배로·별도 브랜치로 |
 | 2026-12-06 | 🚩 일기장을 레코드로: 한 해 기록한 날 수로 오르는 칭호 |
-| 2026-12-04 | 라운지·채팅 탭 개편: 피드 이어 읽기와 안 읽은 메시지 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->

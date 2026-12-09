@@ -31,6 +31,9 @@ class _HomeFragmentState extends State<HomeFragment> {
 
   final List<AppTabItem> _tabBarItems = homeTabBarItems();
 
+  /// [_tabItems]에서 레코드 탭 자리
+  static const _recordTab = 3;
+
   HomeController get _home => Get.find<HomeController>();
 
   @override
@@ -54,9 +57,11 @@ class _HomeFragmentState extends State<HomeFragment> {
         data: AppTheme.light,
         child: Scaffold(
           // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
-          body: SafeArea(
-            child: Obx(() => _tabItems.elementAt(_home.tabIndex.value)),
-          ),
+          // 레코드 탭은 맨 위 앨범을 상태 표시줄 밑까지 깔아서, 위쪽 여백을 스스로 챙긴다.
+          body: Obx(() => SafeArea(
+                top: _home.tabIndex.value != _recordTab,
+                child: _tabItems.elementAt(_home.tabIndex.value),
+              )),
           bottomNavigationBar: Obx(
             () => AppTabBar(
               items: _tabBarItems,

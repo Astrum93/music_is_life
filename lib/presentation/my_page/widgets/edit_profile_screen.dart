@@ -12,10 +12,10 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/music/widgets/life_song_search_screen.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 import 'package:music_is_life/presentation/my_page/widgets/edit_profile_parts.dart';
 import 'package:music_is_life/presentation/my_page/widgets/taste_editor.dart';
@@ -40,7 +40,7 @@ class EditProfileScreen extends StatefulWidget {
       .bodyMedium
       ?.copyWith(fontSize: 14, height: 1.55);
 
-  /// 내 레코드 카드에서 소개가 차지하는 폭 (화면 여백 16×2, 카드 안쪽 여백 18×2)
+  /// 내 레코드에서 소개가 차지하는 폭 (검정 영역 안쪽 여백 20×2, 소개 카드 안쪽 여백 14×2)
   static double cardTextWidth(BuildContext context) =>
       MediaQuery.sizeOf(context).width - 32 - 36;
 
@@ -159,14 +159,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ));
   }
 
-  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식으로 재생한다.
-  Future<void> _playTrack() async {
+  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식(YouTube 영상)으로 재생한다.
+  void _playTrack() {
     final track = _track;
-    if (track == null || !Get.isRegistered<MusicController>()) return;
-    final result = await Get.find<MusicController>().play(track.id);
-    if (result case Failed(:final failure) when mounted) {
-      showErrorSnackBar(context, failure.message);
-    }
+    if (track == null) return;
+    showTrackPlayerSheet(
+      context,
+      title: track.name,
+      artist: track.artistsName,
+      cover: networkImageOrNull(track.imageUrl),
+    );
   }
 
   /// [다른 앨범 고르기]: 시트에서 고르면 바로 닫고 검정 카드에 보여 준다. (저장은 [완료])
@@ -810,8 +812,8 @@ class _ChatSample extends StatelessWidget {
   }
 }
 
-/// 레코드: 내 레코드 카드 윗부분 (앨범 60 · 이름+칭호 · D+ · 팔로워 / 소개 / 나의 인생곡 / 스펙트럼).
-/// my_page_sections의 RecordCard와 같은 배치. 레코드 카드도 검정이라 검정 카드 위에 바로 그린다.
+/// 레코드: 내 레코드 맨 위 (인생곡 앨범 배경 · 프로필 사진+이름+칭호 · 스펙트럼 한 줄 / D+ · 팔로워 / 소개 카드 / 인생곡 카드).
+/// my_page_sections의 RecordCard와 같은 배치를 카드 높이에 맞게 줄였다. 앨범 배경은 남는 높이를 채운다.
 class _RecordSample extends StatelessWidget {
   const _RecordSample({
     required this.name,
@@ -842,83 +844,155 @@ class _RecordSample extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     final w = c.onInverseSurface;
-    final meta = t.bodySmall?.copyWith(color: c.onInverseSurfaceMuted);
+    final muted = c.onInverseSurfaceMuted;
     final track = this.track;
-    return _Spread(children: [
-      Row(
-        children: [
-          AlbumArt(image: image, size: 60, radius: 16),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final album = networkImageOrNull(track?.imageUrl);
+    final bg = c.inverseSurface;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: AppRadius.borderL,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                NameWithRecordBadge(
-                  name: name,
-                  title: title,
-                  style: t.headlineSmall?.copyWith(color: w),
-                  onDark: true,
-                ),
-                const SizedBox(height: 3),
-                Text.rich(
-                  TextSpan(children: [
-                    TextSpan(
-                      text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
-                      style: AppTypography.display(
-                          size: 13, weight: FontWeight.w800, color: w),
+                if (album != null)
+                  Image(
+                    image: album,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        bg.withValues(alpha: 0),
+                        bg.withValues(alpha: 0.85),
+                        bg,
+                      ],
+                      stops: const [0.2, 0.8, 1],
                     ),
-                    TextSpan(text: ' · 기록한 날 ${formatCount(recordedDays)}일'),
-                  ]),
-                  style: meta,
+                  ),
                 ),
-                Text(
-                  '팔로워 ${formatCount(followers)} · 팔로잉 ${formatCount(following)}',
-                  style: meta,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      Text(introduction.isEmpty ? '소개를 적어보세요.' : introduction,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: t.bodyMedium?.copyWith(
-              fontSize: 14,
-              height: 1.55,
-              color: introduction.isEmpty ? c.onInverseSurfaceMuted : w)),
-      if (track != null)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
-            decoration: BoxDecoration(
-                color: w.withValues(alpha: 0.1),
-                borderRadius: AppRadius.borderFull),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AlbumArt(
-                    image: networkImageOrNull(track.imageUrl),
-                    size: 20,
-                    radius: AppRadius.xs),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text('나의 인생곡 · ${track.name} — ${track.artistsName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.labelMedium?.copyWith(color: w)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          AlbumArt(image: image, size: 36, radius: 10),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: NameWithRecordBadge(
+                              name: name,
+                              title: title,
+                              style: t.titleLarge?.copyWith(color: w),
+                              onDark: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      LifeSpectrum(
+                        colors: spectrum,
+                        height: 10,
+                        radius: AppRadius.xs,
+                        emptyColor: w.withValues(alpha: 0.12),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ),
-      LifeSpectrum(
-        colors: spectrum,
-        height: 28,
-        emptyColor: w.withValues(alpha: 0.08),
-      ),
-    ]);
+        const SizedBox(height: 8),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(
+              text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
+              style: AppTypography.display(
+                  size: 12, weight: FontWeight.w800, color: w),
+            ),
+            TextSpan(
+                text: ' · 기록한 날 ${formatCount(recordedDays)}일'
+                    ' · 팔로워 ${formatCount(followers)}'
+                    ' · 팔로잉 ${formatCount(following)}'),
+          ]),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style:
+              t.labelSmall?.copyWith(color: muted, fontWeight: FontWeight.w400),
+        ),
+        const SizedBox(height: 8),
+        // 소개 카드 (레코드에서는 3줄 높이, 여기서는 2줄로 줄였다)
+        Container(
+          constraints: const BoxConstraints(minHeight: 13 * 1.5 * 2 + 16),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: w.withValues(alpha: 0.07),
+            borderRadius: AppRadius.borderM,
+          ),
+          child: Text(
+            introduction.isEmpty ? '소개를 적어보세요.' : introduction,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.bodySmall?.copyWith(
+                fontSize: 13,
+                height: 1.5,
+                color: introduction.isEmpty ? muted : w.withValues(alpha: 0.9)),
+          ),
+        ),
+        if (track != null) ...[
+          const SizedBox(height: 8),
+          // 인생곡 카드
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: w.withValues(alpha: 0.08),
+              borderRadius: AppRadius.borderM,
+              border: Border.all(color: w.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                AlbumArt(image: album, size: 34, radius: 8),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                        text: track.name,
+                        style: t.labelLarge
+                            ?.copyWith(color: w, fontWeight: FontWeight.w800),
+                      ),
+                      TextSpan(
+                        text: '  ${track.artistsName}',
+                        style: t.labelSmall?.copyWith(
+                            color: muted, fontWeight: FontWeight.w400),
+                      ),
+                    ]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(color: w, shape: BoxShape.circle),
+                  child: Icon(Icons.play_arrow_rounded, size: 18, color: bg),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }
 
