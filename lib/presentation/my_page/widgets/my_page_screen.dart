@@ -4,11 +4,9 @@ import 'package:get/get.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/models/content.dart';
-import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
-import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/presentation/content/widgets/create_content_screen.dart';
@@ -16,8 +14,8 @@ import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/friends/widgets/add_friends_fragment.dart';
 import 'package:music_is_life/presentation/friends/widgets/favorites_fragment.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/playlist_screen.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 import 'package:music_is_life/presentation/my_page/widgets/album_detail_screen.dart';
 import 'package:music_is_life/presentation/my_page/widgets/edit_profile_screen.dart';
@@ -83,13 +81,14 @@ class _MyScreenState extends State<MyScreen> {
   /// 프로필 수정(인생곡·소개)은 전체 화면으로 연다.
   void _editProfile() => _push(const EditProfileScreen());
 
-  /// 나의 인생곡을 Spotify 앱으로 재생한다.
-  Future<void> _playTrack(String trackId) async {
-    final result = await Get.find<MusicController>().play(trackId);
-    if (result case Failed(:final failure) when mounted) {
-      showErrorSnackBar(context, failure.message);
-    }
-  }
+  /// 인생곡을 다른 곡들처럼 YouTube 영상으로 재생한다.
+  /// (Spotify 앱 재생은 듣는 사람에게도 Premium이 있어야 한다)
+  void _playTrack(ProfileTrack track) => showTrackPlayerSheet(
+        context,
+        title: track.name,
+        artist: track.artistsName,
+        cover: networkImageOrNull(track.imageUrl),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +195,7 @@ class _MyScreenState extends State<MyScreen> {
                         ? () => _push(const CreateContentScreen())
                         : null,
                     onPlayTrack: () {
-                      if (track != null) _playTrack(track.id);
+                      if (track != null) _playTrack(track);
                     },
                   ),
                   // 바로가기는 내 레코드에만 둔다.

@@ -12,10 +12,10 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/music/widgets/life_song_search_screen.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/my_page/controllers/profile_controller.dart';
 import 'package:music_is_life/presentation/my_page/widgets/edit_profile_parts.dart';
 import 'package:music_is_life/presentation/my_page/widgets/taste_editor.dart';
@@ -159,14 +159,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ));
   }
 
-  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식으로 재생한다.
-  Future<void> _playTrack() async {
+  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식(YouTube 영상)으로 재생한다.
+  void _playTrack() {
     final track = _track;
-    if (track == null || !Get.isRegistered<MusicController>()) return;
-    final result = await Get.find<MusicController>().play(track.id);
-    if (result case Failed(:final failure) when mounted) {
-      showErrorSnackBar(context, failure.message);
-    }
+    if (track == null) return;
+    showTrackPlayerSheet(
+      context,
+      title: track.name,
+      artist: track.artistsName,
+      cover: networkImageOrNull(track.imageUrl),
+    );
   }
 
   /// [다른 앨범 고르기]: 시트에서 고르면 바로 닫고 검정 카드에 보여 준다. (저장은 [완료])
