@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:music_is_life/domain/models/taste.dart';
+import 'package:flutter/rendering.dart';
 import 'package:music_is_life/presentation/my_page/widgets/taste_widgets.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
@@ -29,7 +30,19 @@ class RecordCard extends StatelessWidget {
     this.onChooseTrack,
     this.onWrite,
     this.isMine = true,
+    this.volumes = const [],
+    this.onOpenVolume,
+    this.shortcuts,
   });
+
+  /// [이야기 쓰기] 위에 두는 바로가기 줄 (내 레코드에만)
+  final Widget? shortcuts;
+
+  /// 디스코그래피 (최신 해가 앞). 비어 있으면 디스코그래피 카드를 두지 않는다.
+  final List<DiscographyVolume> volumes;
+
+  /// 디스코그래피 커버를 누르면 그 집의 앨범 상세를 연다.
+  final ValueChanged<DiscographyVolume>? onOpenVolume;
 
   final UserProfile profile;
 
@@ -70,121 +83,207 @@ class RecordCard extends StatelessWidget {
     final colors = v == null ? const <Color>[] : recordVolumeColors(stories, v);
     final volumeNumber = v?.volume ?? 1;
 
+    // 화면 맨 위부터 가로로 꽉 찬 검정 영역. 위쪽은 인생곡 앨범을 배경으로 깐다.
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.inverseSurface,
-        borderRadius: AppRadius.borderXl,
+        borderRadius:
+            const BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Identity(
-            profile: profile,
-            title: v?.title,
-            dayCount: dayCount,
-            recordedDays: recordedDays,
-            followers: followers,
-            following: following,
+          _Hero(
+            image: networkImageOrNull(profile.track?.imageUrl),
+            background: c.inverseSurface,
+            // 배경은 인생곡, 이름 왼쪽은 프로필 사진(고른 앨범). 둘이 다를 수 있다.
+            // 이름 아래에는 이번 집 스펙트럼을 얇게 한 줄 (자세한 건 '나의 기록' 카드에)
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    if (profile.avatarTrack case final avatar?) ...[
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: w.withValues(alpha: 0.2)),
+                        ),
+                        child: AlbumArt(
+                          image: networkImageOrNull(avatar.imageUrl),
+                          size: 52,
+                          radius: 14,
+                          semanticLabel: '프로필 사진 ${avatar.name}',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: NameWithRecordBadge(
+                        name: profile.userName,
+                        title: v?.title,
+                        style: t.headlineMedium?.copyWith(color: w),
+                        onDark: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                LifeSpectrum(
+                  colors: colors,
+                  height: 18,
+                  radius: AppRadius.xs,
+                  emptyColor: w.withValues(alpha: 0.12),
+                  semanticLabel: '$volumeNumber집 스펙트럼',
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.m),
-          _Introduction(
-            text: profile.introduction,
-            emptyText: isMine ? '소개를 적어보세요.' : '아직 소개가 없어요.',
-            onEdit: onEditProfile,
-          ),
-          const SizedBox(height: AppSpacing.s),
-          _TrackChip(
-            track: profile.track,
-            isMine: isMine,
-            onChooseTrack: onChooseTrack,
-            onPlayTrack: onPlayTrack,
-          ),
-          if (!profile.taste.isEmpty) ...[
-            const SizedBox(height: AppSpacing.l),
-            TasteSummary(taste: profile.taste, onImage: true),
-          ],
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
-            child: Divider(height: 1, color: w.withValues(alpha: 0.1)),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$volumeNumber집 LIFE SPECTRUM',
-                style: AppTypography.display(
-                    size: 12, weight: FontWeight.w700, color: muted),
-              ),
-              Text('하루 = 한 줄', style: small),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            v == null
-                ? '첫 이야기를 남기면 스펙트럼이 시작돼요'
-                : days == 0
-                    ? '${v.volume}집이 시작됐어요'
-                    : '올해 ${formatCount(days)}일을 기록했어요',
-            style: t.titleLarge?.copyWith(fontSize: 20, color: w),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          LifeSpectrum(
-            colors: colors,
-            height: 84,
-            emptyColor: w.withValues(alpha: 0.08),
-            semanticLabel: '$volumeNumber집에 기록한 $days일로 그린 스펙트럼',
-          ),
-          if (v != null) ...[
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${v.start.year}년 · ${v.volume}집',
-                  style: small,
+                _Meta(
+                  dayCount: dayCount,
+                  recordedDays: recordedDays,
+                  followers: followers,
+                  following: following,
                 ),
-                Text('${formatCount(v.daysLeft(now))}일 남음', style: small),
+                const SizedBox(height: AppSpacing.m),
+                _Introduction(
+                  text: profile.introduction,
+                  emptyText: isMine ? '소개를 적어보세요.' : '아직 소개가 없어요.',
+                  onEdit: onEditProfile,
+                ),
+                // 인생곡과 취향은 제목으로 구역을 나눈다. (프로필 수정 화면과 같은 구성)
+                if (profile.track != null || isMine) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  _SectionHeader(
+                      title: isMine ? '나의 인생곡' : '인생곡', en: 'LIFE SONG'),
+                  _LifeSongCard(
+                    track: profile.track,
+                    onChooseTrack: onChooseTrack,
+                    onPlayTrack: onPlayTrack,
+                  ),
+                ],
+                // 취향 카드 → (옆으로 넘기면) 스펙트럼·칭호 카드
+                const SizedBox(height: AppSpacing.xl),
+                _CardCarousel(
+                  headers: [
+                    if (!profile.taste.isEmpty)
+                      (isMine ? '나의 취향' : '취향', 'TASTE'),
+                    (isMine ? '나의 기록' : '기록', 'RECORD'),
+                    if (volumes.isNotEmpty) ('디스코그래피', 'DISCOGRAPHY'),
+                  ],
+                  pages: [
+                    if (!profile.taste.isEmpty)
+                      _TasteCard(taste: profile.taste),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '$volumeNumber집 LIFE SPECTRUM',
+                              style: AppTypography.display(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: muted),
+                            ),
+                            Text('하루 = 한 줄', style: small),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          v == null
+                              ? '첫 이야기를 남기면 스펙트럼이 시작돼요'
+                              : days == 0
+                                  ? '${v.volume}집이 시작됐어요'
+                                  : '올해 ${formatCount(days)}일을 기록했어요',
+                          style: t.titleLarge?.copyWith(fontSize: 20, color: w),
+                        ),
+                        const SizedBox(height: AppSpacing.m),
+                        LifeSpectrum(
+                          colors: colors,
+                          height: 84,
+                          emptyColor: w.withValues(alpha: 0.08),
+                          semanticLabel: '$volumeNumber집에 기록한 $days일로 그린 스펙트럼',
+                        ),
+                        if (v != null) ...[
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${v.start.year}년 · ${v.volume}집',
+                                style: small,
+                              ),
+                              Text('${formatCount(v.daysLeft(now))}일 남음',
+                                  style: small),
+                            ],
+                          ),
+                        ],
+                        if (isMine) ...[
+                          const SizedBox(height: 18),
+                          _TitleTrack(days: days),
+                        ],
+                      ],
+                    ),
+                    if (volumes.isNotEmpty)
+                      DiscographyGrid(
+                        volumes: volumes,
+                        now: now,
+                        onOpen: (v) => onOpenVolume?.call(v),
+                      ),
+                  ],
+                ),
+                if (isMine) ...[
+                  const SizedBox(height: 18),
+                  if (shortcuts case final shortcuts?) ...[
+                    shortcuts,
+                    const SizedBox(height: AppSpacing.m),
+                  ],
+                  Row(
+                    children: [
+                      // 폭 390 화면에서도 '프로필 수정'이 한 줄에 들어가도록 3:2로 나눈다.
+                      Expanded(
+                        flex: 3,
+                        child: FilledButton(
+                          onPressed: onWrite,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            backgroundColor: w,
+                            foregroundColor: c.inverseSurface,
+                          ),
+                          child: const Text('이야기 쓰기'),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton(
+                          onPressed: onEditProfile,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            backgroundColor: w.withValues(alpha: 0.12),
+                            foregroundColor: w,
+                          ),
+                          child: const Text('프로필 수정',
+                              maxLines: 1, softWrap: false),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
-          ],
-          if (isMine) ...[
-            const SizedBox(height: 18),
-            _TitleTrack(days: days),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                // 폭 390 화면에서도 '프로필 수정'이 한 줄에 들어가도록 3:2로 나눈다.
-                Expanded(
-                  flex: 3,
-                  child: FilledButton(
-                    onPressed: onWrite,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      backgroundColor: w,
-                      foregroundColor: c.inverseSurface,
-                    ),
-                    child: const Text('이야기 쓰기'),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: onEditProfile,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      backgroundColor: w.withValues(alpha: 0.12),
-                      foregroundColor: w,
-                    ),
-                    child: const Text('프로필 수정', maxLines: 1, softWrap: false),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ],
       ),
     );
@@ -195,6 +294,9 @@ class RecordCard extends StatelessWidget {
 ///
 /// 글을 누르면 소개 수정([onEdit])이 열린다. 다른 사람의 레코드면 [onEdit]이 null이다.
 class _Introduction extends StatelessWidget {
+  /// 소개 카드 안쪽 가로 여백
+  static const paddingX = 14.0;
+
   const _Introduction({
     required this.text,
     required this.emptyText,
@@ -209,20 +311,35 @@ class _Introduction extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final empty = text.trim().isEmpty;
-    return InkWell(
-      onTap: onEdit,
-      borderRadius: AppRadius.borderS,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Text(
-          empty ? emptyText : text.trim(),
-          // 예전에 길게 저장된 소개도 3줄까지만 그린다.
-          maxLines: EditProfileScreen.maxLines,
-          overflow: TextOverflow.ellipsis,
-          style: EditProfileScreen.cardStyle(context)?.copyWith(
-            color: empty
-                ? c.onInverseSurfaceMuted
-                : c.onInverseSurface.withValues(alpha: 0.9),
+    final style = EditProfileScreen.cardStyle(context)?.copyWith(
+      color: empty
+          ? c.onInverseSurfaceMuted
+          : c.onInverseSurface.withValues(alpha: 0.9),
+    );
+    // 짧은 소개도 소개글로 보이도록, 늘 3줄 높이의 카드에 담는다.
+    final lineHeight = (style?.fontSize ?? 14) * (style?.height ?? 1.55);
+    return Material(
+      color: c.onInverseSurface.withValues(alpha: 0.07),
+      borderRadius: AppRadius.borderL,
+      child: InkWell(
+        onTap: onEdit,
+        borderRadius: AppRadius.borderL,
+        child: Padding(
+          // 가로 여백은 EditProfileScreen.cardTextWidth와 맞춘다. (3줄 검사 폭)
+          padding: const EdgeInsets.symmetric(
+              horizontal: _Introduction.paddingX, vertical: 12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: lineHeight * EditProfileScreen.maxLines,
+            ),
+            child: Text(
+              empty ? emptyText : text.trim(),
+              // 예전에 길게 저장된 소개도 3줄까지만 그린다.
+              maxLines: EditProfileScreen.maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
           ),
         ),
       ),
@@ -230,19 +347,73 @@ class _Introduction extends StatelessWidget {
   }
 }
 
-/// 나의 인생곡 앨범 · 이름(칭호 배지) · D+ · 기록한 날 · 팔로워
-class _Identity extends StatelessWidget {
-  const _Identity({
-    required this.profile,
-    required this.title,
+/// 레코드 맨 위: 인생곡 앨범을 화면 폭 가득 깔고, 아래쪽은 검정으로 녹아들게 한다.
+/// 이름([child])은 앨범 아래쪽에 겹친다. 인생곡이 없으면 앨범 없이 검정만.
+///
+/// 상태 표시줄 밑까지 깔리므로 위쪽은 살짝 어둡게 해서 시계·설정 버튼이 보이게 한다.
+class _Hero extends StatelessWidget {
+  const _Hero(
+      {required this.image, required this.background, required this.child});
+
+  final ImageProvider? image;
+  final Color background;
+  final Widget child;
+
+  /// 앨범이 있을 때 높이 (화면의 3분의 1쯤)
+  static const height = 290.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = this.image;
+    final top = MediaQuery.paddingOf(context).top;
+    if (image == null) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(20, top + 56, 20, 8),
+        child: child,
+      );
+    }
+    return SizedBox(
+      height: height + top,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image(
+            image: image,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.45),
+                  Colors.transparent,
+                  background.withValues(alpha: 0),
+                  background.withValues(alpha: 0.85),
+                  background,
+                ],
+                stops: const [0, 0.3, 0.5, 0.88, 1],
+              ),
+            ),
+          ),
+          Positioned(left: 20, right: 20, bottom: 8, child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// "D+412 · 기록한 날 287일 · 팔로워 5 · 팔로잉 5"
+class _Meta extends StatelessWidget {
+  const _Meta({
     required this.dayCount,
     required this.recordedDays,
     required this.followers,
     required this.following,
   });
 
-  final UserProfile profile;
-  final RecordTitle? title;
   final int dayCount;
   final int recordedDays;
   final int followers;
@@ -251,122 +422,428 @@ class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final t = context.textStyles;
-    final avatar = profile.avatarTrack;
-    final meta = t.bodySmall?.copyWith(color: c.onInverseSurfaceMuted);
-    return Row(
-      children: [
-        AlbumArt(
-          image: networkImageOrNull(avatar?.imageUrl),
-          size: 60,
-          radius: 16,
-          semanticLabel: avatar == null ? null : '나의 프로필 앨범 ${avatar.name}',
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(
+          text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
+          style: AppTypography.display(
+            size: 13,
+            weight: FontWeight.w800,
+            color: c.onInverseSurface,
+          ),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              NameWithRecordBadge(
-                name: profile.userName,
-                title: title,
-                style: t.headlineSmall?.copyWith(color: c.onInverseSurface),
-                onDark: true,
-              ),
-              const SizedBox(height: 3),
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                    text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
-                    style: AppTypography.display(
-                      size: 13,
-                      weight: FontWeight.w800,
-                      color: c.onInverseSurface,
-                    ),
+        TextSpan(
+            text: ' · 기록한 날 ${formatCount(recordedDays)}일'
+                ' · 팔로워 ${formatCount(followers)}'
+                ' · 팔로잉 ${formatCount(following)}'),
+      ]),
+      style: context.textStyles.bodySmall
+          ?.copyWith(color: c.onInverseSurfaceMuted),
+    );
+  }
+}
+
+/// 구역 제목: "나의 인생곡  LIFE SONG"
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.en});
+
+  final String title;
+  final String en;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(title,
+              style: context.textStyles.titleSmall?.copyWith(
+                  color: c.onInverseSurface, fontWeight: FontWeight.w800)),
+          const SizedBox(width: 6),
+          Text(en, style: _enLabel(c.onInverseSurfaceMuted)),
+        ],
+      ),
+    );
+  }
+}
+
+TextStyle _enLabel(Color color) =>
+    AppTypography.display(size: 11, weight: FontWeight.w700, color: color);
+
+/// 인생곡 카드: 앨범 · LIFE SONG · 곡 이름 · 가수 · 흰 재생 버튼.
+/// 인생곡이 없으면 (내 레코드에서만) "나의 인생곡 정하기" 카드.
+class _LifeSongCard extends StatelessWidget {
+  const _LifeSongCard({
+    required this.track,
+    required this.onChooseTrack,
+    required this.onPlayTrack,
+  });
+
+  final ProfileTrack? track;
+  final VoidCallback? onChooseTrack;
+  final VoidCallback onPlayTrack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final w = c.onInverseSurface;
+    final muted = c.onInverseSurfaceMuted;
+    final track = this.track;
+    final card = BoxDecoration(
+      color: w.withValues(alpha: 0.08),
+      borderRadius: AppRadius.borderL,
+      border: Border.all(color: w.withValues(alpha: 0.12)),
+    );
+    if (track == null) {
+      return Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onChooseTrack,
+          borderRadius: AppRadius.borderL,
+          child: Ink(
+            padding: const EdgeInsets.all(10),
+            decoration: card,
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: w.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  TextSpan(text: ' · 기록한 날 ${formatCount(recordedDays)}일'),
-                ]),
-                style: meta,
+                  child: Icon(Icons.add_rounded, color: w),
+                ),
+                const SizedBox(width: 12),
+                Text('나의 인생곡 정하기', style: t.titleSmall?.copyWith(color: w)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onPlayTrack,
+        borderRadius: AppRadius.borderL,
+        child: Ink(
+          padding: const EdgeInsets.all(10),
+          decoration: card,
+          child: Row(
+            children: [
+              AlbumArt(
+                image: networkImageOrNull(track.imageUrl),
+                size: 56,
+                radius: 12,
               ),
-              Text(
-                '팔로워 ${formatCount(followers)} · 팔로잉 ${formatCount(following)}',
-                style: meta,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('LIFE SONG', style: _enLabel(muted)),
+                    const SizedBox(height: 2),
+                    Text(
+                      track.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleMedium
+                          ?.copyWith(color: w, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      track.artistsName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: '인생곡 듣기',
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: w, shape: BoxShape.circle),
+                  child: Icon(Icons.play_arrow_rounded,
+                      size: 26, color: c.inverseSurface),
+                ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 듣는 시간 한 칸: 네모 아이콘 · "새벽" · "0–6시" (프로필 수정 화면과 같은 구성, 검정 위 색)
+class _ListenTimeTile extends StatelessWidget {
+  const _ListenTimeTile({required this.time});
+
+  final ListenTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final w = c.onInverseSurface;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: w.withValues(alpha: 0.12),
+            borderRadius: AppRadius.borderM,
+          ),
+          child: Icon(listenTimeIcon(time), size: 18, color: w),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(time.label, style: t.labelLarge?.copyWith(color: w)),
+            Text(time.hint,
+                style: t.labelSmall?.copyWith(
+                    color: c.onInverseSurfaceMuted,
+                    fontWeight: FontWeight.w400)),
+          ],
         ),
       ],
     );
   }
 }
 
-/// "나의 인생곡 · 곡 — 가수 ▶" (없으면 내 레코드에서만 "나의 인생곡 정하기")
-class _TrackChip extends StatelessWidget {
-  const _TrackChip({
-    required this.track,
-    required this.isMine,
-    required this.onChooseTrack,
-    required this.onPlayTrack,
-  });
+/// 옆으로 넘기는 카드 묶음. 제목은 지금 보이는 카드를 따르고, 오른쪽 점으로 몇 번째인지 보여 준다.
+/// 카드 높이는 가장 긴 카드에 맞춘다. (넘길 때 아래 내용이 들썩이지 않게)
+class _CardCarousel extends StatefulWidget {
+  const _CardCarousel({required this.headers, required this.pages});
 
-  final ProfileTrack? track;
-  final bool isMine;
-  final VoidCallback? onChooseTrack;
-  final VoidCallback onPlayTrack;
+  final List<(String, String)> headers;
+  final List<Widget> pages;
+
+  @override
+  State<_CardCarousel> createState() => _CardCarouselState();
+}
+
+class _CardCarouselState extends State<_CardCarousel> {
+  final _controller = PageController(viewportFraction: 0.94);
+  var _page = 0;
+  final _heights = <int, double>{};
+
+  /// 아직 재지 못했을 때 높이
+  static const _initialHeight = 160.0;
+  static const _padding = 14.0;
+  static const _gap = 10.0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onSize(int index, double height) {
+    if (!mounted || _heights[index] == height) return;
+    setState(() => _heights[index] = height);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final w = context.colors.onInverseSurface;
-    final track = this.track;
-    if (track == null && !isMine) return const SizedBox.shrink();
-    final (
-      Widget leading,
-      String label,
-      Widget? trailing,
-      VoidCallback? onTap
-    ) = track == null
-        ? (
-            Icon(Icons.add_rounded, size: 18, color: w),
-            '나의 인생곡 정하기',
-            null,
-            onChooseTrack,
-          )
-        : (
-            AlbumArt(
-              image: networkImageOrNull(track.imageUrl),
-              size: 20,
-              radius: AppRadius.xs,
-            ),
-            '${isMine ? '나의 인생곡' : '인생곡'} · ${track.name} — ${track.artistsName}',
-            Icon(Icons.play_arrow_rounded, size: 18, color: w),
-            onPlayTrack,
-          );
-    return Material(
-      color: w.withValues(alpha: 0.1),
-      borderRadius: AppRadius.borderFull,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.borderFull,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              leading,
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.labelMedium?.copyWith(color: w),
+    final c = context.colors;
+    final w = c.onInverseSurface;
+    final pages = widget.pages;
+    final page = _page.clamp(0, pages.length - 1);
+    final (title, en) = widget.headers[page];
+    final height = _heights.values.isEmpty
+        ? _initialHeight
+        : _heights.values.reduce((a, b) => a > b ? a : b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: _SectionHeader(title: title, en: en)),
+            if (pages.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < pages.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.only(left: 4),
+                        width: i == page ? 14 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: w.withValues(alpha: i == page ? 0.9 : 0.25),
+                          borderRadius: AppRadius.borderFull,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 4), trailing],
+          ],
+        ),
+        if (pages.length == 1)
+          _card(context, pages.first, onSize: (_) {})
+        else
+          SizedBox(
+            height: height,
+            child: PageView.builder(
+              controller: _controller,
+              padEnds: false,
+              allowImplicitScrolling: true,
+              itemCount: pages.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.only(right: _gap),
+                child: _card(
+                  context,
+                  pages[i],
+                  onSize: (h) => _onSize(i, h),
+                  fill: true,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context, Widget child,
+      {required ValueChanged<double> onSize, bool fill = false}) {
+    final w = context.colors.onInverseSurface;
+    final content = Padding(
+      padding: const EdgeInsets.all(_padding),
+      child: child,
+    );
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: w.withValues(alpha: 0.06),
+        borderRadius: AppRadius.borderL,
+      ),
+      // 넘기는 카드는 높이가 정해져 있으니, 내용은 제 높이대로 재서 알려 준다.
+      child: fill
+          ? ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minHeight: 0,
+                maxHeight: double.infinity,
+                child: _SizeReporter(onHeight: onSize, child: content),
+              ),
+            )
+          : content,
+    );
+  }
+}
+
+/// 자식의 높이가 바뀌면 [onHeight]로 알려 준다.
+class _SizeReporter extends SingleChildRenderObjectWidget {
+  const _SizeReporter({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderSizeReporter renderObject) =>
+      renderObject.onHeight = onHeight;
+}
+
+class _RenderSizeReporter extends RenderProxyBox {
+  _RenderSizeReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final h = size.height;
+    if (h != _last) {
+      _last = h;
+      WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(h));
+    }
+  }
+}
+
+/// 취향 카드 내용: 장르 · 분위기 · 듣는 시간 · 좋아하는 아티스트를 얇은 선으로 나눠 한 카드에.
+/// 고르지 않은 칸은 건너뛴다.
+class _TasteCard extends StatelessWidget {
+  const _TasteCard({required this.taste});
+
+  final ProfileTaste taste;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final w = c.onInverseSurface;
+    final muted = c.onInverseSurfaceMuted;
+    Widget chips(List<Widget> children) =>
+        Wrap(spacing: 6, runSpacing: 6, children: children);
+    final parts = <(String, Widget)>[
+      if (taste.genreLabels.isNotEmpty)
+        (
+          'GENRE',
+          chips([
+            for (final g in taste.genreLabels)
+              TasteChip(label: g, small: true, onImage: true),
+          ])
+        ),
+      if (taste.moods.isNotEmpty)
+        (
+          'MOOD',
+          chips([
+            for (final m in taste.moods)
+              TasteChip(label: '#$m', small: true, onImage: true),
+          ])
+        ),
+      if (taste.listenTimeValues.isNotEmpty)
+        (
+          'WHEN I LISTEN',
+          // 프로필 수정의 "음악 듣는 시간"과 같은 모양: 네모 아이콘 + 이름 + 시간
+          Wrap(
+            spacing: 20,
+            runSpacing: 10,
+            children: [
+              for (final time in taste.listenTimeValues)
+                _ListenTimeTile(time: time),
             ],
           ),
         ),
-      ),
+      if (taste.artists.isNotEmpty)
+        (
+          'ARTISTS',
+          ArtistCarousel(artists: taste.artists, size: 50, onImage: true),
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, (label, body)) in parts.indexed) ...[
+          if (i > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: w.withValues(alpha: 0.1)),
+            ),
+          Text(label, style: _enLabel(muted)),
+          const SizedBox(height: 8),
+          body,
+        ],
+      ],
     );
   }
 }
@@ -533,9 +1010,11 @@ class _TitleTrack extends StatelessWidget {
   }
 }
 
-/// 디스코그래피: 해마다 묶은 N집 커버를 가로로, 끝에는 다음 집(내년 또는 아직 기록 없는 올해) 빈자리
-class DiscographyShelf extends StatelessWidget {
-  const DiscographyShelf({
+/// 디스코그래피: 해마다 한 장. 레코드 캐러셀 카드 안에서 한 줄에 3장씩 보여 준다.
+/// (캐러셀이 옆으로 넘어가서, 카드 안은 옆으로 넘기지 않는 격자로 둔다)
+/// 1집부터 순서대로. 올해 기록이 아직 없으면 맨 끝에 올해 빈자리.
+class DiscographyGrid extends StatelessWidget {
+  const DiscographyGrid({
     super.key,
     required this.volumes,
     required this.now,
@@ -549,41 +1028,25 @@ class DiscographyShelf extends StatelessWidget {
   /// 커버를 누르면 그 집의 앨범 상세를 연다. (빈자리 칸은 누르지 않는다)
   final ValueChanged<DiscographyVolume> onOpen;
 
-  static const _cover = 150.0;
+  static const _columns = 3;
+  static const _gap = 10.0;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final latest = volumes.first;
-    // 빈자리: 지금 집에 기록이 있으면 다음 집, 아직 없으면 지금 집
+    final w = context.colors.onInverseSurface;
+    // 빈자리: 올해 집에 아직 기록이 없을 때만 올해 칸을 비워 둔다. (다음 해는 미리 보여 주지 않는다)
     final first = volumes.last.stories.first.createdAt;
     final current = recordVolumeNumber(first, now);
-    final upcoming = latest.volume == current ? current + 1 : current;
-    return SizedBox(
-      height: _cover + 52,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+    final waiting = volumes.first.volume != current;
+    return LayoutBuilder(builder: (context, constraints) {
+      final size = (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
+      return Wrap(
+        spacing: _gap,
+        runSpacing: 14,
         children: [
-          _VolumeTile(
-            cover: Container(
-              width: _cover,
-              height: _cover,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.m),
-                border: Border.all(color: c.surfaceMuted, width: 2),
-              ),
-              child: Text(
-                '$upcoming집',
-                style: AppTypography.display(size: 15, color: c.textTertiary),
-              ),
-            ),
-            title: '${recordVolumeStart(first, upcoming).year}',
-            subtitle: upcoming == current ? '첫 기록을 기다려요' : '1월 1일에 시작돼요',
-          ),
-          for (final v in volumes)
+          for (final v in volumes.reversed)
             _VolumeTile(
+              size: size,
               onTap: () => onOpen(v),
               cover: DiscographyCover(
                 volume: v.volume,
@@ -592,27 +1055,50 @@ class DiscographyShelf extends StatelessWidget {
                     .map((s) => networkImageOrNull(s.track?.imageUrl))
                     .toList(),
                 recording: v.isRecording(now),
-                size: _cover,
+                size: size,
               ),
               title: '${v.year}',
               subtitle: v.isRecording(now)
                   ? '${formatCount(v.stories.length)}곡 · 기록 중'
                   : '${formatCount(v.stories.length)}곡',
             ),
-        ].reversed.toList(),
-      ),
-    );
+          if (waiting)
+            _VolumeTile(
+              size: size,
+              cover: Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.m),
+                  border:
+                      Border.all(color: w.withValues(alpha: 0.18), width: 2),
+                ),
+                child: Text(
+                  '$current집',
+                  style: AppTypography.display(
+                      size: 15, color: w.withValues(alpha: 0.5)),
+                ),
+              ),
+              title: '${recordVolumeStart(first, current).year}',
+              subtitle: '첫 기록을 기다려요',
+            ),
+        ],
+      );
+    });
   }
 }
 
 class _VolumeTile extends StatelessWidget {
   const _VolumeTile({
+    required this.size,
     required this.cover,
     required this.title,
     required this.subtitle,
     this.onTap,
   });
 
+  final double size;
   final Widget cover;
   final String title;
   final String subtitle;
@@ -620,81 +1106,30 @@ class _VolumeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.m),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: DiscographyShelf._cover,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              cover,
-              const SizedBox(height: AppSpacing.s),
-              Text(title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      context.textStyles.titleMedium?.copyWith(fontSize: 14)),
-              Text(subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.labelMedium
-                      ?.copyWith(fontWeight: FontWeight.w400)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 타임라인 맨 끝: "DAY 1 · 첫 트랙"
-class FirstPageCard extends StatelessWidget {
-  const FirstPageCard({super.key, required this.first});
-
-  final Content first;
-
-  @override
-  Widget build(BuildContext context) {
     final c = context.colors;
-    final t = context.textStyles;
-    final track = first.track;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          color: c.inverseSurface, borderRadius: AppRadius.borderL),
-      child: Row(
-        children: [
-          AlbumArt(
-              image: networkImageOrNull(track?.imageUrl), size: 52, radius: 12),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'DAY 1 · 첫 트랙',
-                  style: AppTypography.display(
-                      size: 12, weight: FontWeight.w700, color: c.gold),
-                ),
-                Text(
-                  DateFormat('yyyy년 M월 d일').format(first.createdAt),
-                  style: t.titleMedium?.copyWith(color: c.onInverseSurface),
-                ),
-                Text(
-                  track == null
-                      ? first.title
-                      : '♪ ${track.name} — ${track.artistsName}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.bodySmall?.copyWith(color: c.onInverseSurfaceMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: size,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            cover,
+            const SizedBox(height: 6),
+            Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.titleMedium
+                    ?.copyWith(fontSize: 13, color: c.onInverseSurface)),
+            Text(subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: c.onInverseSurfaceMuted)),
+          ],
+        ),
       ),
     );
   }

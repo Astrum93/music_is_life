@@ -131,6 +131,7 @@ Content _story(int i, DateTime at) => Content(
 Future<void> _pump(WidgetTester tester,
     {required List<Content> mine,
     ProfileTrack? track,
+    ProfileTaste taste = const ProfileTaste(),
     String introduction = '새벽엔 조용한 노래'}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -141,6 +142,7 @@ Future<void> _pump(WidgetTester tester,
     userName: 'musicislife',
     introduction: introduction,
     track: track,
+    taste: taste,
   );
   Get.put(ProfileController(_FakeProfileRepository(profile), uid: 'me'));
   Get.put(ContentsController(
@@ -177,15 +179,35 @@ void main() {
     expect(find.text('Gatherer'), findsWidgets); // 다음 칭호 + 진행 선
     expect(find.text('이야기 쓰기'), findsOneWidget);
     expect(find.textContaining('기록한 날 120일'), findsOneWidget);
-    expect(find.text('팔로워 3 · 팔로잉 1'), findsOneWidget);
+    expect(find.textContaining('팔로워 3 · 팔로잉 1'), findsOneWidget);
     expect(find.text('10일'), findsWidgets);
-    expect(find.text('나의 인생곡 · 빈 방 — 늦은 봄'), findsOneWidget);
+    expect(find.text('나의 인생곡'), findsOneWidget);
+    expect(find.text('빈 방'), findsOneWidget);
+    expect(find.text('늦은 봄'), findsOneWidget);
     // 바로가기는 3개 (채팅은 하단 탭에 있어서 빼고, YouTube도 뺐다)
+    await tester.scrollUntilVisible(find.text('친구 찾기'), 200,
+        scrollable: _vertical);
     for (final label in ['친구 찾기', '음악 컬렉션', '친구 목록']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('메시지'), findsNothing);
     expect(find.text('YouTube'), findsNothing);
+  });
+
+  testWidgets('취향 카드를 옆으로 넘기면 스펙트럼·칭호 카드가 나온다', (tester) async {
+    await _pump(tester,
+        mine: const [], taste: const ProfileTaste(moods: ['새벽', '위로']));
+
+    expect(find.text('나의 취향'), findsOneWidget);
+    expect(find.text('#새벽'), findsOneWidget);
+    // 다음 카드는 오른쪽 끝에 살짝만 보인다.
+    expect(find.text('첫 이야기를 남기면 스펙트럼이 시작돼요').hitTestable(), findsNothing);
+
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('나의 기록'), findsOneWidget);
+    expect(find.text('첫 이야기를 남기면 스펙트럼이 시작돼요').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('폭 390에서도 프로필 수정 버튼 글자가 한 줄에 들어간다', (tester) async {
@@ -211,8 +233,14 @@ void main() {
     expect(find.text('올해 60일을 기록했어요'), findsOneWidget);
     expect(find.text('40일'), findsOneWidget);
     // 스펙트럼은 올해 기록한 날 수만큼 (작년 1집 기록은 빠진다)
-    expect(tester.widget<LifeSpectrum>(find.byType(LifeSpectrum)).colors,
-        hasLength(60));
+    // 이름 아래 얇은 줄과 '나의 기록' 카드, 두 곳에 같은 스펙트럼이 있다.
+    final spectrums =
+        tester.widgetList<LifeSpectrum>(find.byType(LifeSpectrum));
+    expect(spectrums, hasLength(2));
+    for (final s in spectrums) {
+      expect(s.colors, hasLength(60));
+    }
+    expect(spectrums.first.height, lessThan(spectrums.last.height));
     // 이름 옆 칭호와 4단계 목록
     expect(find.bySemanticsLabel('Keeper 배지'), findsOneWidget);
     expect(find.text('Keeper'), findsOneWidget);
@@ -227,7 +255,8 @@ void main() {
     expect(find.textContaining('· 지금'), findsOneWidget);
   });
 
-  testWidgets('아래로 내리면 디스코그래피와 타임라인, 맨 끝에 DAY 1 카드가 있다', (tester) async {
+  testWidgets('레코드 캐러셀 끝에 디스코그래피, 아래에 타임라인 달력(년·월 고르기, 밀어서 넘기기)',
+      (tester) async {
     final mine = [
       _story(1, DateTime(2025, 10, 8)),
       _story(2, DateTime(2026, 11, 20)),
@@ -235,36 +264,59 @@ void main() {
     ];
     await _pump(tester, mine: mine);
 
-    // 해마다: 2025년이 1집, 2026년이 2집
-    await tester.scrollUntilVisible(find.text('1집'), 300,
-        scrollable: _vertical);
+    // 해마다: 2025년이 1집, 2026년이 2집 (다음 해 빈자리는 미리 보여 주지 않는다)
+    await _openDiscography(tester);
     expect(find.text('1집'), findsOneWidget);
     expect(find.text('2집'), findsOneWidget);
     expect(find.text('2025'), findsOneWidget);
     expect(find.text('2026'), findsOneWidget);
+    expect(find.text('1월 1일에 시작돼요'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('DAY 1 · 첫 트랙'), 300,
-        scrollable: _vertical);
+    expect(find.text('DAY 1 · 첫 트랙'), findsNothing);
+
+    // 타임라인 달력은 이번 달부터. 년·월을 눌러 2026년 11월을 고른다.
+    final now = DateTime.now();
+    final header = find.textContaining('${now.year}년 ${now.month}월 · ');
+    await tester.drag(_vertical, const Offset(0, -3000)); // 맨 아래까지
+    await tester.pumpAndSettle();
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text('달 고르기'), findsOneWidget);
+    await tester.tap(find.text('2026년'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('11월'));
+    await tester.pumpAndSettle();
     expect(find.text('2026년 11월 · 2곡'), findsOneWidget);
-    expect(find.text('#3'), findsOneWidget);
-    expect(find.text('2025년 10월 8일'), findsOneWidget);
+    // 기록한 날은 앨범 칸, 아래 목록에 그 달 이야기
+    expect(find.bySemanticsLabel('24일 이야기 3'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('#3'), 200,
+        scrollable: _vertical);
+    expect(find.text('#2'), findsOneWidget);
+
+    // 달력을 오른쪽으로 밀면 이전 달 (10월은 이야기가 없다)
+    await tester.ensureVisible(find.text('2026년 11월 · 2곡'));
+    await tester.fling(find.byType(PageView).last, const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('2026년 10월 · 0곡'), findsOneWidget);
+    expect(find.text('이 달에는 남긴 이야기가 없어요.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('아래로 내려도 제목과 설정 버튼은 위에 남는다', (tester) async {
+  testWidgets('아래로 내려도 설정 버튼은 위에 남고, 제목은 두지 않는다', (tester) async {
     final start = DateTime(DateTime.now().year - 1);
     final mine =
         List.generate(30, (i) => _story(i + 1, start.add(Duration(days: i))));
     await _pump(tester, mine: mine);
     final settings = find.byTooltip('설정');
     final top = tester.getTopLeft(settings).dy;
+    final write = tester.getTopLeft(find.text('이야기 쓰기')).dy;
 
-    await tester.scrollUntilVisible(find.text('타임라인'), 300,
-        scrollable: _vertical);
+    await tester.drag(_vertical, const Offset(0, -3000)); // 맨 아래까지
     await tester.pumpAndSettle();
-    expect(find.text('이야기 쓰기').hitTestable(), findsNothing); // 카드는 올라갔고
+    expect(tester.getTopLeft(find.text('이야기 쓰기')).dy,
+        lessThan(write - 300)); // 레코드는 올라갔고
     expect(tester.getTopLeft(settings).dy, top); // 설정 버튼은 그 자리
-    expect(find.text('내 레코드').hitTestable(), findsOneWidget);
+    expect(find.text('내 레코드'), findsNothing);
   });
 
   testWidgets('기록이 없으면 첫 트랙 안내와 인생곡 정하기를 보여준다', (tester) async {
@@ -293,10 +345,7 @@ void main() {
       _story(3, DateTime(2026, 11, 24)),
     ];
     await _pump(tester, mine: mine);
-    // 디스코그래피 아래 '타임라인' 제목이 보일 때까지 내려 커버가 화면 안에 다 들어오게 한다.
-    await tester.scrollUntilVisible(find.text('타임라인'), 300,
-        scrollable: _vertical);
-    await tester.pumpAndSettle();
+    await _openDiscography(tester);
     await tester.tap(find.text('2집'));
     await tester.pumpAndSettle();
 
@@ -317,6 +366,17 @@ void main() {
     expect(find.text('SIDE A · 이야기'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+/// 레코드 캐러셀을 디스코그래피 카드까지 넘기고, 카드가 화면 안에 다 들어오게 내린다.
+Future<void> _openDiscography(WidgetTester tester) async {
+  for (var i = 0; i < 3 && find.text('디스코그래피').evaluate().isEmpty; i++) {
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+  }
+  // 커버가 화면 가운데쯤 오게 (위쪽 앱바에 가리지 않게)
+  Scrollable.ensureVisible(tester.element(find.text('디스코그래피')), alignment: 0.3);
+  await tester.pumpAndSettle();
 }
 
 /// 마이페이지의 세로 스크롤 (디스코그래피의 가로 목록과 구분)
