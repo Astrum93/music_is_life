@@ -96,12 +96,7 @@ class MusicController extends GetxController {
   Future<Result<List<ProfileArtist>>> searchArtists(String query) async {
     final repository = _artistSearchRepository;
     if (repository == null) return const Success([]);
-    final result = await repository.searchArtists(query);
-    if (result
-        case Failed(failure: AuthFailure(code: 'spotify-not-connected'))) {
-      isSpotifyConnected.value = false;
-    }
-    return result;
+    return repository.searchArtists(query);
   }
 
   Future<Result<void>> addToPlaylist(Track track) =>

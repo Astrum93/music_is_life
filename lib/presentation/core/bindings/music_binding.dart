@@ -5,6 +5,7 @@ import 'package:music_is_life/presentation/core/controllers/session_controller.d
 import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
 import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_playback_repository.dart';
+import 'package:music_is_life/data/repositories/deezer_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
@@ -32,7 +33,7 @@ class MusicBinding extends Bindings {
       return MusicController(
         spotifyAccountRepository: spotify,
         trackSearchRepository: spotify,
-        artistSearchRepository: spotify,
+        artistSearchRepository: DeezerRepository(),
         playlistRepository:
             FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
         playbackRepository: SpotifyPlaybackRepository(

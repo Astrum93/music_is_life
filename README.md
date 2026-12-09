@@ -114,7 +114,7 @@
 |---|---|
 | 앱 | Flutter 3.44 · Dart 3.12 · GetX |
 | 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging |
-| 음악 | Spotify Web API (PKCE 로그인) · YouTube 영상 재생 |
+| 음악 | Spotify Web API (PKCE 로그인, 곡 검색) · Deezer API (아티스트 검색·사진) · YouTube 영상 재생 |
 | 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
 | 테스트 | flutter_test · fake_cloud_firestore |
 
@@ -126,7 +126,7 @@ lib/
 ├── config/         # 전역 의존성 등록
 ├── routing/        # 라우트·로그인 미들웨어
 ├── domain/         # Entity, Repository 인터페이스
-├── data/           # Repository 구현 (Firebase·Spotify·YouTube), 매퍼
+├── data/           # Repository 구현 (Firebase·Spotify·Deezer·YouTube), 매퍼
 └── presentation/
     ├── core/       # 테마·디자인 토큰, 공용 컴포넌트, 공유 Controller
     └── auth/ · main/ · home/ · search/ · lounge/ · messenger/
@@ -140,11 +140,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-09 | 아티스트 검색을 Deezer로, 취향 저장 확인 |
 | 2026-12-08 | 프로필 사진은 앨범으로만, 나의 취향 추가 |
 | 2026-12-07 | 프로필 수정 전체 화면, README 이미지를 3배로·별도 브랜치로 |
 | 2026-12-06 | 🚩 일기장을 레코드로: 한 해 기록한 날 수로 오르는 칭호 |
 | 2026-12-04 | 라운지·채팅 탭 개편: 피드 이어 읽기와 안 읽은 메시지 |
-| 2026-12-03 | 울림 버튼과 하단 탭 개편 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->
