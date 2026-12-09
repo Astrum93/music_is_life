@@ -21,7 +21,7 @@ lib/
 │   └── repositories/      # Repository 인터페이스
 ├── data/
 │   ├── models/            # Firestore 문서 ↔ Entity 매퍼
-│   ├── repositories/      # Repository 구현 (Firebase, Spotify, YouTube)
+│   ├── repositories/      # Repository 구현 (Firebase, Spotify, Deezer, YouTube)
 │   └── services/          # 외부 서비스를 얇게 감싼 것 (FCM)
 └── presentation/
     ├── core/              # 여러 화면이 같이 쓰는 것
