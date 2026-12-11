@@ -9,6 +9,7 @@ import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
 import 'package:music_is_life/presentation/settings/widgets/blocked_users_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/change_password_screen.dart';
+import 'package:music_is_life/presentation/settings/widgets/contact_sheet.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/legal_document_screen.dart';
 
@@ -64,10 +65,13 @@ class SettingsScreen extends StatelessWidget {
                           icon: Icons.campaign_outlined, label: '마케팅 정보 수신 동의'),
                     ]),
                     const _SectionLabel('지원'),
-                    const _Section(children: [
-                      _SettingsTile.soon(
-                          icon: Icons.mail_outline_rounded, label: '문의하기'),
-                      _SettingsTile.soon(
+                    _Section(children: [
+                      _SettingsTile(
+                        icon: Icons.mail_outline_rounded,
+                        label: '문의하기',
+                        onTap: () => showContactSheet(context),
+                      ),
+                      const _SettingsTile.soon(
                           icon: Icons.cleaning_services_outlined,
                           label: '캐시 비우기'),
                     ]),

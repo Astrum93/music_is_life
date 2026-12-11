@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
+import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
 
 void main() {
   setUp(() => PackageInfo.setMockInitialValues(
@@ -62,7 +63,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('4. 처리 위탁과 국외 이전'), 300);
     expect(find.textContaining('이전되는 국가: 미국'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('9. 개인정보 보호책임자'), 300);
-    expect(find.textContaining('musicislife@gmail.com'), findsWidgets);
+    expect(find.textContaining(legalContactEmail), findsWidgets);
 
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();

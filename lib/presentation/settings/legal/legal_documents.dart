@@ -2,11 +2,11 @@
 ///
 /// 앱 안 설정 > 정보에서 [LegalDocumentScreen]으로 보여 준다.
 /// 스토어에 넣을 공개 주소는 아직 정하지 않았다. (노션 할 일 참고)
-/// 연락처 메일은 임시값이다. 바꾸면 [legalContactEmail]만 고치면 된다.
+/// 연락처 메일을 바꾸면 [legalContactEmail]만 고치면 된다. (도메인을 사면 도메인 메일로 바꿀 수 있다)
 library;
 
-/// 문의 · 개인정보 보호책임자 연락처 (임시, 바뀔 수 있음)
-const legalContactEmail = 'musicislife@gmail.com';
+/// 문의 · 개인정보 보호책임자 연락처 (프로젝트용 메일)
+const legalContactEmail = 'spaceofna@gmail.com';
 
 /// 시행일
 const legalEffectiveDate = '2026년 12월 10일';
