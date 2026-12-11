@@ -1,3 +1,5 @@
+import 'package:music_is_life/domain/models/report.dart';
+import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -33,6 +35,22 @@ class ContentDetailScreen extends StatelessWidget {
     }
   }
 
+  /// ⋯ → 이야기 신고 · 작성자 차단. 차단했으면 이 이야기를 닫는다.
+  Future<void> _openSafetyMenu(BuildContext context, Content current) async {
+    final outcome = await showSafetyMenu(
+      context,
+      SafetyTarget(
+        kind: ReportTarget.story,
+        id: current.id,
+        ownerUid: current.authorUid,
+        ownerName: current.authorName,
+      ),
+    );
+    if (outcome == SafetyOutcome.blocked && context.mounted) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -53,13 +71,19 @@ class ContentDetailScreen extends StatelessWidget {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                   children: [
-                    _Header(onBack: () => Navigator.of(context).maybePop()),
+                    _Header(
+                      onBack: () => Navigator.of(context).maybePop(),
+                      // 내 이야기에는 신고·차단 메뉴가 없다.
+                      onMore: current.authorUid == _contents.uid
+                          ? null
+                          : () => _openSafetyMenu(context, current),
+                    ),
                     StreamBuilder<UserProfile?>(
                       stream: _contents.watchAuthor(current.authorUid),
                       builder: (context, snapshot) => AuthorHeader(
                         name: current.authorName,
-                        avatar:
-                            networkImageOrNull(snapshot.data?.avatarTrack?.imageUrl),
+                        avatar: networkImageOrNull(
+                            snapshot.data?.avatarTrack?.imageUrl),
                         storyIndex: storyIndexOf(current),
                         dayCount: snapshot.data.dayCount(DateTime.now()),
                         title: snapshot.data.recordTitle(DateTime.now()),
@@ -96,9 +120,12 @@ class ContentDetailScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onBack});
+  const _Header({required this.onBack, this.onMore});
 
   final VoidCallback onBack;
+
+  /// ⋯ (신고·차단). 없으면 자리만 비워 제목을 가운데에 둔다.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +146,15 @@ class _Header extends StatelessWidget {
               style: context.textStyles.titleMedium?.copyWith(fontSize: 16),
             ),
           ),
-          const SizedBox(width: 48),
+          if (onMore == null)
+            const SizedBox(width: 48)
+          else
+            IconButton(
+              tooltip: '더 보기',
+              onPressed: onMore,
+              icon: Icon(Icons.more_horiz_rounded,
+                  color: context.colors.textPrimary),
+            ),
         ],
       ),
     );

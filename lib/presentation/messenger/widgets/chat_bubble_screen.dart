@@ -1,3 +1,6 @@
+import 'package:music_is_life/domain/models/report.dart';
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
+import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -54,6 +57,30 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
   late final Stream<List<ChatMessage>> _messages =
       _messenger.watchMessages(widget.room);
 
+  SafetyController get _safety => Get.find<SafetyController>();
+
+  /// ⋯ → 대화 신고. 1:1 대화면 상대 차단도 고를 수 있고, 차단하면 방을 나간다.
+  Future<void> _openSafetyMenu(BuildContext context) async {
+    final room = _messenger.liveRoom(widget.room);
+    final others = [
+      for (final u in room.memberUids)
+        if (u != _messenger.uid) u
+    ];
+    final other = others.length == 1 ? others.single : null;
+    final outcome = await showSafetyMenu(
+      context,
+      SafetyTarget(
+        kind: ReportTarget.chat,
+        id: room.id,
+        ownerUid: other,
+        ownerName: other == null ? null : room.memberNames[other] ?? '상대',
+      ),
+    );
+    if (outcome == SafetyOutcome.blocked && context.mounted) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty || _sending) return;
@@ -86,7 +113,9 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
             body: SafeArea(
               child: Column(
                 children: [
-                  _Header(room: widget.room),
+                  _Header(
+                      room: widget.room,
+                      onMore: () => _openSafetyMenu(context)),
                   Expanded(
                     child: StreamBuilder<List<ChatMessage>>(
                       stream: _messages,
@@ -110,10 +139,12 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
                             body: '첫 메시지를 보내 대화를 시작해 보세요.',
                           );
                         }
-                        return _MessageList(
-                          messages: messages,
-                          isMine: _messenger.isMine,
-                        );
+                        // 단체 대화에서도 내가 차단한 사람의 메시지는 보이지 않는다.
+                        return Obx(() => _MessageList(
+                              messages: _safety.hideBlocked(
+                                  messages, (m) => m.senderUid),
+                              isMine: _messenger.isMine,
+                            ));
                       },
                     ),
                   ),
@@ -136,16 +167,19 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.room});
+  const _Header({required this.room, required this.onMore});
 
   final ChatRoom room;
+
+  /// ⋯ (신고·차단)
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.fromLTRB(4, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.border)),
       ),
@@ -175,6 +209,11 @@ class _Header extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: '더 보기',
+            onPressed: onMore,
+            icon: Icon(Icons.more_horiz_rounded, color: c.textPrimary),
           ),
         ],
       ),

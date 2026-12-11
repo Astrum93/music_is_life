@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -176,7 +177,10 @@ class _LoungeFeedState extends State<_LoungeFeed> {
   Widget build(BuildContext context) {
     return Obx(() {
       final feed = _feed;
-      final stories = feed.items.where((c) => c.track != null).toList();
+      final stories = Get.find<SafetyController>()
+          .hideBlocked(feed.items, (c) => c.authorUid)
+          .where((c) => c.track != null)
+          .toList();
       final now = DateTime.now();
 
       if (stories.isEmpty) {

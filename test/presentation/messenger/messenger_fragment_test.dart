@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -134,6 +135,7 @@ Future<_FakeMessengerRepository> _pump(
   WidgetTester tester, {
   required List<ChatRoom> rooms,
   List<String> following = const [],
+  Map<String, DateTime> blocked = const {},
 }) async {
   tester.view.physicalSize = const Size(360, 760);
   tester.view.devicePixelRatio = 1;
@@ -156,6 +158,7 @@ Future<_FakeMessengerRepository> _pump(
     'noSong': _profile('noSong'),
   });
   final messenger = _FakeMessengerRepository(rooms);
+  putFakeSafety(blocked: blocked);
   Get.put(MessengerController(messenger, profiles, uid: 'me', userName: 'me'));
   Get.put(FriendsController(_FakeFriendsRepository(following), profiles,
       uid: 'me'));
@@ -330,5 +333,22 @@ void main() {
     expect(find.text('아직 채팅방이 없어요.'), findsOneWidget);
     expect(find.text('친구들의 인생곡'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('차단한 사람과의 1:1 방과 그 사람의 인생곡은 보이지 않고, 단체방은 남는다', (tester) async {
+    await _pump(
+      tester,
+      following: const ['neon', 'sea'],
+      blocked: {'sea': DateTime(2026, 12, 11)},
+      rooms: const [
+        ChatRoom(id: 'r1', name: '단체방', memberUids: ['me', 'neon', 'sea']),
+        ChatRoom(id: 'r2', name: '둘이서', memberUids: ['me', 'sea']),
+      ],
+    );
+
+    expect(find.text('♪ 도시의 불빛'), findsOneWidget);
+    expect(find.text('♪ 파도 소리'), findsNothing);
+    expect(find.text('단체방'), findsOneWidget);
+    expect(find.text('둘이서'), findsNothing);
   });
 }

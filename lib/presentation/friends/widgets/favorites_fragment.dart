@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -105,6 +106,8 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
     final c = context.colors;
     final friends = _friends;
     final isMine = _isMine;
+    // 내가 차단한 사람은 팔로잉·팔로워 목록에도 보이지 않는다.
+    people = Get.find<SafetyController>().hideBlocked(people, (p) => p.uid);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

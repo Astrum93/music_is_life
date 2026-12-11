@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -137,11 +138,13 @@ Content _story(String id, String author, {bool withTrack = true}) => Content(
 Future<void> _pumpLounge(WidgetTester tester, Size size,
     {required List<Content> all,
     List<Content> mine = const [],
-    FriendRelations relations = FriendRelations.empty}) async {
+    FriendRelations relations = FriendRelations.empty,
+    Map<String, DateTime> blocked = const {}}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  putFakeSafety(blocked: blocked);
   Get.put(ContentsController(
     _FakeContentsRepository(all: all, mine: mine),
     _FakeProfileRepository(),
@@ -232,5 +235,14 @@ void main() {
     ));
     final badges = tester.widgetList<RecordBadge>(find.byType(RecordBadge));
     expect(badges.map((b) => b.title), [RecordTitle.witness]);
+  });
+
+  testWidgets('차단한 사람의 이야기는 라운지에 나오지 않는다', (tester) async {
+    await _pumpLounge(tester, const Size(390, 760),
+        all: all, blocked: {'night_neon': DateTime(2026, 12, 11)});
+
+    expect(find.text('이야기 d2'), findsOneWidget);
+    expect(find.text('이야기 d3'), findsNothing);
+    expect(find.text('이야기 d1'), findsNothing);
   });
 }

@@ -4,8 +4,10 @@ import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 import 'package:music_is_life/presentation/core/utils/user_scope.dart';
+import 'package:music_is_life/domain/repositories/safety_repository.dart';
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 
-/// 홈(드로어·미니 프로필)과 마이페이지(팔로워 수·친구 찾기·팔로워 목록)에서 쓰는 친구 의존성
+/// 홈(드로어·미니 프로필)과 마이페이지(팔로워 수·친구 찾기·팔로워 목록)에서 쓰는 친구 의존성과 차단·신고
 class FriendsBinding extends Bindings {
   @override
   void dependencies() {
@@ -15,6 +17,13 @@ class FriendsBinding extends Bindings {
       () => FriendsController(
         Get.find<FriendsRepository>(),
         Get.find<ProfileRepository>(),
+        uid: uid,
+      ),
+    );
+    putForUser(
+      () => SafetyController(
+        Get.find<SafetyRepository>(),
+        Get.find<FriendsRepository>(),
         uid: uid,
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -102,8 +103,10 @@ class _FriendsLifeSongs extends StatelessWidget {
   Widget build(BuildContext context) {
     final friends = Get.find<FriendsController>();
     return Obx(() {
-      final withSong =
-          friends.followingProfiles.where((p) => p.track != null).toList();
+      final withSong = Get.find<SafetyController>()
+          .hideBlocked(friends.followingProfiles, (p) => p.uid)
+          .where((p) => p.track != null)
+          .toList();
       if (withSong.isEmpty) return const SizedBox(height: AppSpacing.s);
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.l),
@@ -213,7 +216,10 @@ class _RoomFilter extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Obx(() {
-          final count = messenger.unreadRoomCount;
+          final count = Get.find<SafetyController>()
+              .hideBlocked(messenger.rooms, (r) => r.peerOf(messenger.uid))
+              .where((r) => r.unreadFor(messenger.uid) > 0)
+              .length;
           return PillSegmentedControl(
             labels: ['전체', count > 0 ? '안 읽음 $count' : '안 읽음'],
             selectedIndex: messenger.unreadOnly.value ? 1 : 0,
@@ -252,7 +258,9 @@ class _RoomList extends StatelessWidget {
   Widget build(BuildContext context) {
     final messenger = Get.find<MessengerController>();
     return Obx(() {
-      final rooms = messenger.visibleRooms;
+      // 차단한 사람과의 1:1 대화방은 목록에서 뺀다.
+      final rooms = Get.find<SafetyController>()
+          .hideBlocked(messenger.visibleRooms, (r) => r.peerOf(messenger.uid));
       if (rooms.isEmpty) {
         return SliverFillRemaining(
           hasScrollBody: false,

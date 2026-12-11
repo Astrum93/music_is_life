@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -156,6 +157,7 @@ Future<void> _pump(WidgetTester tester) async {
   final profiles = _FakeProfileRepository(users);
   final contentsRepository = _FakeContentsRepository(contents);
 
+  putFakeSafety();
   Get.put(ContentsController(contentsRepository, profiles,
       uid: 'me', userName: '여름의나'));
   Get.put(FriendsController(_FakeFriendsRepository(), profiles, uid: 'me'));

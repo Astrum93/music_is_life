@@ -22,6 +22,7 @@ class FirebaseAuthRepository implements AuthRepository {
   static const _usernamesCollection = 'usernames';
   static const _contentsCollection = 'UserContents';
   static const _playlistCollection = 'UserPlayList';
+  static const _reportsCollection = 'reports';
 
   // 한 번에 묶어 쓰는 개수. (Firestore 배치 한도 500보다 넉넉히 작게)
   static const _batchSize = 200;
@@ -272,6 +273,13 @@ class FirebaseAuthRepository implements AuthRepository {
     final playlist = await infoRef.collection(_playlistCollection).get();
     await _inBatches(
         playlist.docs, (batch, doc) => batch.delete(doc.reference));
+
+    // 내가 남긴 신고를 지운다. (신고자 정보도 개인정보라서)
+    final reports = await _firestore
+        .collection(_reportsCollection)
+        .where('reporterUid', isEqualTo: uid)
+        .get();
+    await _inBatches(reports.docs, (batch, doc) => batch.delete(doc.reference));
 
     // 4. 닉네임 선점 문서를 지운다. (내 것일 때만. 이름은 프로필에서 읽는다)
     final info = await infoRef.get();

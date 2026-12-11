@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -76,6 +77,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
 
   final repository = _FakeMessengerRepository();
+  putFakeSafety();
   Get.put(
       MessengerController(repository, _Profiles(), uid: 'me', userName: '나'));
   await tester

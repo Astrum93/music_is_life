@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -131,8 +132,12 @@ class _SearchFragmentState extends State<SearchFragment> {
                         valueListenable: _query,
                         builder: (context, value, _) => Obx(() {
                           final keyword = value.text.trim();
-                          final users = _search.userResults.toList();
-                          final contents = _search.contentResults.toList();
+                          // 내가 차단한 사람과 그 사람의 이야기는 검색에 나오지 않는다.
+                          final safety = Get.find<SafetyController>();
+                          final users = safety.hideBlocked(
+                              _search.userResults, (u) => u.uid);
+                          final contents = safety.hideBlocked(
+                              _search.contentResults, (c) => c.authorUid);
                           if (keyword.isEmpty) {
                             return const _Message(
                               icon: Icons.manage_search_rounded,

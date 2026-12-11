@@ -1,3 +1,5 @@
+import 'package:music_is_life/data/repositories/firebase_safety_repository.dart';
+import 'package:music_is_life/domain/repositories/safety_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
@@ -39,6 +41,8 @@ class InitialBinding extends Bindings {
     Get.put<FriendsRepository>(FirebaseFriendsRepository(firestore),
         permanent: true);
     Get.put<MessengerRepository>(FirebaseMessengerRepository(firestore),
+        permanent: true);
+    Get.put<SafetyRepository>(FirebaseSafetyRepository(firestore),
         permanent: true);
   }
 }

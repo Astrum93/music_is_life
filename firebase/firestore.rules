@@ -158,6 +158,28 @@ service cloud.firestore {
       allow delete: if isMe(resource.data.authorUid);
     }
 
+    // 신고 (운영자는 콘솔에서 본다). 문서 ID는 "신고자_대상종류_대상ID"라서 같은 대상을 다시 신고하면 덮어쓴다.
+    // 신고자는 자기 신고만 읽고 지울 수 있다. (회원 탈퇴 때 지운다)
+    match /reports/{reportId} {
+      function isValidReport() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['reporterUid', 'target', 'targetId', 'targetUid', 'reason', 'detail', 'createdAt', 'status'])
+          && d.reporterUid == request.auth.uid
+          && d.target in ['story', 'user', 'chat']
+          && d.targetId is string && d.targetId.size() > 0
+          && reportId == request.auth.uid + '_' + d.target + '_' + d.targetId
+          && (d.targetUid == null || d.targetUid is string)
+          && d.reason in ['spam', 'abuse', 'sexual', 'privacy', 'copyright', 'other']
+          && d.detail is string && d.detail.size() <= 300
+          && d.status == 'open'
+          && d.createdAt == request.time;
+      }
+
+      allow create: if signedIn() && isValidReport();
+      allow update: if signedIn() && resource.data.reporterUid == request.auth.uid && isValidReport();
+      allow read, delete: if signedIn() && resource.data.reporterUid == request.auth.uid;
+    }
+
     // 채팅방
     match /UserChats/{chatId} {
       function isMember(data) {

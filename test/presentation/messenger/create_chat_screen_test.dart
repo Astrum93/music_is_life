@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -99,6 +100,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester,
     ),
   ]);
   final messenger = _FakeMessengerRepository();
+  putFakeSafety();
   Get.put(CreateChatController(messenger, uid: 'me', userName: 'musicislife'));
   Get.put(
       FriendsController(_FakeFriendsRepository(friends), profiles, uid: 'me'));

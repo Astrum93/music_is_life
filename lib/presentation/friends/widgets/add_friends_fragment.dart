@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -93,10 +94,11 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                     ),
                     Expanded(
                       child: Obx(() {
-                        final people = (_tab == 0
+                        final people = Get.find<SafetyController>().hideBlocked(
+                            _tab == 0
                                 ? _friends.recommendations
-                                : _friends.searchResults)
-                            .toList();
+                                : _friends.searchResults,
+                            (p) => p.uid);
                         if (people.isEmpty) {
                           return ListView(children: [_emptyNotice()]);
                         }
@@ -194,7 +196,8 @@ class FriendCandidateCard extends StatelessWidget {
                   Row(
                     children: [
                       AlbumArt(
-                          image: networkImageOrNull(profile.avatarTrack?.imageUrl),
+                          image:
+                              networkImageOrNull(profile.avatarTrack?.imageUrl),
                           size: 48,
                           radius: 13),
                       const SizedBox(width: AppSpacing.m),

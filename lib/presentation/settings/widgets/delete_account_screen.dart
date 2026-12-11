@@ -23,6 +23,7 @@ class DeleteAccountScreen extends StatefulWidget {
     '음악 컬렉션에 담아 둔 곡',
     '메일 · 전화번호 · 닉네임',
     '팔로우 관계와 내가 남긴 울림',
+    '차단 목록과 내가 남긴 신고',
   ];
 
   @override

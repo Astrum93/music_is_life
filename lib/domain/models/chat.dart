@@ -64,6 +64,15 @@ abstract class ChatRoom with _$ChatRoom {
   }
 
   bool isLikedBy(String uid) => likedBy.contains(uid);
+
+  /// 1:1 대화면 [uid]가 아닌 상대, 여럿이 하는 대화면 null
+  String? peerOf(String uid) {
+    final others = [
+      for (final u in memberUids)
+        if (u != uid) u
+    ];
+    return others.length == 1 ? others.single : null;
+  }
 }
 
 /// 채팅방 목록에 보여 줄 마지막 메시지 (UserChats/{id}.lastMessage)

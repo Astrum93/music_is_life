@@ -7,6 +7,7 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
+import 'package:music_is_life/presentation/settings/widgets/blocked_users_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/change_password_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/legal_document_screen.dart';
@@ -51,12 +52,15 @@ class SettingsScreen extends StatelessWidget {
                           label: '푸시 알림'),
                     ]),
                     const _SectionLabel('개인정보'),
-                    const _Section(children: [
-                      _SettingsTile.soon(
+                    _Section(children: [
+                      const _SettingsTile.soon(
                           icon: Icons.visibility_outlined, label: '레코드 공개 범위'),
-                      _SettingsTile.soon(
-                          icon: Icons.block_rounded, label: '차단한 사용자'),
-                      _SettingsTile.soon(
+                      _SettingsTile(
+                        icon: Icons.block_rounded,
+                        label: '차단한 사용자',
+                        onTap: () => _open(context, const BlockedUsersScreen()),
+                      ),
+                      const _SettingsTile.soon(
                           icon: Icons.campaign_outlined, label: '마케팅 정보 수신 동의'),
                     ]),
                     const _SectionLabel('지원'),

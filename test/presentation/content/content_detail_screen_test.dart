@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,19 +134,32 @@ const _track = ContentTrack(
     artistsName: '네온 라디오',
     imageUrl: 'https://example.com/a.jpg');
 
-Future<void> _pump(
-    WidgetTester tester, List<Content> stories, Content open) async {
+Future<void> _pump(WidgetTester tester, List<Content> stories, Content open,
+    {String me = 'me'}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  putFakeSafety();
   Get.put(ContentsController(
       _FakeContentsRepository(stories), _FakeProfileRepository(),
-      uid: 'me', userName: '나'));
+      uid: me, userName: '나'));
   Get.put(FriendsController(_FakeFriendsRepository(), _FakeProfileRepository(),
       uid: 'me'));
-  await tester
-      .pumpWidget(MaterialApp(home: ContentDetailScreen(content: open)));
+  // 차단하면 상세를 닫는지 보려고 그 아래에 화면을 하나 둔다.
+  await tester.pumpWidget(MaterialApp(
+    home: Builder(
+      builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => ContentDetailScreen(content: open))),
+          child: const Text('아래 화면'),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('아래 화면'));
+  await tester.pumpAndSettle();
   await tester.pump();
 }
 
@@ -201,5 +215,28 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('SIDE B · 추천곡'), findsOneWidget);
     expect(find.text('들어보기'), findsNothing);
+  });
+
+  testWidgets('다른 사람 이야기의 ⋯에서 작성자를 차단하면 상세를 닫는다', (tester) async {
+    final story = _story('s1', DateTime(2026, 11, 20), track: _track);
+    await _pump(tester, [story], story);
+
+    await tester.tap(find.byTooltip('더 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('이야기 신고하기'), findsOneWidget);
+    await tester.tap(find.text('night_neon님 차단하기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '차단하기'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ContentDetailScreen), findsNothing);
+    expect(find.text('아래 화면'), findsOneWidget);
+  });
+
+  testWidgets('내 이야기에는 ⋯(신고·차단)가 없다', (tester) async {
+    final story = _story('s1', DateTime(2026, 11, 20), track: _track);
+    await _pump(tester, [story], story, me: 'night_neon');
+
+    expect(find.byTooltip('더 보기'), findsNothing);
   });
 }

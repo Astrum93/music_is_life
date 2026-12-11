@@ -398,3 +398,55 @@ describe('usernames', () => {
     await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새이름' }));
   });
 });
+
+describe('차단 · 신고', () => {
+  const report = (reporter, extra = {}) => ({
+    reporterUid: reporter,
+    target: 'story',
+    targetId: 'post1',
+    targetUid: ALICE,
+    reason: 'spam',
+    detail: '',
+    createdAt: serverTimestamp(),
+    status: 'open',
+    ...extra,
+  });
+  const reportDoc = (db, reporter, target = 'story', id = 'post1') =>
+    doc(db, 'reports', `${reporter}_${target}_${id}`);
+
+  test('차단 목록은 내 UserPrivate에 쓰고, 나만 읽는다', async () => {
+    await assertSucceeds(setDoc(doc(as(BOB), 'UserPrivate', BOB),
+      { blockedUsers: { [ALICE]: serverTimestamp() } }, { merge: true }));
+    await assertFails(getDoc(doc(as(ALICE), 'UserPrivate', BOB)));
+  });
+
+  test('신고: 내 이름으로 정해진 ID에만 남기고, 다시 신고하면 덮어쓴다', async () => {
+    const db = as(BOB);
+    await assertSucceeds(setDoc(reportDoc(db, BOB), report(BOB)));
+    await assertSucceeds(setDoc(reportDoc(db, BOB), report(BOB, { reason: 'abuse' })));
+  });
+
+  test('신고: 다른 사람 이름이나 다른 ID로는 남길 수 없다', async () => {
+    const db = as(BOB);
+    await assertFails(setDoc(reportDoc(db, EVE), report(EVE)));
+    await assertFails(setDoc(doc(db, 'reports', 'any-id'), report(BOB)));
+    await assertFails(setDoc(reportDoc(db, BOB, 'story', 'other'), report(BOB)));
+  });
+
+  test('신고: 정해진 사유·상태만, 다른 필드는 넣을 수 없다', async () => {
+    const db = as(BOB);
+    await assertFails(setDoc(reportDoc(db, BOB), report(BOB, { reason: 'boring' })));
+    await assertFails(setDoc(reportDoc(db, BOB), report(BOB, { status: 'done' })));
+    await assertFails(setDoc(reportDoc(db, BOB), report(BOB, { extra: 1 })));
+    await assertFails(setDoc(reportDoc(db, BOB), report(BOB, { detail: 'x'.repeat(301) })));
+  });
+
+  test('신고는 신고한 사람만 읽고 지운다 (신고당한 사람은 못 읽는다)', async () => {
+    await assertSucceeds(setDoc(reportDoc(as(BOB), BOB), report(BOB)));
+    await assertFails(getDoc(reportDoc(as(ALICE), BOB)));
+    await assertFails(getDocs(collection(as(ALICE), 'reports')));
+    await assertSucceeds(getDocs(query(collection(as(BOB), 'reports'), where('reporterUid', '==', BOB))));
+    await assertFails(deleteDoc(reportDoc(as(ALICE), BOB)));
+    await assertSucceeds(deleteDoc(reportDoc(as(BOB), BOB)));
+  });
+});
