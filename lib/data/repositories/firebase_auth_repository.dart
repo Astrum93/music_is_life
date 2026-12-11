@@ -135,6 +135,63 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<void>> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _useKoreanEmailTemplate();
+      await _auth.sendPasswordResetEmail(email: email.trim());
+      return const Success(null);
+    } on FirebaseAuthException catch (e) {
+      // 가입하지 않은 메일도 보낸 것처럼 답한다. (메일 존재 여부를 알려 주지 않는다)
+      if (e.code == 'user-not-found') return const Success(null);
+      return Failed(_mapAuthException(e));
+    } catch (e) {
+      return Failed(UnknownFailure('메일을 보내지 못했습니다.', e));
+    }
+  }
+
+  /// 재설정 메일을 한국어 템플릿으로 보낸다. 언어를 못 정해도 메일은 보낸다.
+  Future<void> _useKoreanEmailTemplate() async {
+    try {
+      await _auth.setLanguageCode('ko');
+    } catch (_) {}
+  }
+
+  @override
+  Future<Result<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+    }
+    try {
+      // 비밀번호 변경도 최근에 로그인한 사람만 할 수 있어서, 현재 비밀번호로 다시 확인한다.
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: currentPassword),
+      );
+    } on FirebaseAuthException catch (e) {
+      return Failed(switch (e.code) {
+        'wrong-password' ||
+        'invalid-credential' =>
+          AuthFailure('현재 비밀번호가 올바르지 않습니다.', code: e.code),
+        _ => _mapAuthException(e),
+      });
+    } catch (e) {
+      return Failed(UnknownFailure('본인 확인 중 알 수 없는 오류가 발생했습니다.', e));
+    }
+    try {
+      await user.updatePassword(newPassword);
+      return const Success(null);
+    } on FirebaseAuthException catch (e) {
+      return Failed(_mapAuthException(e));
+    } catch (e) {
+      return Failed(UnknownFailure('비밀번호를 바꾸지 못했습니다.', e));
+    }
+  }
+
+  @override
   Future<Result<void>> deleteAccount({required String password}) async {
     final user = _auth.currentUser;
     final email = user?.email;

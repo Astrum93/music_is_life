@@ -18,6 +18,8 @@ class LogInScreen extends StatefulWidget {
 class _LogInScreenState extends State<LogInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordFocus = FocusNode();
+  // 비밀번호 찾기로 갈 때 입력해 둔 메일을 넘겨 주려고 들고 있는다.
+  final _email = TextEditingController();
   var _obscure = true;
 
   // 처음에는 입력 중에 오류를 띄우지 않고, 한 번 제출한 뒤부터 바로바로 알려준다.
@@ -48,6 +50,7 @@ class _LogInScreenState extends State<LogInScreen> {
   @override
   void dispose() {
     _passwordFocus.dispose();
+    _email.dispose();
     super.dispose();
   }
 
@@ -65,6 +68,7 @@ class _LogInScreenState extends State<LogInScreen> {
             children: [
               const AuthFieldLabel('이메일'),
               TextFormField(
+                controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
@@ -95,7 +99,17 @@ class _LogInScreenState extends State<LogInScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => Get.toNamed(Routes.passwordReset,
+                arguments: _email.text.trim()),
+            child: Text('비밀번호를 잊으셨나요?',
+                style: context.textStyles.labelLarge
+                    ?.copyWith(color: context.colors.textSecondary)),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.m),
         Obx(() => AuthSubmitButton(
               label: '로그인',
               loading: _controller.isLoading.value,

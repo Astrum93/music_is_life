@@ -11,6 +11,16 @@ import 'package:music_is_life/presentation/core/controllers/session_controller.d
 import 'package:music_is_life/routing/app_routes.dart';
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<Result<void>> sendPasswordResetEmail({required String email}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> changePassword(
+          {required String currentPassword,
+          required String newPassword}) async =>
+      const Success(null);
+
   final changes = StreamController<AuthUser?>.broadcast();
   AuthUser? user = const AuthUser(uid: 'me');
 

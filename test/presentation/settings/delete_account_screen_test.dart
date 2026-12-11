@@ -11,6 +11,16 @@ import 'package:music_is_life/presentation/settings/widgets/delete_account_scree
 import 'package:music_is_life/routing/app_routes.dart';
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<Result<void>> sendPasswordResetEmail({required String email}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> changePassword(
+          {required String currentPassword,
+          required String newPassword}) async =>
+      const Success(null);
+
   Result<void> deleteResult = const Success(null);
   String? deletedWith;
 

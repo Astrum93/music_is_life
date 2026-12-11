@@ -7,6 +7,7 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
+import 'package:music_is_life/presentation/settings/widgets/change_password_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/legal_document_screen.dart';
 
@@ -32,11 +33,15 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     const ScreenTopBar(title: '설정'),
                     const _SectionLabel('계정'),
-                    const _Section(children: [
-                      _SettingsTile.soon(
+                    _Section(children: [
+                      const _SettingsTile.soon(
                           icon: Icons.badge_outlined, label: '닉네임 변경'),
-                      _SettingsTile.soon(
-                          icon: Icons.lock_outline_rounded, label: '비밀번호 변경'),
+                      _SettingsTile(
+                        icon: Icons.lock_outline_rounded,
+                        label: '비밀번호 변경',
+                        onTap: () =>
+                            _open(context, const ChangePasswordScreen()),
+                      ),
                     ]),
                     // 음악(Spotify 연결 관리)은 음악 검색·재생 서비스를 다시 정할 때까지 숨겨 둔다.
                     const _SectionLabel('알림'),

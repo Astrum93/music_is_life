@@ -45,6 +45,18 @@ class SessionController extends GetxController {
   /// 로그아웃한다. 화면 이동(웰컴)은 부르는 쪽이 한다.
   Future<Result<void>> logout() => _endSession(() => _authRepository.signOut());
 
+  /// 비밀번호 재설정 메일을 보낸다. (로그인 전 비밀번호 찾기, 설정의 비밀번호 변경에서 쓴다)
+  Future<Result<void>> sendPasswordResetEmail(String email) =>
+      _authRepository.sendPasswordResetEmail(email: email);
+
+  /// 현재 비밀번호를 확인하고 새 비밀번호로 바꾼다. 로그인은 그대로 유지된다.
+  Future<Result<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      _authRepository.changePassword(
+          currentPassword: currentPassword, newPassword: newPassword);
+
   /// 회원 탈퇴: 비밀번호로 본인을 확인하고 내 데이터와 계정을 지운다. 화면 이동은 부르는 쪽이 한다.
   Future<Result<void>> deleteAccount({required String password}) =>
       _endSession(() => _authRepository.deleteAccount(password: password));

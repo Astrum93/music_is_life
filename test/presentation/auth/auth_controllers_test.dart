@@ -10,6 +10,16 @@ import 'package:music_is_life/presentation/auth/join/controllers/join_controller
 import 'package:music_is_life/presentation/auth/login/controllers/login_controller.dart';
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<Result<void>> sendPasswordResetEmail({required String email}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> changePassword(
+          {required String currentPassword,
+          required String newPassword}) async =>
+      const Success(null);
+
   Completer<Result<AuthUser>>? pending;
   SignUpParams? lastSignUp;
   ({String email, String password})? lastSignIn;

@@ -180,6 +180,59 @@ void main() {
     expect(repository.currentUser, isNull);
   });
 
+  group('비밀번호', () {
+    setUp(() {
+      auth = MockFirebaseAuth(
+          mockUser: MockUser(uid: 'me', email: 'me@example.com'),
+          signedIn: true);
+      repository = FirebaseAuthRepository(auth, firestore);
+    });
+
+    test('재설정 메일을 보낸다', () async {
+      final result =
+          await repository.sendPasswordResetEmail(email: ' me@example.com ');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('가입하지 않은 메일이어도 보낸 것처럼 성공을 돌려준다', () async {
+      whenCalling(Invocation.method(#sendPasswordResetEmail, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'user-not-found'));
+
+      final result =
+          await repository.sendPasswordResetEmail(email: 'nobody@example.com');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('메일 형식이 틀리면 AuthFailure를 돌려준다', () async {
+      whenCalling(Invocation.method(#sendPasswordResetEmail, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'invalid-email'));
+
+      final result = await repository.sendPasswordResetEmail(email: 'x');
+      expect((result as Failed).failure, isA<AuthFailure>());
+    });
+
+    test('현재 비밀번호가 맞으면 새 비밀번호로 바꾼다', () async {
+      final result = await repository.changePassword(
+          currentPassword: 'old123', newPassword: 'new123');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('현재 비밀번호가 틀리면 바꾸지 않고 알려 준다', () async {
+      whenCalling(Invocation.method(#reauthenticateWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(FirebaseAuthException(code: 'invalid-credential'));
+      whenCalling(Invocation.method(#updatePassword, null))
+          .on(auth.currentUser!)
+          .thenThrow(FirebaseAuthException(code: 'should-not-be-called'));
+
+      final result = await repository.changePassword(
+          currentPassword: 'wrong1', newPassword: 'new123');
+      expect((result as Failed).failure.message, '현재 비밀번호가 올바르지 않습니다.');
+    });
+  });
+
   group('deleteAccount', () {
     late MockUser me;
 

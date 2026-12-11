@@ -6,9 +6,12 @@ abstract final class Routes {
   static const welcome = '/welcome';
   static const login = '/login';
   static const join = '/join';
+
+  /// 비밀번호 찾기. arguments로 미리 채울 메일(String)을 받는다.
+  static const passwordReset = '/password-reset';
   static const home = '/home';
   static const createChat = '/create-chat';
 
   /// 로그인하지 않아도 있는 화면. 이 밖의 화면은 로그인이 필요하다.
-  static const signedOut = {welcome, login, join};
+  static const signedOut = {welcome, login, join, passwordReset};
 }
