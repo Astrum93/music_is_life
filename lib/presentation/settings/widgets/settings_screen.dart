@@ -61,8 +61,7 @@ class SettingsScreen extends StatelessWidget {
                         label: '차단한 사용자',
                         onTap: () => _open(context, const BlockedUsersScreen()),
                       ),
-                      const _SettingsTile.soon(
-                          icon: Icons.campaign_outlined, label: '마케팅 정보 수신 동의'),
+                      // 마케팅 정보 수신 동의는 마케팅 메일·푸시를 보내게 되면 그때 넣는다.
                     ]),
                     const _SectionLabel('지원'),
                     _Section(children: [
@@ -71,9 +70,7 @@ class SettingsScreen extends StatelessWidget {
                         label: '문의하기',
                         onTap: () => showContactSheet(context),
                       ),
-                      const _SettingsTile.soon(
-                          icon: Icons.cleaning_services_outlined,
-                          label: '캐시 비우기'),
+                      // 캐시 비우기는 기기에 따로 쌓는 캐시(이미지·곡 저장)가 없어 두지 않는다.
                     ]),
                     const _SectionLabel('정보'),
                     _Section(children: [
