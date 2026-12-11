@@ -9,7 +9,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart&logoColor=white)
-![Version](https://img.shields.io/badge/version-v2.2.0-6C47FF)
+![Version](https://img.shields.io/badge/version-v2.3.0-6C47FF)
 ![Platform](https://img.shields.io/badge/platform-Android%20·%20iOS-3FB950)
 ![Firebase](https://img.shields.io/badge/backend-Firebase-F57C00?logo=firebase&logoColor=white)
 
