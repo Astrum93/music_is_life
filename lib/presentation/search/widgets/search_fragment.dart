@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -287,13 +288,16 @@ class UserResultCard extends StatelessWidget {
                   if (showFollow) FollowButton(uid: user.uid),
                 ],
               ),
-              const SizedBox(height: 10),
-              LifeSpectrum(
-                colors: stories.map(spectrumColorOf).toList(),
-                height: 10,
-                radius: 4,
-                semanticLabel: '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
-              ),
+              // 레코드 공개 범위에 따라 스펙트럼을 가린다.
+              if (canSeeRecordOf(user)) ...[
+                const SizedBox(height: 10),
+                LifeSpectrum(
+                  colors: stories.map(spectrumColorOf).toList(),
+                  height: 10,
+                  radius: 4,
+                  semanticLabel: '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
+                ),
+              ],
             ],
           ),
         ),

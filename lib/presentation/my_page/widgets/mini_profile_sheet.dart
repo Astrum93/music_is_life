@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
@@ -222,7 +223,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(fontSize: 14)),
                   ],
-                  if (count > 0) ...[
+                  if (count > 0 && canSeeRecordOf(profile)) ...[
                     const SizedBox(height: 14),
                     LifeSpectrum(
                       colors: [for (final s in stories) spectrumColorOf(s)],

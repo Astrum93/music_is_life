@@ -82,6 +82,14 @@ class FirebaseProfileRepository implements ProfileRepository {
       '나의 취향을 저장하지 못했습니다.',
       () => _doc(uid).update(profileTasteToFirestore(taste)));
 
+  @override
+  Future<Result<void>> updateRecordVisibility(
+          String uid, RecordVisibility visibility) =>
+      _guard(
+          '공개 범위를 저장하지 못했습니다.',
+          () => _doc(uid)
+              .update({UserInfoFields.recordVisibility: visibility.code}));
+
   Future<Result<void>> _guard(
       String message, Future<void> Function() body) async {
     try {

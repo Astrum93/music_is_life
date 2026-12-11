@@ -88,6 +88,11 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<void>> updateTaste(String uid, ProfileTaste taste) =>
       throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateRecordVisibility(
+          String uid, RecordVisibility visibility) async =>
+      const Success(null);
 }
 
 class _FakeFriendsRepository implements FriendsRepository {

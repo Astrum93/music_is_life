@@ -33,7 +33,12 @@ class RecordCard extends StatelessWidget {
     this.volumes = const [],
     this.onOpenVolume,
     this.shortcuts,
+    this.hiddenNotice,
   });
+
+  /// 레코드 공개 범위 때문에 볼 수 없을 때 스펙트럼·디스코그래피 자리에 두는 안내.
+  /// null이면 레코드를 그대로 보여 준다.
+  final Widget? hiddenNotice;
 
   /// [이야기 쓰기] 위에 두는 바로가기 줄 (내 레코드에만)
   final Widget? shortcuts;
@@ -130,14 +135,16 @@ class RecordCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                LifeSpectrum(
-                  colors: colors,
-                  height: 18,
-                  radius: AppRadius.xs,
-                  emptyColor: w.withValues(alpha: 0.12),
-                  semanticLabel: '$volumeNumber집 스펙트럼',
-                ),
+                if (hiddenNotice == null) ...[
+                  const SizedBox(height: 12),
+                  LifeSpectrum(
+                    colors: colors,
+                    height: 18,
+                    radius: AppRadius.xs,
+                    emptyColor: w.withValues(alpha: 0.12),
+                    semanticLabel: '$volumeNumber집 스펙트럼',
+                  ),
+                ],
               ],
             ),
           ),
@@ -176,64 +183,70 @@ class RecordCard extends StatelessWidget {
                     if (!profile.taste.isEmpty)
                       (isMine ? '나의 취향' : '취향', 'TASTE'),
                     (isMine ? '나의 기록' : '기록', 'RECORD'),
-                    if (volumes.isNotEmpty) ('디스코그래피', 'DISCOGRAPHY'),
+                    if (volumes.isNotEmpty && hiddenNotice == null)
+                      ('디스코그래피', 'DISCOGRAPHY'),
                   ],
                   pages: [
                     if (!profile.taste.isEmpty)
                       _TasteCard(taste: profile.taste),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '$volumeNumber집 LIFE SPECTRUM',
-                              style: AppTypography.display(
-                                  size: 12,
-                                  weight: FontWeight.w700,
-                                  color: muted),
-                            ),
-                            Text('하루 = 한 줄', style: small),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          v == null
-                              ? '첫 이야기를 남기면 스펙트럼이 시작돼요'
-                              : days == 0
-                                  ? '${v.volume}집이 시작됐어요'
-                                  : '올해 ${formatCount(days)}일을 기록했어요',
-                          style: t.titleLarge?.copyWith(fontSize: 20, color: w),
-                        ),
-                        const SizedBox(height: AppSpacing.m),
-                        LifeSpectrum(
-                          colors: colors,
-                          height: 84,
-                          emptyColor: w.withValues(alpha: 0.08),
-                          semanticLabel: '$volumeNumber집에 기록한 $days일로 그린 스펙트럼',
-                        ),
-                        if (v != null) ...[
-                          const SizedBox(height: 6),
+                    if (hiddenNotice case final notice?)
+                      notice
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                '${v.start.year}년 · ${v.volume}집',
-                                style: small,
+                                '$volumeNumber집 LIFE SPECTRUM',
+                                style: AppTypography.display(
+                                    size: 12,
+                                    weight: FontWeight.w700,
+                                    color: muted),
                               ),
-                              Text('${formatCount(v.daysLeft(now))}일 남음',
-                                  style: small),
+                              Text('하루 = 한 줄', style: small),
                             ],
                           ),
+                          const SizedBox(height: 4),
+                          Text(
+                            v == null
+                                ? '첫 이야기를 남기면 스펙트럼이 시작돼요'
+                                : days == 0
+                                    ? '${v.volume}집이 시작됐어요'
+                                    : '올해 ${formatCount(days)}일을 기록했어요',
+                            style:
+                                t.titleLarge?.copyWith(fontSize: 20, color: w),
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          LifeSpectrum(
+                            colors: colors,
+                            height: 84,
+                            emptyColor: w.withValues(alpha: 0.08),
+                            semanticLabel:
+                                '$volumeNumber집에 기록한 $days일로 그린 스펙트럼',
+                          ),
+                          if (v != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '${v.start.year}년 · ${v.volume}집',
+                                  style: small,
+                                ),
+                                Text('${formatCount(v.daysLeft(now))}일 남음',
+                                    style: small),
+                              ],
+                            ),
+                          ],
+                          if (isMine) ...[
+                            const SizedBox(height: 18),
+                            _TitleTrack(days: days),
+                          ],
                         ],
-                        if (isMine) ...[
-                          const SizedBox(height: 18),
-                          _TitleTrack(days: days),
-                        ],
-                      ],
-                    ),
-                    if (volumes.isNotEmpty)
+                      ),
+                    if (volumes.isNotEmpty && hiddenNotice == null)
                       DiscographyGrid(
                         volumes: volumes,
                         now: now,
@@ -1130,6 +1143,61 @@ class _VolumeTile extends StatelessWidget {
                     color: c.onInverseSurfaceMuted)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 레코드 공개 범위 때문에 볼 수 없는 레코드 자리에 두는 안내 (검정 레코드 영역 안)
+class RecordHiddenNotice extends StatelessWidget {
+  const RecordHiddenNotice({
+    super.key,
+    required this.visibility,
+    required this.userName,
+    this.follow,
+  });
+
+  final RecordVisibility visibility;
+  final String userName;
+
+  /// 팔로워만 볼 수 있을 때 두는 팔로우 버튼
+  final Widget? follow;
+
+  static String titleOf(RecordVisibility v) =>
+      v == RecordVisibility.onlyMe ? '비공개 레코드예요' : '팔로워에게만 보이는 레코드예요';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final followersOnly = visibility == RecordVisibility.followers;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        children: [
+          Icon(
+            followersOnly ? Icons.group_outlined : Icons.lock_outline_rounded,
+            size: 28,
+            color: c.onInverseSurfaceMuted,
+          ),
+          const SizedBox(height: 12),
+          Text(titleOf(visibility),
+              style: t.titleMedium?.copyWith(
+                  color: c.onInverseSurface, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(
+            followersOnly
+                ? '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.'
+                : '$userName님이 레코드를 혼자 보고 있어요.\n피드에 올린 이야기는 볼 수 있어요.',
+            textAlign: TextAlign.center,
+            style: t.bodyMedium
+                ?.copyWith(color: c.onInverseSurfaceMuted, height: 1.5),
+          ),
+          if (follow case final follow?) ...[
+            const SizedBox(height: 14),
+            follow,
+          ],
+        ],
       ),
     );
   }

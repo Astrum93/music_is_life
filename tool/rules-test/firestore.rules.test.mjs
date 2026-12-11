@@ -404,6 +404,16 @@ describe('usernames', () => {
   });
 });
 
+describe('레코드 공개 범위', () => {
+  test('내 레코드 공개 범위를 정해진 값으로만 바꿀 수 있다', async () => {
+    for (const v of ['followers', 'onlyMe', 'everyone']) {
+      await assertSucceeds(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVisibility: v }));
+    }
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVisibility: 'friends' }));
+    await assertFails(updateDoc(doc(as(BOB), 'users', ALICE), { recordVisibility: 'onlyMe' }));
+  });
+});
+
 describe('닉네임 변경', () => {
   // 앱(FirebaseNameRepository.changeName)과 같은 순서: 새 이름 선점 + 프로필 + 예전 이름 비우기
   const rename = (uid, oldName, newName, { releaseOld = true, claim = true, stamp = true } = {}) => {

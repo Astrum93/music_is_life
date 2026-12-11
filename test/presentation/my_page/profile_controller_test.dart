@@ -44,6 +44,11 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<void>> updateTaste(String uid, ProfileTaste taste) =>
       _record('taste:$uid:${taste.genres.join(',')}');
+
+  @override
+  Future<Result<void>> updateRecordVisibility(
+          String uid, RecordVisibility visibility) =>
+      _record('visibility:$uid:${visibility.code}');
 }
 
 void main() {

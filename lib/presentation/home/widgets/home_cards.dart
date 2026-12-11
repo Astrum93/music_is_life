@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -204,28 +205,31 @@ class MilestoneCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 14),
-          LifeSpectrum(
-            colors: colors,
-            height: 34,
-            radius: 8,
-            semanticLabel:
-                '${content.authorName}님의 ${formatCount(milestone.index)}개 기록으로 그린 스펙트럼',
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('DAY 1',
-                  style: t.labelSmall?.copyWith(
-                      color: c.onInverseSurfaceMuted,
-                      fontWeight: FontWeight.w400)),
-              Text('오늘',
-                  style: t.labelSmall?.copyWith(
-                      color: c.onInverseSurfaceMuted,
-                      fontWeight: FontWeight.w400)),
-            ],
-          ),
+          // 레코드를 볼 수 없는 사람이면 스펙트럼 대신 기념 문구만 남긴다.
+          if (canSeeRecordOf(author)) ...[
+            const SizedBox(height: 14),
+            LifeSpectrum(
+              colors: colors,
+              height: 34,
+              radius: 8,
+              semanticLabel:
+                  '${content.authorName}님의 ${formatCount(milestone.index)}개 기록으로 그린 스펙트럼',
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('DAY 1',
+                    style: t.labelSmall?.copyWith(
+                        color: c.onInverseSurfaceMuted,
+                        fontWeight: FontWeight.w400)),
+                Text('오늘',
+                    style: t.labelSmall?.copyWith(
+                        color: c.onInverseSurfaceMuted,
+                        fontWeight: FontWeight.w400)),
+              ],
+            ),
+          ],
         ],
       ),
     );

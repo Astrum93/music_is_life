@@ -23,4 +23,8 @@ abstract interface class ProfileRepository {
 
   /// 나의 취향(장르·분위기·듣는 시간·아티스트)을 통째로 바꾼다.
   Future<Result<void>> updateTaste(String uid, ProfileTaste taste);
+
+  /// 레코드 공개 범위를 바꾼다.
+  Future<Result<void>> updateRecordVisibility(
+      String uid, RecordVisibility visibility);
 }

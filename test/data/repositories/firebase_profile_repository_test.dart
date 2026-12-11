@@ -98,6 +98,15 @@ void main() {
       expect(doc.data()!['userProfileInfo'], '새 소개');
     });
 
+    test('updateRecordVisibility는 공개 범위를 저장하고 다시 읽는다', () async {
+      await repository.updateRecordVisibility(uid, RecordVisibility.onlyMe);
+
+      final doc = await firestore.collection('users').doc(uid).get();
+      expect(doc.data()!['recordVisibility'], 'onlyMe');
+      final profile = await repository.watchProfile(uid).first;
+      expect(profile?.recordVisibility, RecordVisibility.onlyMe);
+    });
+
     test('updateTrack은 대표곡 필드 4개를 저장한다', () async {
       await repository.updateTrack(
         uid,

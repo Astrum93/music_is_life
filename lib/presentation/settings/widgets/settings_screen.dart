@@ -10,6 +10,7 @@ import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
 import 'package:music_is_life/presentation/settings/widgets/blocked_users_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/change_name_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/change_password_screen.dart';
+import 'package:music_is_life/presentation/settings/widgets/record_visibility_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/contact_sheet.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/legal_document_screen.dart';
@@ -58,8 +59,12 @@ class SettingsScreen extends StatelessWidget {
                     ]),
                     const _SectionLabel('개인정보'),
                     _Section(children: [
-                      const _SettingsTile.soon(
-                          icon: Icons.visibility_outlined, label: '레코드 공개 범위'),
+                      _SettingsTile(
+                        icon: Icons.visibility_outlined,
+                        label: '레코드 공개 범위',
+                        onTap: () =>
+                            _open(context, const RecordVisibilityScreen()),
+                      ),
                       _SettingsTile(
                         icon: Icons.block_rounded,
                         label: '차단한 사용자',

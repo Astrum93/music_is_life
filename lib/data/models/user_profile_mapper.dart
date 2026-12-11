@@ -21,6 +21,7 @@ abstract final class UserInfoFields {
   static const recordDays = 'recordDays';
   static const lastRecordAt = 'lastRecordAt';
   static const nameChangedAt = 'nameChangedAt';
+  static const recordVisibility = 'recordVisibility';
   static const tasteGenres = 'tasteGenres';
   static const tasteMoods = 'tasteMoods';
   static const tasteListenTimes = 'tasteListenTimes';
@@ -88,6 +89,8 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
           )
         : null,
     taste: profileTasteFromFirestore(data),
+    recordVisibility:
+        RecordVisibility.fromCode(data[UserInfoFields.recordVisibility]),
   );
 }
 

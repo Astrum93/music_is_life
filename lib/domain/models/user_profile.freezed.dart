@@ -47,6 +47,9 @@ mixin _$UserProfile {
   /// 나의 취향: 장르·분위기·듣는 시간·좋아하는 아티스트
   ProfileTaste get taste;
 
+  /// 레코드(스펙트럼·디스코그래피·타임라인)를 볼 수 있는 사람
+  RecordVisibility get recordVisibility;
+
   /// Create a copy of UserProfile
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -78,7 +81,9 @@ mixin _$UserProfile {
                 other.nameChangedAt == nameChangedAt) &&
             (identical(other.track, track) || other.track == track) &&
             (identical(other.avatar, avatar) || other.avatar == avatar) &&
-            (identical(other.taste, taste) || other.taste == taste));
+            (identical(other.taste, taste) || other.taste == taste) &&
+            (identical(other.recordVisibility, recordVisibility) ||
+                other.recordVisibility == recordVisibility));
   }
 
   @override
@@ -95,11 +100,12 @@ mixin _$UserProfile {
       nameChangedAt,
       track,
       avatar,
-      taste);
+      taste,
+      recordVisibility);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, nameChangedAt: $nameChangedAt, track: $track, avatar: $avatar, taste: $taste)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, nameChangedAt: $nameChangedAt, track: $track, avatar: $avatar, taste: $taste, recordVisibility: $recordVisibility)';
   }
 }
 
@@ -121,7 +127,8 @@ abstract mixin class $UserProfileCopyWith<$Res> {
       DateTime? nameChangedAt,
       ProfileTrack? track,
       ProfileTrack? avatar,
-      ProfileTaste taste});
+      ProfileTaste taste,
+      RecordVisibility recordVisibility});
 
   $ProfileTrackCopyWith<$Res>? get track;
   $ProfileTrackCopyWith<$Res>? get avatar;
@@ -152,6 +159,7 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
     Object? track = freezed,
     Object? avatar = freezed,
     Object? taste = null,
+    Object? recordVisibility = null,
   }) {
     return _then(_self.copyWith(
       uid: null == uid
@@ -202,6 +210,10 @@ class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
           ? _self.taste
           : taste // ignore: cast_nullable_to_non_nullable
               as ProfileTaste,
+      recordVisibility: null == recordVisibility
+          ? _self.recordVisibility
+          : recordVisibility // ignore: cast_nullable_to_non_nullable
+              as RecordVisibility,
     ));
   }
 
@@ -349,7 +361,8 @@ extension UserProfilePatterns on UserProfile {
             DateTime? nameChangedAt,
             ProfileTrack? track,
             ProfileTrack? avatar,
-            ProfileTaste taste)?
+            ProfileTaste taste,
+            RecordVisibility recordVisibility)?
         $default, {
     required TResult orElse(),
   }) {
@@ -368,7 +381,8 @@ extension UserProfilePatterns on UserProfile {
             _that.nameChangedAt,
             _that.track,
             _that.avatar,
-            _that.taste);
+            _that.taste,
+            _that.recordVisibility);
       case _:
         return orElse();
     }
@@ -401,7 +415,8 @@ extension UserProfilePatterns on UserProfile {
             DateTime? nameChangedAt,
             ProfileTrack? track,
             ProfileTrack? avatar,
-            ProfileTaste taste)
+            ProfileTaste taste,
+            RecordVisibility recordVisibility)
         $default,
   ) {
     final _that = this;
@@ -419,7 +434,8 @@ extension UserProfilePatterns on UserProfile {
             _that.nameChangedAt,
             _that.track,
             _that.avatar,
-            _that.taste);
+            _that.taste,
+            _that.recordVisibility);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -451,7 +467,8 @@ extension UserProfilePatterns on UserProfile {
             DateTime? nameChangedAt,
             ProfileTrack? track,
             ProfileTrack? avatar,
-            ProfileTaste taste)?
+            ProfileTaste taste,
+            RecordVisibility recordVisibility)?
         $default,
   ) {
     final _that = this;
@@ -469,7 +486,8 @@ extension UserProfilePatterns on UserProfile {
             _that.nameChangedAt,
             _that.track,
             _that.avatar,
-            _that.taste);
+            _that.taste,
+            _that.recordVisibility);
       case _:
         return null;
     }
@@ -491,7 +509,8 @@ class _UserProfile implements UserProfile {
       this.nameChangedAt,
       this.track,
       this.avatar,
-      this.taste = const ProfileTaste()});
+      this.taste = const ProfileTaste(),
+      this.recordVisibility = RecordVisibility.everyone});
 
   @override
   final String uid;
@@ -543,6 +562,11 @@ class _UserProfile implements UserProfile {
   @JsonKey()
   final ProfileTaste taste;
 
+  /// 레코드(스펙트럼·디스코그래피·타임라인)를 볼 수 있는 사람
+  @override
+  @JsonKey()
+  final RecordVisibility recordVisibility;
+
   /// Create a copy of UserProfile
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -575,7 +599,9 @@ class _UserProfile implements UserProfile {
                 other.nameChangedAt == nameChangedAt) &&
             (identical(other.track, track) || other.track == track) &&
             (identical(other.avatar, avatar) || other.avatar == avatar) &&
-            (identical(other.taste, taste) || other.taste == taste));
+            (identical(other.taste, taste) || other.taste == taste) &&
+            (identical(other.recordVisibility, recordVisibility) ||
+                other.recordVisibility == recordVisibility));
   }
 
   @override
@@ -592,11 +618,12 @@ class _UserProfile implements UserProfile {
       nameChangedAt,
       track,
       avatar,
-      taste);
+      taste,
+      recordVisibility);
 
   @override
   String toString() {
-    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, nameChangedAt: $nameChangedAt, track: $track, avatar: $avatar, taste: $taste)';
+    return 'UserProfile(uid: $uid, userName: $userName, introduction: $introduction, storyCount: $storyCount, firstStoryAt: $firstStoryAt, recordVolume: $recordVolume, recordDays: $recordDays, lastRecordAt: $lastRecordAt, nameChangedAt: $nameChangedAt, track: $track, avatar: $avatar, taste: $taste, recordVisibility: $recordVisibility)';
   }
 }
 
@@ -620,7 +647,8 @@ abstract mixin class _$UserProfileCopyWith<$Res>
       DateTime? nameChangedAt,
       ProfileTrack? track,
       ProfileTrack? avatar,
-      ProfileTaste taste});
+      ProfileTaste taste,
+      RecordVisibility recordVisibility});
 
   @override
   $ProfileTrackCopyWith<$Res>? get track;
@@ -654,6 +682,7 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
     Object? track = freezed,
     Object? avatar = freezed,
     Object? taste = null,
+    Object? recordVisibility = null,
   }) {
     return _then(_UserProfile(
       uid: null == uid
@@ -704,6 +733,10 @@ class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
           ? _self.taste
           : taste // ignore: cast_nullable_to_non_nullable
               as ProfileTaste,
+      recordVisibility: null == recordVisibility
+          ? _self.recordVisibility
+          : recordVisibility // ignore: cast_nullable_to_non_nullable
+              as RecordVisibility,
     ));
   }
 

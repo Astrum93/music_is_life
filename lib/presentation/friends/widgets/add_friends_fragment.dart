@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -240,7 +241,7 @@ class FriendCandidateCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (count > 0) ...[
+                  if (count > 0 && canSeeRecordOf(profile)) ...[
                     const SizedBox(height: 10),
                     LifeSpectrum(
                       colors: [for (final s in stories) spectrumColorOf(s)],
