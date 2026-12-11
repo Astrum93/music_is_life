@@ -8,4 +8,7 @@ abstract final class Routes {
   static const join = '/join';
   static const home = '/home';
   static const createChat = '/create-chat';
+
+  /// 로그인하지 않아도 있는 화면. 이 밖의 화면은 로그인이 필요하다.
+  static const signedOut = {welcome, login, join};
 }
