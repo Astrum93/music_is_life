@@ -8,6 +8,7 @@ import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/settings/legal/legal_documents.dart';
 import 'package:music_is_life/presentation/settings/widgets/blocked_users_screen.dart';
+import 'package:music_is_life/presentation/settings/widgets/change_name_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/change_password_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/contact_sheet.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
@@ -36,8 +37,11 @@ class SettingsScreen extends StatelessWidget {
                     const ScreenTopBar(title: '설정'),
                     const _SectionLabel('계정'),
                     _Section(children: [
-                      const _SettingsTile.soon(
-                          icon: Icons.badge_outlined, label: '닉네임 변경'),
+                      _SettingsTile(
+                        icon: Icons.badge_outlined,
+                        label: '닉네임 변경',
+                        onTap: () => _open(context, const ChangeNameScreen()),
+                      ),
                       _SettingsTile(
                         icon: Icons.lock_outline_rounded,
                         label: '비밀번호 변경',

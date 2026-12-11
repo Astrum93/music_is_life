@@ -60,6 +60,18 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<Result<AuthUser>> signUp(SignUpParams params) async {
     final name = params.name.trim();
 
+    // 계정을 만들기 전에 이름부터 확인한다. (이미 쓰는 이름이면 계정을 만들었다 지우지 않게)
+    // 확인하지 못하면 그냥 넘어간다. 아래 트랜잭션이 한 번 더 막는다.
+    try {
+      final taken =
+          await _firestore.collection(_usernamesCollection).doc(name).get();
+      if (taken.exists) {
+        return const Failed(
+          AuthFailure('이미 사용 중인 이름입니다.', code: 'name-already-in-use'),
+        );
+      }
+    } catch (_) {}
+
     final User user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(

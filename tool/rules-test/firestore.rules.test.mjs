@@ -395,7 +395,65 @@ describe('usernames', () => {
       setDoc(doc(ctx.firestore(), 'UserInfo', EVE), { uid: EVE, userName: 'EVE😎', userProfileInfo: '' }));
     await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userProfileInfo: '안녕' }));
     await assertFails(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새 이름😎' }));
-    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새이름' }));
+  });
+
+  test('로그인하지 않아도 이름 하나가 쓰이는지는 확인할 수 있다 (가입 화면). 목록은 안 된다', async () => {
+    await assertSucceeds(getDoc(doc(anon(), 'usernames', 'alice')));
+    await assertSucceeds(getDoc(doc(anon(), 'usernames', 'nobody')));
+    await assertFails(getDocs(collection(anon(), 'usernames')));
+  });
+});
+
+describe('닉네임 변경', () => {
+  // 앱(FirebaseNameRepository.changeName)과 같은 순서: 새 이름 선점 + 프로필 + 예전 이름 비우기
+  const rename = (uid, oldName, newName, { releaseOld = true, claim = true, stamp = true } = {}) => {
+    const db = as(uid);
+    return runTransaction(db, async (tx) => {
+      if (claim) tx.set(doc(db, 'usernames', newName), { uid });
+      tx.update(doc(db, 'UserInfo', uid), {
+        userName: newName,
+        ...(stamp ? { nameChangedAt: serverTimestamp() } : {}),
+      });
+      if (releaseOld && oldName) tx.delete(doc(db, 'usernames', oldName));
+    });
+  };
+
+  test('새 이름을 선점하고 예전 이름을 비우며 바꿀 수 있다', async () => {
+    await assertSucceeds(rename(ALICE, 'alice', '앨리스'));
+  });
+
+  test('선점 없이 이름만 바꾸거나, 바꾼 때를 남기지 않거나, 예전 이름을 붙잡고 있으면 안 된다', async () => {
+    await assertFails(updateDoc(doc(as(BOB), 'UserInfo', BOB), { userName: '밥이' }));
+    await assertFails(rename(ALICE, 'alice', '앨리스', { claim: false }));
+    await assertFails(rename(ALICE, 'alice', '앨리스', { stamp: false }));
+    await assertFails(rename(ALICE, 'alice', '앨리스', { releaseOld: false }));
+  });
+
+  test('선점 문서가 없던 예전 이름(규칙 이전 가입)도 바꿀 수 있다', async () => {
+    await assertSucceeds(rename(BOB, null, '밥이'));
+  });
+
+  test('남이 쓰는 이름으로는 바꿀 수 없다', async () => {
+    await assertFails(rename(BOB, null, 'alice'));
+  });
+
+  test('30일이 지나지 않으면 다시 바꿀 수 없고, 지나면 바꿀 수 있다', async () => {
+    const setChangedAt = (daysAgo) => env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), 'UserInfo', ALICE),
+        { nameChangedAt: Timestamp.fromMillis(Date.now() - daysAgo * 86400000) }));
+    await setChangedAt(10);
+    await assertFails(rename(ALICE, 'alice', '앨리스'));
+    await setChangedAt(31);
+    await assertSucceeds(rename(ALICE, 'alice', '앨리스'));
+  });
+
+  test('이름을 그대로 두고 바꾼 때만 고칠 수 없다', async () => {
+    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { nameChangedAt: serverTimestamp() }));
+  });
+
+  test('내 이야기의 작성자 이름과 채팅방의 내 이름을 고칠 수 있다', async () => {
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { name: '앨리스' }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserChats', 'chat1'), { [`memberNames.${ALICE}`]: '앨리스' }));
   });
 });
 

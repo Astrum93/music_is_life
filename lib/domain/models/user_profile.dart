@@ -28,6 +28,9 @@ abstract class UserProfile with _$UserProfile {
     /// 마지막으로 이야기를 남긴 때 (같은 날인지 판단)
     DateTime? lastRecordAt,
 
+    /// 닉네임을 마지막으로 바꾼 때. 바꾼 적이 없으면 null. (30일에 한 번만 바꿀 수 있다)
+    DateTime? nameChangedAt,
+
     /// 프로필 대표곡(인생곡). 설정하지 않았으면 null.
     ProfileTrack? track,
 

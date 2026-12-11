@@ -469,7 +469,10 @@ class _SenderNameState extends State<_SenderName> {
     return StreamBuilder<UserProfile?>(
       stream: _profile,
       builder: (context, snapshot) => NameWithRecordBadge(
-        name: widget.name,
+        // 이름을 바꿨을 수 있으니 프로필 이름을 먼저 쓴다.
+        name: (snapshot.data?.userName ?? '').isNotEmpty
+            ? snapshot.data!.userName
+            : widget.name,
         title: snapshot.data.recordTitle(DateTime.now()),
         style: widget.style,
       ),

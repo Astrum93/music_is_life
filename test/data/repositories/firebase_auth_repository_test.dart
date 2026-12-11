@@ -145,6 +145,21 @@ void main() {
       expect(username.data(), {'uid': 'existing-uid'});
     });
 
+    test('이미 쓰는 이름이면 계정을 만들기 전에 멈춘다', () async {
+      await firestore
+          .collection('usernames')
+          .doc('뮤직러버')
+          .set({'uid': 'existing-uid'});
+      whenCalling(Invocation.method(#createUserWithEmailAndPassword, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'should-not-be-called'));
+
+      final result = await repository.signUp(params);
+
+      expect(((result as Failed).failure as AuthFailure).code,
+          'name-already-in-use');
+    });
+
     test('이미 가입된 메일이면 AuthFailure를 돌려주고 문서를 만들지 않는다', () async {
       whenCalling(Invocation.method(#createUserWithEmailAndPassword, null))
           .on(auth)
@@ -153,6 +168,8 @@ void main() {
       final result = await repository.signUp(params);
 
       expect((result as Failed).failure.message, '이미 가입된 메일입니다.');
+      expect(((result as Failed).failure as AuthFailure).code,
+          'email-already-in-use');
       final userInfo = await firestore.collection('UserInfo').get();
       expect(userInfo.docs, isEmpty);
     });

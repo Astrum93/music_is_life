@@ -20,6 +20,7 @@ abstract final class UserInfoFields {
   static const recordVolume = 'recordVolume';
   static const recordDays = 'recordDays';
   static const lastRecordAt = 'lastRecordAt';
+  static const nameChangedAt = 'nameChangedAt';
   static const tasteGenres = 'tasteGenres';
   static const tasteMoods = 'tasteMoods';
   static const tasteListenTimes = 'tasteListenTimes';
@@ -66,6 +67,9 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
         : 0,
     lastRecordAt: data[UserInfoFields.lastRecordAt] is Timestamp
         ? (data[UserInfoFields.lastRecordAt] as Timestamp).toDate()
+        : null,
+    nameChangedAt: data[UserInfoFields.nameChangedAt] is Timestamp
+        ? (data[UserInfoFields.nameChangedAt] as Timestamp).toDate()
         : null,
     track: trackId != null && trackName != null
         ? ProfileTrack(

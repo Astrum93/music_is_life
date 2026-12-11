@@ -74,7 +74,7 @@ service cloud.firestore {
     }
 
     // 공개 프로필에는 메일·전화번호를 담을 수 없다. (UserPrivate에 저장)
-    // 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자 (앱의 JoinController.namePattern과 같다)
+    // 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자 (앱의 name_field.dart namePattern과 같다)
     function isValidName(name) {
       return name is string && name.matches('^[가-힣a-zA-Z0-9]{2,15}$');
     }
@@ -92,9 +92,28 @@ service cloud.firestore {
         && request.resource.data.get('recordDays', 0) == 0;
       // 규칙이 생기기 전에 만든 이름(예: 이모지)도 프로필은 고칠 수 있게, 이름을 바꿀 때만 검사한다.
       allow update: if isMe(uid) && request.resource.data.uid == uid && hasNoPrivateFields()
-        && (request.resource.data.get('userName', '') == resource.data.get('userName', '')
-            || isValidName(request.resource.data.userName))
+        && (keepsName() || changesName())
         && storyRecordOk();
+
+      // 이름을 그대로 두면 이름 바꾼 때(nameChangedAt)도 그대로여야 한다.
+      function keepsName() {
+        return request.resource.data.get('userName', '') == resource.data.get('userName', '')
+          && request.resource.data.get('nameChangedAt', null) == resource.data.get('nameChangedAt', null);
+      }
+
+      // 닉네임 변경: 30일에 한 번, 새 이름 선점 문서를 같은 쓰기에서 내 것으로 만들고,
+      // 예전 이름 선점 문서(내 것이었다면)는 같은 쓰기에서 비운다.
+      function changesName() {
+        let newName = request.resource.data.userName;
+        let oldName = resource.data.get('userName', '');
+        let changedAt = resource.data.get('nameChangedAt', null);
+        let oldDoc = /databases/$(database)/documents/usernames/$(oldName);
+        return isValidName(newName)
+          && request.resource.data.get('nameChangedAt', null) == request.time
+          && (changedAt == null || request.time >= changedAt + duration.value(30, 'd'))
+          && getAfter(/databases/$(database)/documents/usernames/$(newName)).data.uid == request.auth.uid
+          && (oldName == '' || !existsAfter(oldDoc) || getAfter(oldDoc).data.uid != request.auth.uid);
+      }
       // 회원 탈퇴: 본인만 자기 프로필을 지운다.
       allow delete: if isMe(uid);
 
@@ -106,10 +125,12 @@ service cloud.firestore {
     }
 
     // 닉네임 선점: usernames/{이름} = { uid }
-    // 회원가입 트랜잭션에서 내 UserInfo와 함께 만든다. 내 프로필 이름과 같은 이름만 선점할 수 있고,
+    // 회원가입·닉네임 변경 트랜잭션에서 내 UserInfo와 함께 만든다. 내 프로필 이름과 같은 이름만 선점할 수 있고,
     // 이미 있는 문서는 덮어쓸 수 없다. (create만 허용)
     match /usernames/{name} {
-      allow read: if signedIn();
+      // 이름 하나가 쓰이는지는 로그인 전(가입 화면)에도 확인한다. 목록 전체는 로그인해야 읽는다.
+      allow get: if true;
+      allow list: if signedIn();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid

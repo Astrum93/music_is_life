@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/auth/join/controllers/join_controller.dart';
 import 'package:music_is_life/presentation/auth/widgets/auth_page.dart';
+import 'package:music_is_life/presentation/auth/widgets/name_field.dart';
 import 'package:music_is_life/presentation/auth/join/widgets/phone_number_formatter.dart';
 
 /// 회원가입: 이름 · 이메일 · 비밀번호(+재확인) · 휴대전화 · [가입하기] · 로그인으로 가기
@@ -19,7 +20,13 @@ class JoinScreen extends StatefulWidget {
 
 class _JoinScreenState extends State<JoinScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _nameKey = GlobalKey<NameFieldState>();
+  final _email = TextEditingController();
   var _obscure = true;
+
+  // 가입하기를 눌렀을 때 이미 가입된 메일로 밝혀진 메일. 메일을 고치면 지운다.
+  // (입력 중에는 확인하지 않는다. 누구나 어떤 메일이 가입됐는지 알아낼 수 있게 되므로)
+  String? _takenEmail;
 
   // 처음에는 입력 중에 오류를 띄우지 않고, 한 번 제출한 뒤부터 바로바로 알려준다.
   var _autovalidate = AutovalidateMode.disabled;
@@ -41,9 +48,19 @@ class _JoinScreenState extends State<JoinScreen> {
       case Success():
         // 가입하면 바로 로그인된 상태이므로 홈으로 이동한다.
         Get.offAllNamed(Routes.home);
+      case Failed(failure: AuthFailure(code: 'name-already-in-use')):
+        _nameKey.currentState?.markTaken(_controller.name);
+      case Failed(failure: AuthFailure(code: 'email-already-in-use')):
+        setState(() => _takenEmail = _controller.email);
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
   }
 
   @override
@@ -66,37 +83,47 @@ class _JoinScreenState extends State<JoinScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AuthFieldLabel('이름'),
-                TextFormField(
-                  keyboardType: TextInputType.name,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.nickname],
-                  maxLength: JoinController.nameMaxLength,
-                  inputFormatters: [
-                    // 한글·영문·숫자만 입력된다. 한글을 조합하는 중에는 자모(ㄱ, ㅏ 등)가 잠깐 들어오므로
-                    // 자모 범위도 허용하고, 완성형인지는 validateName이 검사한다.
-                    FilteringTextInputFormatter.allow(RegExp(
-                        r'[a-zA-Z0-9\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]')),
-                  ],
+                NameField(
+                  key: _nameKey,
+                  check: _controller.checkName,
                   validator: _controller.validateName,
                   onSaved: (value) => _controller.name = value!.trim(),
-                  decoration: const InputDecoration(
-                    hintText: '한글·영문·숫자 2~15자',
-                    helperText: '다른 사람에게 보이는 이름이에요.',
-                    counterText: '',
-                  ),
+                  helperText: '다른 사람에게 보이는 이름이에요.',
                 ),
                 gap,
                 const AuthFieldLabel('이메일'),
                 TextFormField(
+                  controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
                   autocorrect: false,
                   validator: _controller.validateEmail,
                   onSaved: (value) => _controller.email = value!.trim(),
+                  onChanged: (_) {
+                    if (_takenEmail != null) setState(() => _takenEmail = null);
+                  },
+                  forceErrorText: _takenEmail == null ? null : '이미 가입된 메일이에요.',
                   decoration:
                       const InputDecoration(hintText: 'name@example.com'),
                 ),
+                if (_takenEmail != null)
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => Get.offNamed(Routes.login),
+                        child: Text('로그인하기',
+                            style: TextStyle(color: context.colors.accentText)),
+                      ),
+                      TextButton(
+                        onPressed: () => Get.toNamed(Routes.passwordReset,
+                            arguments: _takenEmail),
+                        child: Text('비밀번호 찾기',
+                            style:
+                                TextStyle(color: context.colors.textSecondary)),
+                      ),
+                    ],
+                  ),
                 gap,
                 const AuthFieldLabel('비밀번호'),
                 TextFormField(
