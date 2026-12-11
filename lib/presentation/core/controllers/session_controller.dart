@@ -28,6 +28,10 @@ class SessionController extends GetxController {
 
   Future<Result<void>> logout() => _authRepository.signOut();
 
+  /// 회원 탈퇴: 비밀번호로 본인을 확인하고 내 데이터와 계정을 지운다.
+  Future<Result<void>> deleteAccount({required String password}) =>
+      _authRepository.deleteAccount(password: password);
+
   @override
   void onClose() {
     _subscription?.cancel();

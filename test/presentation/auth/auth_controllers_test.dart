@@ -15,7 +15,8 @@ class _FakeAuthRepository implements AuthRepository {
   ({String email, String password})? lastSignIn;
 
   @override
-  Future<Result<AuthUser>> signIn({required String email, required String password}) {
+  Future<Result<AuthUser>> signIn(
+      {required String email, required String password}) {
     lastSignIn = (email: email, password: password);
     pending = Completer();
     return pending!.future;
@@ -36,6 +37,10 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteAccount({required String password}) async =>
+      const Success(null);
 }
 
 void main() {
@@ -74,7 +79,8 @@ void main() {
     test('비밀번호 재확인이 다르면 에러 (예전에는 길이만 검사했음)', () {
       final controller = JoinController(repository)..password = 'secret123';
 
-      expect(controller.validatePasswordConfirm('secret999'), '비밀번호가 일치하지 않습니다.');
+      expect(
+          controller.validatePasswordConfirm('secret999'), '비밀번호가 일치하지 않습니다.');
       expect(controller.validatePasswordConfirm('secret123'), isNull);
     });
 

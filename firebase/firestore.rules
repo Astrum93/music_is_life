@@ -5,6 +5,7 @@ rules_version = '2';
 // 원칙
 // - 로그인한 사용자만 접근한다.
 // - 내 문서는 나만 수정한다. (문서 ID = uid)
+// - 회원 탈퇴 때는 내 프로필·비공개 정보·친구 문서를 내가 지울 수 있다.
 // - 다른 사람 문서에는 "내 uid를 배열에 넣고 빼는 것"만 허용한다. (팔로우, 좋아요)
 // - 채팅방과 메시지는 멤버만 읽고 쓴다.
 // - 작성 시간은 기기 시계가 아니라 서버 시간(request.time)만 받는다.
@@ -94,7 +95,8 @@ service cloud.firestore {
         && (request.resource.data.get('userName', '') == resource.data.get('userName', '')
             || isValidName(request.resource.data.userName))
         && storyRecordOk();
-      allow delete: if false;
+      // 회원 탈퇴: 본인만 자기 프로필을 지운다.
+      allow delete: if isMe(uid);
 
       // 내 플레이리스트
       match /UserPlayList/{trackId} {
@@ -120,7 +122,8 @@ service cloud.firestore {
     // 비공개 정보 (메일, 전화번호): 본인만 읽고 쓴다.
     match /UserPrivate/{uid} {
       allow read, create, update: if isMe(uid);
-      allow delete: if false;
+      // 회원 탈퇴: 본인만 지운다.
+      allow delete: if isMe(uid);
     }
 
     // 친구 / 팔로우
@@ -129,7 +132,8 @@ service cloud.firestore {
       allow create: if isMe(uid);
       // 내 문서는 내가 수정하고, 다른 사람은 나를 팔로우/언팔로우할 때 follower에 자기 uid만 넣고 뺀다.
       allow update: if isMe(uid) || (signedIn() && onlyTogglesMyUid('follower'));
-      allow delete: if false;
+      // 회원 탈퇴: 본인만 지운다.
+      allow delete: if isMe(uid);
     }
 
     // 게시물

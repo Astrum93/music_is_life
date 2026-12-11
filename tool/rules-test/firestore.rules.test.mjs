@@ -89,8 +89,9 @@ describe('UserInfo', () => {
     await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { uid: BOB }));
   });
 
-  test('프로필은 삭제할 수 없다', async () => {
-    await assertFails(deleteDoc(doc(as(ALICE), 'UserInfo', ALICE)));
+  test('회원 탈퇴: 내 프로필은 지울 수 있고, 남의 프로필은 지울 수 없다', async () => {
+    await assertFails(deleteDoc(doc(as(BOB), 'UserInfo', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserInfo', ALICE)));
   });
 
   test('내 플레이리스트에 곡을 추가·삭제할 수 있고, 남의 것은 안 된다', async () => {
@@ -112,6 +113,44 @@ describe('UserPrivate', () => {
     await assertFails(getDoc(doc(as(BOB), 'UserPrivate', ALICE)));
     await assertFails(getDocs(collection(as(BOB), 'UserPrivate')));
     await assertFails(setDoc(doc(as(BOB), 'UserPrivate', ALICE), { email: 'hack@example.com' }));
+  });
+});
+
+describe('회원 탈퇴', () => {
+  test('내 비공개 정보·친구 문서는 지울 수 있고, 남의 것은 지울 수 없다', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'UserPrivate', ALICE), { email: 'a@example.com' }));
+    await assertFails(deleteDoc(doc(as(BOB), 'UserPrivate', ALICE)));
+    await assertFails(deleteDoc(doc(as(BOB), 'UserFriends', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserPrivate', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserFriends', ALICE)));
+  });
+
+  test('앱이 하는 순서대로 탈퇴 데이터를 지울 수 있다 (울림 취소 → 팔로우 정리 → 이야기·닉네임·문서 삭제)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'UserContents', 'bobpost'), { authorUid: BOB, name: 'bob', title: '글', likedMember: [ALICE], likeCount: 1, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
+      await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [BOB] });
+      await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [ALICE], following: [] });
+      await setDoc(doc(db, 'UserInfo', ALICE, 'UserPlayList', 't1'), { name: '곡' });
+      await setDoc(doc(db, 'UserPrivate', ALICE), { email: 'a@example.com' });
+    });
+    const db = as(ALICE);
+    await assertSucceeds(updateDoc(doc(db, 'UserContents', 'bobpost'), { likedMember: arrayRemove(ALICE), likeCount: increment(-1) }));
+    await assertSucceeds(updateDoc(doc(db, 'UserFriends', BOB), { follower: arrayRemove(ALICE) }));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'UserContents', 'post1'));
+    batch.delete(doc(db, 'UserInfo', ALICE, 'UserPlayList', 't1'));
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(deleteDoc(doc(db, 'usernames', 'alice')));
+    await assertSucceeds(deleteDoc(doc(db, 'UserPrivate', ALICE)));
+    await assertSucceeds(deleteDoc(doc(db, 'UserFriends', ALICE)));
+    await assertSucceeds(deleteDoc(doc(db, 'UserInfo', ALICE)));
+  });
+
+  test('탈퇴할 때도 남의 이야기·채팅방·메시지는 지울 수 없다', async () => {
+    await assertFails(deleteDoc(doc(as(BOB), 'UserContents', 'post1')));
+    await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1')));
+    await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1')));
   });
 });
 
