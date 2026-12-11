@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -115,8 +117,7 @@ class _ExampleSpectrumCard extends StatelessWidget {
     final t = context.textStyles;
     final muted = t.labelSmall
         ?.copyWith(color: c.onInverseSurfaceMuted, fontWeight: FontWeight.w400);
-    final colors = List.generate(
-        stories, (i) => spectrumColorForKey('welcome-example-$i'));
+    final colors = _flowingExampleColors(stories);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
@@ -156,8 +157,10 @@ class _ExampleSpectrumCard extends StatelessWidget {
             child: Row(
               children: [
                 for (var vol = 1; vol <= 4; vol++) ...[
+                  // 스펙트럼을 네 구간으로 나눴을 때 각 구간 가운데 색
                   _VolumeBlock(
-                      volume: vol, color: colors[(vol * 211) % colors.length]),
+                      volume: vol,
+                      color: colors[((vol - 0.5) / 4 * colors.length).floor()]),
                   if (vol < 4) const SizedBox(width: AppSpacing.s),
                 ],
               ],
@@ -167,6 +170,21 @@ class _ExampleSpectrumCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 예시 스펙트럼 색: 무작위로 섞으면 잡음처럼 보여서, 색 계열이 천천히 바뀌며 흐르게 고른다.
+///
+/// 팔레트를 색상(hue) 순으로 놓고 한 곡씩 조금씩 걸어간다. 씨앗을 고정해 늘 같은 그림이 나온다.
+List<Color> _flowingExampleColors(int count) {
+  final sorted = [...spectrumPalette]..sort(
+      (a, b) => HSVColor.fromColor(a).hue.compareTo(HSVColor.fromColor(b).hue));
+  final random = Random(7);
+  var position = 0.0;
+  return List.generate(count, (_) {
+    position += (random.nextDouble() - 0.35) * 0.9;
+    final index = position.round() + random.nextInt(3) - 1;
+    return sorted[index % sorted.length];
+  });
 }
 
 /// 디스코그래피 예시 블록 (앨범 이미지 대신 스펙트럼 색)
