@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/domain/models/taste.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
-/// UserInfo/{uid} 문서 필드 이름
+/// users/{uid} 문서 필드 이름
 abstract final class UserInfoFields {
   static const uid = 'uid';
   static const userName = 'userName';

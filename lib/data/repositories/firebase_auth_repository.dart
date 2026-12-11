@@ -14,14 +14,14 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseFirestore _firestore;
 
   // 사용자 문서 ID는 uid다. (2026-11 migrate-to-uid로 이름 -> uid 전환)
-  static const _userInfoCollection = 'UserInfo';
-  static const _userFriendsCollection = 'UserFriends';
+  static const _usersCollection = 'users';
+  static const _friendListsCollection = 'friendLists';
   // 메일·전화번호 같은 비공개 정보. 보안 규칙상 본인만 읽을 수 있다.
-  static const _userPrivateCollection = 'UserPrivate';
+  static const _privateProfilesCollection = 'privateProfiles';
   // 닉네임 선점 문서 (usernames/{닉네임} = {uid}). 닉네임 중복을 트랜잭션으로 막는다.
   static const _usernamesCollection = 'usernames';
-  static const _contentsCollection = 'UserContents';
-  static const _playlistCollection = 'UserPlayList';
+  static const _storiesCollection = 'stories';
+  static const _playlistCollection = 'playlist';
   static const _reportsCollection = 'reports';
 
   // 한 번에 묶어 쓰는 개수. (Firestore 배치 한도 500보다 넉넉히 작게)
@@ -98,17 +98,18 @@ class FirebaseAuthRepository implements AuthRepository {
         }
         tx
           ..set(usernameRef, {'uid': user.uid})
-          ..set(_firestore.collection(_userInfoCollection).doc(user.uid), {
+          ..set(_firestore.collection(_usersCollection).doc(user.uid), {
             'uid': user.uid,
             'userName': name,
             'userProfileInfo': '',
           })
-          ..set(_firestore.collection(_userPrivateCollection).doc(user.uid), {
+          ..set(
+              _firestore.collection(_privateProfilesCollection).doc(user.uid), {
             'email': params.email.trim(),
             'phoneNumber': params.phoneNumber.trim(),
           })
           // 마이페이지·홈 화면이 follower/following 필드를 바로 읽으므로 빈 배열로 만들어 둔다.
-          ..set(_firestore.collection(_userFriendsCollection).doc(user.uid), {
+          ..set(_firestore.collection(_friendListsCollection).doc(user.uid), {
             'friends': <String>[],
             'follower': <String>[],
             'following': <String>[],
@@ -247,9 +248,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   /// 탈퇴하는 [uid]의 데이터를 지운다. 이미 지운 것은 건너뛰어서 여러 번 불러도 된다.
   Future<void> _deleteUserData(String uid) async {
-    final infoRef = _firestore.collection(_userInfoCollection).doc(uid);
-    final friendsRef = _firestore.collection(_userFriendsCollection).doc(uid);
-    final contents = _firestore.collection(_contentsCollection);
+    final infoRef = _firestore.collection(_usersCollection).doc(uid);
+    final friendsRef = _firestore.collection(_friendListsCollection).doc(uid);
+    final contents = _firestore.collection(_storiesCollection);
 
     // 1. 다른 사람 글에 남긴 울림을 취소한다. (공감 수도 하나씩 줄인다)
     final liked =
@@ -270,7 +271,7 @@ class FirebaseAuthRepository implements AuthRepository {
             .toList() ??
         const <String>[];
     await _inBatches(
-      following.map(_firestore.collection(_userFriendsCollection).doc),
+      following.map(_firestore.collection(_friendListsCollection).doc),
       (batch, ref) => batch.update(ref, {
         'follower': FieldValue.arrayRemove([uid]),
       }),
@@ -305,7 +306,7 @@ class FirebaseAuthRepository implements AuthRepository {
     }
 
     // 5. 비공개 정보, 친구 문서, 프로필을 지운다. (프로필은 닉네임을 읽어야 해서 마지막)
-    await _firestore.collection(_userPrivateCollection).doc(uid).delete();
+    await _firestore.collection(_privateProfilesCollection).doc(uid).delete();
     await friendsRef.delete();
     await infoRef.delete();
   }

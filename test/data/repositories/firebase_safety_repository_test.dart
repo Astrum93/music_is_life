@@ -10,7 +10,7 @@ void main() {
   setUp(() async {
     firestore = FakeFirebaseFirestore();
     repository = FirebaseSafetyRepository(firestore);
-    await firestore.doc('UserPrivate/me').set({'email': 'me@example.com'});
+    await firestore.doc('privateProfiles/me').set({'email': 'me@example.com'});
   });
 
   test('차단하면 내 비공개 문서의 차단 목록에 들어가고, 풀면 빠진다 (다른 필드는 그대로)', () async {
@@ -21,7 +21,7 @@ void main() {
 
     await repository.unblock(me: 'me', target: 'bob');
     expect((await repository.watchBlocked('me').first).keys, ['eve']);
-    expect((await firestore.doc('UserPrivate/me').get()).data()?['email'],
+    expect((await firestore.doc('privateProfiles/me').get()).data()?['email'],
         'me@example.com');
   });
 

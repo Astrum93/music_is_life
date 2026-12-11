@@ -10,7 +10,7 @@ class FirebaseFriendsRepository implements FriendsRepository {
   final FirebaseFirestore _firestore;
 
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
-      _firestore.collection('UserFriends').doc(uid);
+      _firestore.collection('friendLists').doc(uid);
 
   @override
   Stream<FriendRelations> watchRelations(String uid) =>

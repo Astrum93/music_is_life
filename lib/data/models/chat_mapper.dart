@@ -23,7 +23,7 @@ ChatLastMessage? _lastMessage(Object? v) {
   );
 }
 
-/// UserChats 문서 -> [ChatRoom]
+/// chatRooms 문서 -> [ChatRoom]
 /// (기존 필드 이름: chatName, chatImage, member, memberNames, likedMember / 추가: lastMessage, unread, createdAt, hiddenAt)
 ChatRoom chatRoomFromFirestore(String id, Map<String, dynamic> data) {
   final names = data['memberNames'];

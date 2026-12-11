@@ -11,7 +11,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
   final FirebaseFirestore _firestore;
 
   CollectionReference<Map<String, dynamic>> get _rooms =>
-      _firestore.collection('UserChats');
+      _firestore.collection('chatRooms');
 
   @override
   Stream<List<ChatRoom>> watchRooms(String uid) => _rooms

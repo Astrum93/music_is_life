@@ -67,21 +67,21 @@ void main() {
   });
 
   group('signUp', () {
-    test('UserInfo/{uid}에 저장한다 (user_info 아님, 이름이 아닌 uid가 문서 ID)', () async {
+    test('users/{uid}에 저장한다 (user_info 아님, 이름이 아닌 uid가 문서 ID)', () async {
       final result = await repository.signUp(params);
 
       expect(result.isSuccess, isTrue);
       final uid = result.valueOrNull!.uid;
-      final userInfo = await firestore.collection('UserInfo').doc(uid).get();
+      final userInfo = await firestore.collection('users').doc(uid).get();
       expect(userInfo.exists, isTrue);
       expect(userInfo.data()!['uid'], uid);
       expect(userInfo.data()!['userName'], '뮤직러버');
-      expect((await firestore.collection('UserInfo').doc('뮤직러버').get()).exists,
+      expect((await firestore.collection('users').doc('뮤직러버').get()).exists,
           isFalse);
-      // 메일·전화번호는 공개 프로필이 아니라 UserPrivate에 저장한다.
+      // 메일·전화번호는 공개 프로필이 아니라 privateProfiles에 저장한다.
       expect(userInfo.data()!.containsKey('userMail'), isFalse);
       expect(userInfo.data()!.containsKey('userPhoneNumber'), isFalse);
-      final private = await firestore.collection('UserPrivate').doc(uid).get();
+      final private = await firestore.collection('privateProfiles').doc(uid).get();
       expect(private.data(),
           {'email': 'lover@example.com', 'phoneNumber': '010-1234-5678'});
 
@@ -89,11 +89,11 @@ void main() {
       expect(legacy.docs, isEmpty);
     });
 
-    test('UserFriends에 friends/follower/following 빈 배열을 만든다', () async {
+    test('friendLists에 friends/follower/following 빈 배열을 만든다', () async {
       final result = await repository.signUp(params);
 
       final friends = await firestore
-          .collection('UserFriends')
+          .collection('friendLists')
           .doc(result.valueOrNull!.uid)
           .get();
       expect(friends.data(), {
@@ -119,7 +119,7 @@ void main() {
     });
 
     test('이미 사용 중인 이름이면 실패하고 기존 사용자 데이터를 덮어쓰지 않는다', () async {
-      await firestore.collection('UserInfo').doc('existing-uid').set({
+      await firestore.collection('users').doc('existing-uid').set({
         'uid': 'existing-uid',
         'userName': '뮤직러버',
         'userMail': 'original@example.com',
@@ -135,10 +135,10 @@ void main() {
       final failure = (result as Failed).failure as AuthFailure;
       expect(failure.code, 'name-already-in-use');
 
-      final userInfo = await firestore.collection('UserInfo').get();
+      final userInfo = await firestore.collection('users').get();
       expect(userInfo.docs.map((d) => d.id), ['existing-uid']);
       expect(userInfo.docs.single.data()['userMail'], 'original@example.com');
-      final friends = await firestore.collection('UserFriends').get();
+      final friends = await firestore.collection('friendLists').get();
       expect(friends.docs, isEmpty);
       final username =
           await firestore.collection('usernames').doc('뮤직러버').get();
@@ -170,7 +170,7 @@ void main() {
       expect((result as Failed).failure.message, '이미 가입된 메일입니다.');
       expect(((result as Failed).failure as AuthFailure).code,
           'email-already-in-use');
-      final userInfo = await firestore.collection('UserInfo').get();
+      final userInfo = await firestore.collection('users').get();
       expect(userInfo.docs, isEmpty);
     });
 
@@ -180,9 +180,9 @@ void main() {
       );
 
       final uid = result.valueOrNull!.uid;
-      final userInfo = await firestore.collection('UserInfo').doc(uid).get();
+      final userInfo = await firestore.collection('users').doc(uid).get();
       expect(userInfo.data()!['userName'], '뮤직러버');
-      final private = await firestore.collection('UserPrivate').doc(uid).get();
+      final private = await firestore.collection('privateProfiles').doc(uid).get();
       expect(private.data()!['email'], 'lover@example.com');
     });
   });
@@ -258,29 +258,29 @@ void main() {
       auth = MockFirebaseAuth(mockUser: me, signedIn: true);
       repository = FirebaseAuthRepository(auth, firestore);
 
-      await firestore.doc('UserInfo/me').set({'uid': 'me', 'userName': '나'});
-      await firestore.doc('UserInfo/me/UserPlayList/t1').set({'name': '곡'});
-      await firestore.doc('UserPrivate/me').set({'email': 'me@example.com'});
+      await firestore.doc('users/me').set({'uid': 'me', 'userName': '나'});
+      await firestore.doc('users/me/playlist/t1').set({'name': '곡'});
+      await firestore.doc('privateProfiles/me').set({'email': 'me@example.com'});
       await firestore.doc('usernames/나').set({'uid': 'me'});
-      await firestore.doc('UserFriends/me').set({
+      await firestore.doc('friendLists/me').set({
         'friends': ['bob'],
         'follower': ['bob'],
         'following': ['bob', 'gone'],
       });
       await firestore
-          .doc('UserInfo/bob')
+          .doc('users/bob')
           .set({'uid': 'bob', 'userName': 'bob'});
-      await firestore.doc('UserFriends/bob').set({
+      await firestore.doc('friendLists/bob').set({
         'friends': <String>[],
         'follower': ['me', 'eve'],
         'following': ['me'],
       });
-      await firestore.doc('UserContents/mine').set({
+      await firestore.doc('stories/mine').set({
         'authorUid': 'me',
         'likedMember': ['me'],
         'likeCount': 1,
       });
-      await firestore.doc('UserContents/bobs').set({
+      await firestore.doc('stories/bobs').set({
         'authorUid': 'bob',
         'likedMember': ['me', 'eve'],
         'likeCount': 2,
@@ -292,22 +292,22 @@ void main() {
 
       expect(result.isSuccess, isTrue);
       for (final path in [
-        'UserInfo/me',
-        'UserInfo/me/UserPlayList/t1',
-        'UserPrivate/me',
-        'UserFriends/me',
+        'users/me',
+        'users/me/playlist/t1',
+        'privateProfiles/me',
+        'friendLists/me',
         'usernames/나',
-        'UserContents/mine',
+        'stories/mine',
       ]) {
         expect((await firestore.doc(path).get()).exists, isFalse, reason: path);
       }
-      final bobs = (await firestore.doc('UserContents/bobs').get()).data()!;
+      final bobs = (await firestore.doc('stories/bobs').get()).data()!;
       expect(bobs['likedMember'], ['eve']);
       expect(bobs['likeCount'], 1);
-      final bobFriends = (await firestore.doc('UserFriends/bob').get()).data()!;
+      final bobFriends = (await firestore.doc('friendLists/bob').get()).data()!;
       expect(bobFriends['follower'], ['eve']);
       // 남의 프로필은 건드리지 않는다.
-      expect((await firestore.doc('UserInfo/bob').get()).exists, isTrue);
+      expect((await firestore.doc('users/bob').get()).exists, isTrue);
       expect(auth.currentUser, isNull);
     });
 
@@ -328,7 +328,7 @@ void main() {
 
       expect((result as Failed).failure, isA<AuthFailure>());
       expect(result.failure.message, '메일 또는 비밀번호가 올바르지 않습니다.');
-      expect((await firestore.doc('UserInfo/me').get()).exists, isTrue);
+      expect((await firestore.doc('users/me').get()).exists, isTrue);
       expect(auth.currentUser, isNotNull);
     });
   });

@@ -6,7 +6,7 @@
 // 확인 항목
 // 1. 컬렉션별 문서 수 (하위 컬렉션 포함)
 // 2. user_info(가입 버그로 잘못 저장된 곳)에만 있는 사용자
-// 3. Auth 계정과 UserInfo 문서의 연결 상태 (문서 ID = displayName)
+// 3. Auth 계정과 users 문서의 연결 상태 (문서 ID = displayName)
 // 4. displayName이 겹치는 Auth 계정 (이름을 문서 ID로 쓰면 데이터가 섞임)
 // 5. 다른 문서 안에 이름으로 저장된 참조 (uid 전환 시 함께 바꿔야 하는 곳)
 import { db, auth } from './lib/admin.mjs';
@@ -38,7 +38,7 @@ do {
   pageToken = page.pageToken;
 } while (pageToken);
 
-const userInfoIds = new Set((await db.collection('UserInfo').listDocuments()).map((r) => r.id));
+const userInfoIds = new Set((await db.collection('users').listDocuments()).map((r) => r.id));
 const legacyIds = new Set((await db.collection('user_info').listDocuments()).map((r) => r.id));
 
 // 2. user_info에만 있는 사용자
@@ -47,24 +47,24 @@ if (legacyIds.size === 0) {
   console.log('없음');
 } else {
   for (const id of legacyIds) {
-    console.log(`- ${id}  ${userInfoIds.has(id) ? '(UserInfo에도 있음)' : '→ UserInfo에 없음, 이전 필요'}`);
+    console.log(`- ${id}  ${userInfoIds.has(id) ? '(users에도 있음)' : '→ users에 없음, 이전 필요'}`);
   }
 }
 
-// 3. Auth ↔ UserInfo 연결
-line('3. Auth 계정과 UserInfo 문서 연결 (문서 ID = displayName)');
-console.log(`Auth 계정: ${authUsers.length}, UserInfo 문서: ${userInfoIds.size}`);
+// 3. Auth ↔ users 연결
+line('3. Auth 계정과 users 문서 연결 (문서 ID = displayName)');
+console.log(`Auth 계정: ${authUsers.length}, users 문서: ${userInfoIds.size}`);
 const noDisplayName = authUsers.filter((u) => !u.displayName);
 const noUserInfo = authUsers.filter((u) => u.displayName && !userInfoIds.has(u.displayName));
 const authNames = new Set(authUsers.map((u) => u.displayName).filter(Boolean));
 const orphanDocs = [...userInfoIds].filter((id) => !authNames.has(id));
 console.log(`displayName 없는 Auth 계정: ${noDisplayName.length}`);
 for (const u of noDisplayName) console.log(`  - uid ${u.uid} (${u.providerData.map((p) => p.providerId).join(',') || 'no provider'})`);
-console.log(`UserInfo 문서가 없는 Auth 계정: ${noUserInfo.length}`);
+console.log(`users 문서가 없는 Auth 계정: ${noUserInfo.length}`);
 for (const u of noUserInfo) {
   console.log(`  - ${u.displayName}${legacyIds.has(u.displayName) ? '  (user_info에 있음)' : ''}`);
 }
-console.log(`Auth 계정과 이름이 맞지 않는 UserInfo 문서: ${orphanDocs.length}`);
+console.log(`Auth 계정과 이름이 맞지 않는 users 문서: ${orphanDocs.length}`);
 for (const id of orphanDocs) console.log(`  - ${id}`);
 
 // 4. displayName 중복

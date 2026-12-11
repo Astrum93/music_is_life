@@ -11,7 +11,7 @@ class FirebaseProfileRepository implements ProfileRepository {
   final FirebaseFirestore _firestore;
 
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
-      _firestore.collection('UserInfo').doc(uid);
+      _firestore.collection('users').doc(uid);
 
   @override
   Stream<UserProfile?> watchProfile(String uid) => _doc(uid).snapshots().map(
@@ -28,7 +28,7 @@ class FirebaseProfileRepository implements ProfileRepository {
       for (var i = 0; i < uids.length; i += 30) {
         final chunk = uids.sublist(i, (i + 30).clamp(0, uids.length));
         final snap = await _firestore
-            .collection('UserInfo')
+            .collection('users')
             .where(FieldPath.documentId, whereIn: chunk)
             .get();
         for (final d in snap.docs) {
@@ -49,7 +49,7 @@ class FirebaseProfileRepository implements ProfileRepository {
   @override
   Future<Result<List<UserProfile>>> fetchAllProfiles() async {
     try {
-      final snap = await _firestore.collection('UserInfo').get();
+      final snap = await _firestore.collection('users').get();
       return Success([
         for (final d in snap.docs) userProfileFromFirestore(d.id, d.data()),
       ]);

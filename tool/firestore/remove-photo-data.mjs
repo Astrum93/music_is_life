@@ -3,7 +3,7 @@
 // 사용법:
 //   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json node remove-photo-data.mjs [--apply]
 //
-// - 모든 UserInfo 문서에서 userProfileImage, userProfileBgImage 필드를 지운다.
+// - 모든 users 문서에서 userProfileImage, userProfileBgImage 필드를 지운다.
 // - Storage 파일을 모두 지운다. (사진 업로드 기능을 없애서 앱은 Storage를 쓰지 않는다)
 //   --apply 때 지우기 전에 <백업 폴더>/storage-<시각>/에 내려받는다.
 //
@@ -22,13 +22,13 @@ const apply = process.argv.includes('--apply');
 console.log(apply ? '[APPLY]\n' : '[DRY-RUN]\n');
 
 const updates = [];
-for (const doc of (await db.collection('UserInfo').get()).docs) {
+for (const doc of (await db.collection('users').get()).docs) {
   const fields = PHOTO_FIELDS.filter((f) => f in doc.data());
   if (fields.length === 0) continue;
   updates.push([doc.ref, Object.fromEntries(fields.map((f) => [f, FieldValue.delete()]))]);
-  console.log(`UserInfo/${doc.id}: 필드 삭제 ${fields.join(', ')}`);
+  console.log(`users/${doc.id}: 필드 삭제 ${fields.join(', ')}`);
 }
-if (updates.length === 0) console.log('UserInfo: 지울 사진 필드 없음');
+if (updates.length === 0) console.log('users: 지울 사진 필드 없음');
 
 const [files] = await getStorage().bucket(BUCKET).getFiles();
 console.log(`\nStorage: 파일 ${files.length}개 모두 삭제`);
@@ -52,7 +52,7 @@ if (files.length > 0) {
 }
 
 for (const [ref, update] of updates) await ref.update(update);
-console.log(`UserInfo: ${updates.length}개 문서 정리`);
+console.log(`users: ${updates.length}개 문서 정리`);
 for (const f of files) await f.delete();
 console.log(`Storage: ${files.length}개 삭제`);
 console.log('\n완료');

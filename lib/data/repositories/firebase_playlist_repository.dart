@@ -10,10 +10,11 @@ class FirebasePlaylistRepository implements PlaylistRepository {
   final FirebaseFirestore _firestore;
 
   CollectionReference<Map<String, dynamic>> _playlist(String uid) =>
-      _firestore.collection('UserInfo').doc(uid).collection('UserPlayList');
+      _firestore.collection('users').doc(uid).collection('playlist');
 
   @override
-  Stream<List<PlaylistEntry>> watch(String uid) => _playlist(uid).snapshots().map((snap) {
+  Stream<List<PlaylistEntry>> watch(String uid) =>
+      _playlist(uid).snapshots().map((snap) {
         final entries = [
           for (final d in snap.docs) _entryFromFirestore(d.id, d.data()),
         ]..sort((a, b) => b.addedAt.compareTo(a.addedAt));

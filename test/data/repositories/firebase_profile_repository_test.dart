@@ -70,7 +70,7 @@ void main() {
     setUp(() async {
       firestore = FakeFirebaseFirestore();
       repository = FirebaseProfileRepository(firestore);
-      await firestore.collection('UserInfo').doc(uid).set({
+      await firestore.collection('users').doc(uid).set({
         'uid': uid,
         'userName': 'test',
         'userProfileImage': 'old.png',
@@ -94,7 +94,7 @@ void main() {
       final result = await repository.updateIntroduction(uid, '  새 소개  ');
 
       expect(result.isSuccess, isTrue);
-      final doc = await firestore.collection('UserInfo').doc(uid).get();
+      final doc = await firestore.collection('users').doc(uid).get();
       expect(doc.data()!['userProfileInfo'], '새 소개');
     });
 
@@ -121,7 +121,7 @@ void main() {
       await repository.updateAvatar(uid, null);
       profile = await repository.watchProfile(uid).first;
       expect(profile?.avatar, isNull);
-      final doc = await firestore.collection('UserInfo').doc(uid).get();
+      final doc = await firestore.collection('users').doc(uid).get();
       expect(doc.data()!.containsKey('avatarTrackImage'), isFalse);
     });
 

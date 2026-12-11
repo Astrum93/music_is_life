@@ -4,7 +4,7 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/domain/repositories/safety_repository.dart';
 
-/// 차단 목록은 본인만 읽는 `UserPrivate/{uid}.blockedUsers` (uid → 차단한 때)에,
+/// 차단 목록은 본인만 읽는 `privateProfiles/{uid}.blockedUsers` (uid → 차단한 때)에,
 /// 신고는 `reports/{신고자 uid}_{대상 종류}_{대상 ID}`에 둔다.
 class FirebaseSafetyRepository implements SafetyRepository {
   FirebaseSafetyRepository(this._firestore);
@@ -15,7 +15,7 @@ class FirebaseSafetyRepository implements SafetyRepository {
   static const reportsCollection = 'reports';
 
   DocumentReference<Map<String, dynamic>> _private(String uid) =>
-      _firestore.collection('UserPrivate').doc(uid);
+      _firestore.collection('privateProfiles').doc(uid);
 
   @override
   Stream<Map<String, DateTime>> watchBlocked(String uid) =>

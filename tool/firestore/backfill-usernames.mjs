@@ -13,7 +13,7 @@ const apply = process.argv.includes('--apply');
 console.log(apply ? '[APPLY]\n' : '[DRY-RUN]\n');
 
 const byName = new Map();
-for (const doc of (await db.collection('UserInfo').get()).docs) {
+for (const doc of (await db.collection('users').get()).docs) {
   const name = typeof doc.data().userName === 'string' ? doc.data().userName.trim() : '';
   if (!byName.has(name)) byName.set(name, []);
   byName.get(name).push(doc.id);

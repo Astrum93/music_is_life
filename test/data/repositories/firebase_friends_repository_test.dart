@@ -10,13 +10,13 @@ void main() {
   late FirebaseFriendsRepository repository;
 
   Future<Map<String, dynamic>?> doc(String uid) async =>
-      (await firestore.collection('UserFriends').doc(uid).get()).data();
+      (await firestore.collection('friendLists').doc(uid).get()).data();
 
   setUp(() async {
     firestore = FakeFirebaseFirestore();
     repository = FirebaseFriendsRepository(firestore);
     for (final uid in ['me', 'you']) {
-      await firestore.collection('UserFriends').doc(uid).set({
+      await firestore.collection('friendLists').doc(uid).set({
         'friends': <String>[],
         'follower': <String>[],
         'following': <String>[],
@@ -25,7 +25,7 @@ void main() {
   });
 
   test('watchRelations는 follower/following 필드를 followers/following으로 읽는다', () async {
-    await firestore.collection('UserFriends').doc('me').set({
+    await firestore.collection('friendLists').doc('me').set({
       'friends': ['a'],
       'follower': ['b'],
       'following': ['c'],
@@ -37,7 +37,7 @@ void main() {
   });
 
   test('watchRelations는 문서·필드가 없어도 빈 관계를 내보낸다', () async {
-    await firestore.collection('UserFriends').doc('old').set({'friends': ['a']});
+    await firestore.collection('friendLists').doc('old').set({'friends': ['a']});
 
     expect(await repository.watchRelations('nobody').first, FriendRelations.empty);
     expect((await repository.watchRelations('old').first).followers, isEmpty);

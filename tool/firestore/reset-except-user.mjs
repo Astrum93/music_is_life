@@ -7,9 +7,9 @@
 //
 // 남기는 것:
 //   - 그 계정의 Auth 사용자
-//   - UserInfo/{uid}, UserPrivate/{uid} 문서 (하위 컬렉션은 지운다. 예: UserPlayList)
-//     UserInfo의 옛 사진 필드(userProfileImage, userProfileBgImage)도 지운다. (앱이 더 이상 쓰지 않음)
-//   - UserFriends/{uid} 문서 (빈 목록으로 비운다. 팔로우가 update()라 문서가 있어야 한다)
+//   - users/{uid}, privateProfiles/{uid} 문서 (하위 컬렉션은 지운다. 예: playlist)
+//     users의 옛 사진 필드(userProfileImage, userProfileBgImage)도 지운다. (앱이 더 이상 쓰지 않음)
+//   - friendLists/{uid} 문서 (빈 목록으로 비운다. 팔로우가 update()라 문서가 있어야 한다)
 //   - usernames/{이름} 중 그 계정의 닉네임 선점 문서
 // 나머지 Firestore 문서, 다른 Auth 사용자, Storage 파일(앱이 Storage를 쓰지 않으므로 전부)은 모두 지운다.
 //
@@ -23,10 +23,10 @@ import { db, auth } from './lib/admin.mjs';
 import { backupDir } from './lib/paths.mjs';
 
 const BUCKET = 'musicislife-naspace.appspot.com';
-const KEEP_DOCS = ['UserInfo', 'UserPrivate'];
-const RESET_DOCS = { UserFriends: { friends: [], following: [], follower: [] } };
+const KEEP_DOCS = ['users', 'privateProfiles'];
+const RESET_DOCS = { friendLists: { friends: [], following: [], follower: [] } };
 // 남기는 문서에서 지울 옛 필드
-const STRIP_FIELDS = { UserInfo: ['userProfileImage', 'userProfileBgImage'] };
+const STRIP_FIELDS = { users: ['userProfileImage', 'userProfileBgImage'] };
 
 const email = process.argv[2];
 const apply = process.argv.includes('--apply');

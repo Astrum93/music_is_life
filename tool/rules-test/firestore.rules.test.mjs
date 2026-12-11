@@ -29,14 +29,14 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'UserInfo', ALICE), { uid: ALICE, userName: 'alice', userProfileInfo: '', storyCount: 1, firstStoryAt: Timestamp.fromDate(new Date(2026, 0, 1)) });
-    await setDoc(doc(db, 'UserInfo', BOB), { uid: BOB, userName: 'bob', userProfileInfo: '' });
-    await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [] });
-    await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [], following: [] });
-    await setDoc(doc(db, 'UserContents', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], likeCount: 0, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
+    await setDoc(doc(db, 'users', ALICE), { uid: ALICE, userName: 'alice', userProfileInfo: '', storyCount: 1, firstStoryAt: Timestamp.fromDate(new Date(2026, 0, 1)) });
+    await setDoc(doc(db, 'users', BOB), { uid: BOB, userName: 'bob', userProfileInfo: '' });
+    await setDoc(doc(db, 'friendLists', ALICE), { friends: [], follower: [], following: [] });
+    await setDoc(doc(db, 'friendLists', BOB), { friends: [], follower: [], following: [] });
+    await setDoc(doc(db, 'stories', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], likeCount: 0, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
     await setDoc(doc(db, 'usernames', 'alice'), { uid: ALICE });
-    await setDoc(doc(db, 'UserChats', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
-    await setDoc(doc(db, 'UserChats', 'chat1', 'messages', 'm1'), { sender: ALICE, senderName: 'alice', text: 'hi' });
+    await setDoc(doc(db, 'chatRooms', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
+    await setDoc(doc(db, 'chatRooms', 'chat1', 'messages', 'm1'), { sender: ALICE, senderName: 'alice', text: 'hi' });
   });
 });
 
@@ -45,163 +45,163 @@ const anon = () => env.unauthenticatedContext().firestore();
 
 describe('공통', () => {
   test('로그인하지 않으면 아무것도 읽을 수 없다', async () => {
-    await assertFails(getDoc(doc(anon(), 'UserInfo', ALICE)));
-    await assertFails(getDocs(collection(anon(), 'UserContents')));
+    await assertFails(getDoc(doc(anon(), 'users', ALICE)));
+    await assertFails(getDocs(collection(anon(), 'stories')));
   });
 });
 
-describe('UserInfo', () => {
+describe('users', () => {
   test('로그인하면 모든 프로필을 읽을 수 있다 (검색·홈)', async () => {
-    await assertSucceeds(getDocs(collection(as(BOB), 'UserInfo')));
+    await assertSucceeds(getDocs(collection(as(BOB), 'users')));
   });
 
-  test('회원가입: 내 uid 문서를 만들 수 있다 (UserInfo + UserFriends 배치)', async () => {
+  test('회원가입: 내 uid 문서를 만들 수 있다 (users + friendLists 배치)', async () => {
     const db = as(EVE);
     const batch = writeBatch(db);
-    batch.set(doc(db, 'UserInfo', EVE), { uid: EVE, userName: 'eve' });
-    batch.set(doc(db, 'UserFriends', EVE), { friends: [], follower: [], following: [] });
-    batch.set(doc(db, 'UserPrivate', EVE), { email: 'eve@example.com', phoneNumber: '010-0000-0000' });
+    batch.set(doc(db, 'users', EVE), { uid: EVE, userName: 'eve' });
+    batch.set(doc(db, 'friendLists', EVE), { friends: [], follower: [], following: [] });
+    batch.set(doc(db, 'privateProfiles', EVE), { email: 'eve@example.com', phoneNumber: '010-0000-0000' });
     await assertSucceeds(batch.commit());
   });
 
   test('공개 프로필에 메일·전화번호를 넣을 수 없다', async () => {
-    await assertFails(setDoc(doc(as(EVE), 'UserInfo', EVE), { uid: EVE, userName: 'eve', userMail: 'eve@example.com' }));
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { userPhoneNumber: '010-1111-2222' }));
+    await assertFails(setDoc(doc(as(EVE), 'users', EVE), { uid: EVE, userName: 'eve', userMail: 'eve@example.com' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { userPhoneNumber: '010-1111-2222' }));
   });
 
   test('회원가입: 다른 uid로는 만들 수 없다', async () => {
-    await assertFails(setDoc(doc(as(EVE), 'UserInfo', 'someone-else'), { uid: 'someone-else', userName: 'x' }));
+    await assertFails(setDoc(doc(as(EVE), 'users', 'someone-else'), { uid: 'someone-else', userName: 'x' }));
   });
 
   test('회원가입 전 이름 중복 확인 쿼리를 할 수 있다', async () => {
-    await assertSucceeds(getDocs(query(collection(as(EVE), 'UserInfo'), where('userName', '==', 'alice'))));
+    await assertSucceeds(getDocs(query(collection(as(EVE), 'users'), where('userName', '==', 'alice'))));
   });
 
   test('내 프로필 소개를 수정할 수 있다', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { userProfileInfo: '안녕' }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'users', ALICE), { userProfileInfo: '안녕' }));
   });
 
   test('다른 사람 프로필은 수정할 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'UserInfo', ALICE), { userProfileInfo: '해킹' }));
+    await assertFails(updateDoc(doc(as(BOB), 'users', ALICE), { userProfileInfo: '해킹' }));
   });
 
   test('내 문서의 uid 필드를 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { uid: BOB }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { uid: BOB }));
   });
 
   test('회원 탈퇴: 내 프로필은 지울 수 있고, 남의 프로필은 지울 수 없다', async () => {
-    await assertFails(deleteDoc(doc(as(BOB), 'UserInfo', ALICE)));
-    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserInfo', ALICE)));
+    await assertFails(deleteDoc(doc(as(BOB), 'users', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'users', ALICE)));
   });
 
   test('내 플레이리스트에 곡을 추가·삭제할 수 있고, 남의 것은 안 된다', async () => {
-    await assertSucceeds(setDoc(doc(as(ALICE), 'UserInfo', ALICE, 'UserPlayList', 'song'), { trackName: 'song' }));
-    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserInfo', ALICE, 'UserPlayList', 'song')));
-    await assertFails(setDoc(doc(as(BOB), 'UserInfo', ALICE, 'UserPlayList', 'song'), { trackName: 'song' }));
+    await assertSucceeds(setDoc(doc(as(ALICE), 'users', ALICE, 'playlist', 'song'), { trackName: 'song' }));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'users', ALICE, 'playlist', 'song')));
+    await assertFails(setDoc(doc(as(BOB), 'users', ALICE, 'playlist', 'song'), { trackName: 'song' }));
   });
 });
 
-describe('UserPrivate', () => {
+describe('privateProfiles', () => {
   test('내 비공개 정보는 읽고 쓸 수 있다', async () => {
-    await assertSucceeds(setDoc(doc(as(ALICE), 'UserPrivate', ALICE), { email: 'a@example.com' }));
-    await assertSucceeds(getDoc(doc(as(ALICE), 'UserPrivate', ALICE)));
+    await assertSucceeds(setDoc(doc(as(ALICE), 'privateProfiles', ALICE), { email: 'a@example.com' }));
+    await assertSucceeds(getDoc(doc(as(ALICE), 'privateProfiles', ALICE)));
   });
 
   test('남의 비공개 정보는 읽을 수도 쓸 수도 없다', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
-      setDoc(doc(ctx.firestore(), 'UserPrivate', ALICE), { email: 'a@example.com' }));
-    await assertFails(getDoc(doc(as(BOB), 'UserPrivate', ALICE)));
-    await assertFails(getDocs(collection(as(BOB), 'UserPrivate')));
-    await assertFails(setDoc(doc(as(BOB), 'UserPrivate', ALICE), { email: 'hack@example.com' }));
+      setDoc(doc(ctx.firestore(), 'privateProfiles', ALICE), { email: 'a@example.com' }));
+    await assertFails(getDoc(doc(as(BOB), 'privateProfiles', ALICE)));
+    await assertFails(getDocs(collection(as(BOB), 'privateProfiles')));
+    await assertFails(setDoc(doc(as(BOB), 'privateProfiles', ALICE), { email: 'hack@example.com' }));
   });
 });
 
 describe('회원 탈퇴', () => {
   test('내 비공개 정보·친구 문서는 지울 수 있고, 남의 것은 지울 수 없다', async () => {
-    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'UserPrivate', ALICE), { email: 'a@example.com' }));
-    await assertFails(deleteDoc(doc(as(BOB), 'UserPrivate', ALICE)));
-    await assertFails(deleteDoc(doc(as(BOB), 'UserFriends', ALICE)));
-    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserPrivate', ALICE)));
-    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserFriends', ALICE)));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'privateProfiles', ALICE), { email: 'a@example.com' }));
+    await assertFails(deleteDoc(doc(as(BOB), 'privateProfiles', ALICE)));
+    await assertFails(deleteDoc(doc(as(BOB), 'friendLists', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'privateProfiles', ALICE)));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'friendLists', ALICE)));
   });
 
   test('앱이 하는 순서대로 탈퇴 데이터를 지울 수 있다 (울림 취소 → 팔로우 정리 → 이야기·닉네임·문서 삭제)', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'UserContents', 'bobpost'), { authorUid: BOB, name: 'bob', title: '글', likedMember: [ALICE], likeCount: 1, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
-      await setDoc(doc(db, 'UserFriends', ALICE), { friends: [], follower: [], following: [BOB] });
-      await setDoc(doc(db, 'UserFriends', BOB), { friends: [], follower: [ALICE], following: [] });
-      await setDoc(doc(db, 'UserInfo', ALICE, 'UserPlayList', 't1'), { name: '곡' });
-      await setDoc(doc(db, 'UserPrivate', ALICE), { email: 'a@example.com' });
+      await setDoc(doc(db, 'stories', 'bobpost'), { authorUid: BOB, name: 'bob', title: '글', likedMember: [ALICE], likeCount: 1, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
+      await setDoc(doc(db, 'friendLists', ALICE), { friends: [], follower: [], following: [BOB] });
+      await setDoc(doc(db, 'friendLists', BOB), { friends: [], follower: [ALICE], following: [] });
+      await setDoc(doc(db, 'users', ALICE, 'playlist', 't1'), { name: '곡' });
+      await setDoc(doc(db, 'privateProfiles', ALICE), { email: 'a@example.com' });
     });
     const db = as(ALICE);
-    await assertSucceeds(updateDoc(doc(db, 'UserContents', 'bobpost'), { likedMember: arrayRemove(ALICE), likeCount: increment(-1) }));
-    await assertSucceeds(updateDoc(doc(db, 'UserFriends', BOB), { follower: arrayRemove(ALICE) }));
+    await assertSucceeds(updateDoc(doc(db, 'stories', 'bobpost'), { likedMember: arrayRemove(ALICE), likeCount: increment(-1) }));
+    await assertSucceeds(updateDoc(doc(db, 'friendLists', BOB), { follower: arrayRemove(ALICE) }));
     const batch = writeBatch(db);
-    batch.delete(doc(db, 'UserContents', 'post1'));
-    batch.delete(doc(db, 'UserInfo', ALICE, 'UserPlayList', 't1'));
+    batch.delete(doc(db, 'stories', 'post1'));
+    batch.delete(doc(db, 'users', ALICE, 'playlist', 't1'));
     await assertSucceeds(batch.commit());
     await assertSucceeds(deleteDoc(doc(db, 'usernames', 'alice')));
-    await assertSucceeds(deleteDoc(doc(db, 'UserPrivate', ALICE)));
-    await assertSucceeds(deleteDoc(doc(db, 'UserFriends', ALICE)));
-    await assertSucceeds(deleteDoc(doc(db, 'UserInfo', ALICE)));
+    await assertSucceeds(deleteDoc(doc(db, 'privateProfiles', ALICE)));
+    await assertSucceeds(deleteDoc(doc(db, 'friendLists', ALICE)));
+    await assertSucceeds(deleteDoc(doc(db, 'users', ALICE)));
   });
 
   test('탈퇴할 때도 남의 이야기·채팅방·메시지는 지울 수 없다', async () => {
-    await assertFails(deleteDoc(doc(as(BOB), 'UserContents', 'post1')));
-    await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1')));
-    await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1')));
+    await assertFails(deleteDoc(doc(as(BOB), 'stories', 'post1')));
+    await assertFails(deleteDoc(doc(as(ALICE), 'chatRooms', 'chat1')));
+    await assertFails(deleteDoc(doc(as(ALICE), 'chatRooms', 'chat1', 'messages', 'm1')));
   });
 });
 
-describe('UserFriends', () => {
+describe('friendLists', () => {
   test('팔로우: 상대 follower에 내 uid 추가 + 내 following에 상대 추가', async () => {
     const db = as(BOB);
-    await assertSucceeds(updateDoc(doc(db, 'UserFriends', ALICE), { follower: arrayUnion(BOB) }));
-    await assertSucceeds(updateDoc(doc(db, 'UserFriends', BOB), { following: arrayUnion(ALICE) }));
+    await assertSucceeds(updateDoc(doc(db, 'friendLists', ALICE), { follower: arrayUnion(BOB) }));
+    await assertSucceeds(updateDoc(doc(db, 'friendLists', BOB), { following: arrayUnion(ALICE) }));
   });
 
   test('팔로우를 batch로 한 번에 처리할 수 있다 (앱의 실제 방식)', async () => {
     const db = as(BOB);
     const batch = writeBatch(db);
-    batch.update(doc(db, 'UserFriends', ALICE), { follower: arrayUnion(BOB) });
-    batch.update(doc(db, 'UserFriends', BOB), { following: arrayUnion(ALICE) });
+    batch.update(doc(db, 'friendLists', ALICE), { follower: arrayUnion(BOB) });
+    batch.update(doc(db, 'friendLists', BOB), { following: arrayUnion(ALICE) });
     await assertSucceeds(batch.commit());
   });
 
   test('언팔로우: 상대 follower에서 내 uid 제거', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
-      updateDoc(doc(ctx.firestore(), 'UserFriends', ALICE), { follower: [BOB] }));
-    await assertSucceeds(updateDoc(doc(as(BOB), 'UserFriends', ALICE), { follower: arrayRemove(BOB) }));
+      updateDoc(doc(ctx.firestore(), 'friendLists', ALICE), { follower: [BOB] }));
+    await assertSucceeds(updateDoc(doc(as(BOB), 'friendLists', ALICE), { follower: arrayRemove(BOB) }));
   });
 
   test('남의 follower에 다른 사람 uid를 넣을 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'UserFriends', ALICE), { follower: arrayUnion(EVE) }));
+    await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { follower: arrayUnion(EVE) }));
   });
 
   test('남의 follower를 통째로 지울 수 없다', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
-      updateDoc(doc(ctx.firestore(), 'UserFriends', ALICE), { follower: [BOB, EVE] }));
-    await assertFails(updateDoc(doc(as(BOB), 'UserFriends', ALICE), { follower: [] }));
+      updateDoc(doc(ctx.firestore(), 'friendLists', ALICE), { follower: [BOB, EVE] }));
+    await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { follower: [] }));
   });
 
   test('남의 friends/following은 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'UserFriends', ALICE), { friends: arrayUnion(BOB) }));
-    await assertFails(updateDoc(doc(as(BOB), 'UserFriends', ALICE), { following: arrayUnion(BOB) }));
+    await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { friends: arrayUnion(BOB) }));
+    await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { following: arrayUnion(BOB) }));
   });
 
   test('친구 추가: 내 friends에 상대 uid 추가', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserFriends', ALICE), { friends: arrayUnion(BOB) }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'friendLists', ALICE), { friends: arrayUnion(BOB) }));
   });
 });
 
-describe('UserContents', () => {
+describe('stories', () => {
   // 앱처럼 게시물과 작성자 기록(storyCount·firstStoryAt)을 한 번에 쓴다.
   const post = (uid, data, { storyNumber = 1, storyCount = storyNumber, first = true, record = {} } = {}) => {
     const db = as(uid);
     const batch = writeBatch(db);
-    batch.set(doc(db, 'UserContents', 'new'), { likedMember: [], likeCount: 0, storyNumber, time: serverTimestamp(), ...data });
-    batch.update(doc(db, 'UserInfo', uid), { storyCount, ...(first ? { firstStoryAt: serverTimestamp() } : {}), ...record });
+    batch.set(doc(db, 'stories', 'new'), { likedMember: [], likeCount: 0, storyNumber, time: serverTimestamp(), ...data });
+    batch.update(doc(db, 'users', uid), { storyCount, ...(first ? { firstStoryAt: serverTimestamp() } : {}), ...record });
     return batch.commit();
   };
 
@@ -230,9 +230,9 @@ describe('UserContents', () => {
   });
 
   test('작성자 기록: 이야기 수를 한 번에 여러 개 늘리거나, 첫 이야기 날짜를 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { storyCount: 10 }));
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { firstStoryAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { userProfileInfo: '안녕' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { storyCount: 10 }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { firstStoryAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'users', ALICE), { userProfileInfo: '안녕' }));
   });
 
   test('레코드 칭호: 이야기를 쓸 때 기록한 날을 하루 늘리거나 새 Vol이면 1부터 센다', async () => {
@@ -255,101 +255,101 @@ describe('UserContents', () => {
   });
 
   test('레코드 칭호: 이야기를 쓰지 않고 기록한 날만 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { recordVolume: 1, recordDays: 365, lastRecordAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVolume: 1, recordDays: 365, lastRecordAt: serverTimestamp() }));
   });
 
   test('작성자도 작성 시간은 바꿀 수 없다', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { title: '고친 글' }));
-    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { time: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'stories', 'post1'), { title: '고친 글' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'stories', 'post1'), { time: serverTimestamp() }));
   });
 
   test('좋아요: 남의 게시물에 내 uid를 추가·제거하고, 공감 수도 그만큼만 바꾼다', async () => {
-    const ref = doc(as(BOB), 'UserContents', 'post1');
+    const ref = doc(as(BOB), 'stories', 'post1');
     await assertSucceeds(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
     await assertSucceeds(updateDoc(ref, { likedMember: arrayRemove(BOB), likeCount: increment(-1) }));
   });
 
   test('이미 누른 울림에 또 +1을 보내면(상태가 어긋난 쓰기) 거절한다', async () => {
-    const ref = doc(as(BOB), 'UserContents', 'post1');
+    const ref = doc(as(BOB), 'stories', 'post1');
     await assertSucceeds(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
     await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(1) }));
   });
 
   test('공감 수를 함께 바꾸지 않거나, 더 크게 바꿀 수 없다', async () => {
-    const ref = doc(as(BOB), 'UserContents', 'post1');
+    const ref = doc(as(BOB), 'stories', 'post1');
     await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB) }));
     await assertFails(updateDoc(ref, { likedMember: arrayUnion(BOB), likeCount: increment(100) }));
     await assertFails(updateDoc(ref, { likeCount: increment(1) }));
   });
 
   test('작성자도 자기 글에 좋아요를 누를 수 있다', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { likedMember: arrayUnion(ALICE), likeCount: increment(1) }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'stories', 'post1'), { likedMember: arrayUnion(ALICE), likeCount: increment(1) }));
   });
 
   test('작성자도 순번과 공감 수는 직접 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { storyNumber: 99 }));
-    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { likeCount: 1000 }));
+    await assertFails(updateDoc(doc(as(ALICE), 'stories', 'post1'), { storyNumber: 99 }));
+    await assertFails(updateDoc(doc(as(ALICE), 'stories', 'post1'), { likeCount: 1000 }));
   });
 
   test('남의 게시물 내용·작성자는 바꿀 수 없고, 남의 uid로 좋아요도 안 된다', async () => {
-    const ref = doc(as(BOB), 'UserContents', 'post1');
+    const ref = doc(as(BOB), 'stories', 'post1');
     await assertFails(updateDoc(ref, { title: '해킹' }));
     await assertFails(updateDoc(ref, { authorUid: BOB }));
     await assertFails(updateDoc(ref, { likedMember: arrayUnion(EVE), likeCount: increment(1) }));
   });
 
   test('작성자는 작성자를 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { authorUid: BOB }));
+    await assertFails(updateDoc(doc(as(ALICE), 'stories', 'post1'), { authorUid: BOB }));
   });
 
   test('게시물 삭제는 작성자만 가능하다', async () => {
-    await assertFails(deleteDoc(doc(as(BOB), 'UserContents', 'post1')));
-    await assertSucceeds(deleteDoc(doc(as(ALICE), 'UserContents', 'post1')));
+    await assertFails(deleteDoc(doc(as(BOB), 'stories', 'post1')));
+    await assertSucceeds(deleteDoc(doc(as(ALICE), 'stories', 'post1')));
   });
 });
 
-describe('UserChats', () => {
+describe('chatRooms', () => {
   test('메신저 목록: member에 내 uid가 있는 방만 쿼리할 수 있다', async () => {
-    await assertSucceeds(getDocs(query(collection(as(BOB), 'UserChats'), where('member', 'array-contains', BOB))));
+    await assertSucceeds(getDocs(query(collection(as(BOB), 'chatRooms'), where('member', 'array-contains', BOB))));
   });
 
   test('멤버가 아니면 채팅방을 읽을 수 없다', async () => {
-    await assertFails(getDoc(doc(as(EVE), 'UserChats', 'chat1')));
-    await assertFails(getDocs(collection(as(EVE), 'UserChats')));
+    await assertFails(getDoc(doc(as(EVE), 'chatRooms', 'chat1')));
+    await assertFails(getDocs(collection(as(EVE), 'chatRooms')));
   });
 
   test('채팅방 생성: 내가 멤버에 포함돼야 한다', async () => {
-    await assertSucceeds(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new2'), { member: [ALICE, BOB], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(as(EVE), 'chatRooms', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'chatRooms', 'new2'), { member: [ALICE, BOB], likedMember: [], managerUid: EVE, createdAt: serverTimestamp() }));
   });
 
   test('채팅방 생성: 방장은 나여야 하고, 만든 시간은 서버 시간이어야 한다', async () => {
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: ALICE, createdAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+    await assertFails(setDoc(doc(as(EVE), 'chatRooms', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: ALICE, createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(EVE), 'chatRooms', 'new'), { member: [EVE, ALICE], likedMember: [], managerUid: EVE, createdAt: Timestamp.fromDate(new Date(2020, 0, 1)) }));
   });
 
   test('멤버는 채팅방 좋아요를 누를 수 있고, 멤버가 아니면 못 한다', async () => {
-    await assertSucceeds(updateDoc(doc(as(BOB), 'UserChats', 'chat1'), { likedMember: arrayUnion(BOB) }));
-    await assertFails(updateDoc(doc(as(EVE), 'UserChats', 'chat1'), { likedMember: arrayUnion(EVE) }));
+    await assertSucceeds(updateDoc(doc(as(BOB), 'chatRooms', 'chat1'), { likedMember: arrayUnion(BOB) }));
+    await assertFails(updateDoc(doc(as(EVE), 'chatRooms', 'chat1'), { likedMember: arrayUnion(EVE) }));
   });
 
   test('멤버는 자기 자신을 멤버에서 빼서 방을 못 쓰게 만들 수 없다 (수정 후에도 멤버여야 함)', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'UserChats', 'chat1'), { member: [ALICE] }));
+    await assertFails(updateDoc(doc(as(BOB), 'chatRooms', 'chat1'), { member: [ALICE] }));
   });
 
   test('메시지: 멤버만 읽고, 내 uid로만 보낼 수 있다', async () => {
-    await assertSucceeds(getDocs(collection(as(BOB), 'UserChats', 'chat1', 'messages')));
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo', timestamp: serverTimestamp() }));
-    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭', timestamp: serverTimestamp() }));
+    await assertSucceeds(getDocs(collection(as(BOB), 'chatRooms', 'chat1', 'messages')));
+    await assertSucceeds(setDoc(doc(as(BOB), 'chatRooms', 'chat1', 'messages', 'm2'), { sender: BOB, senderName: 'bob', text: 'yo', timestamp: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(BOB), 'chatRooms', 'chat1', 'messages', 'm3'), { sender: ALICE, text: '사칭', timestamp: serverTimestamp() }));
     // 기기 시계로 보낸 시간은 거부한다.
-    await assertFails(setDoc(doc(as(BOB), 'UserChats', 'chat1', 'messages', 'm5'), { sender: BOB, text: 'yo', timestamp: Timestamp.fromDate(new Date(2020, 0, 1)) }));
-    await assertFails(getDocs(collection(as(EVE), 'UserChats', 'chat1', 'messages')));
-    await assertFails(setDoc(doc(as(EVE), 'UserChats', 'chat1', 'messages', 'm4'), { sender: EVE, text: '침입' }));
+    await assertFails(setDoc(doc(as(BOB), 'chatRooms', 'chat1', 'messages', 'm5'), { sender: BOB, text: 'yo', timestamp: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+    await assertFails(getDocs(collection(as(EVE), 'chatRooms', 'chat1', 'messages')));
+    await assertFails(setDoc(doc(as(EVE), 'chatRooms', 'chat1', 'messages', 'm4'), { sender: EVE, text: '침입' }));
   });
 
   test('메시지는 수정·삭제할 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1'), { text: '수정' }));
-    await assertFails(deleteDoc(doc(as(ALICE), 'UserChats', 'chat1', 'messages', 'm1')));
+    await assertFails(updateDoc(doc(as(ALICE), 'chatRooms', 'chat1', 'messages', 'm1'), { text: '수정' }));
+    await assertFails(deleteDoc(doc(as(ALICE), 'chatRooms', 'chat1', 'messages', 'm1')));
   });
 });
 
@@ -358,11 +358,11 @@ describe('usernames', () => {
     const db = as(uid);
     return runTransaction(db, async (tx) => {
       tx.set(doc(db, 'usernames', name), { uid });
-      tx.set(doc(db, 'UserInfo', uid), { uid, userName: profileName, userProfileInfo: '' });
+      tx.set(doc(db, 'users', uid), { uid, userName: profileName, userProfileInfo: '' });
     });
   };
 
-  test('회원가입: 내 UserInfo와 같은 이름으로 닉네임을 선점할 수 있다', async () => {
+  test('회원가입: 내 users와 같은 이름으로 닉네임을 선점할 수 있다', async () => {
     await assertSucceeds(signUp(EVE, 'eve'));
   });
 
@@ -392,9 +392,9 @@ describe('usernames', () => {
 
   test('규칙 이전의 이름(이모지)도 이름을 바꾸지 않으면 프로필을 고칠 수 있다', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
-      setDoc(doc(ctx.firestore(), 'UserInfo', EVE), { uid: EVE, userName: 'EVE😎', userProfileInfo: '' }));
-    await assertSucceeds(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userProfileInfo: '안녕' }));
-    await assertFails(updateDoc(doc(as(EVE), 'UserInfo', EVE), { userName: '새 이름😎' }));
+      setDoc(doc(ctx.firestore(), 'users', EVE), { uid: EVE, userName: 'EVE😎', userProfileInfo: '' }));
+    await assertSucceeds(updateDoc(doc(as(EVE), 'users', EVE), { userProfileInfo: '안녕' }));
+    await assertFails(updateDoc(doc(as(EVE), 'users', EVE), { userName: '새 이름😎' }));
   });
 
   test('로그인하지 않아도 이름 하나가 쓰이는지는 확인할 수 있다 (가입 화면). 목록은 안 된다', async () => {
@@ -410,7 +410,7 @@ describe('닉네임 변경', () => {
     const db = as(uid);
     return runTransaction(db, async (tx) => {
       if (claim) tx.set(doc(db, 'usernames', newName), { uid });
-      tx.update(doc(db, 'UserInfo', uid), {
+      tx.update(doc(db, 'users', uid), {
         userName: newName,
         ...(stamp ? { nameChangedAt: serverTimestamp() } : {}),
       });
@@ -423,7 +423,7 @@ describe('닉네임 변경', () => {
   });
 
   test('선점 없이 이름만 바꾸거나, 바꾼 때를 남기지 않거나, 예전 이름을 붙잡고 있으면 안 된다', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'UserInfo', BOB), { userName: '밥이' }));
+    await assertFails(updateDoc(doc(as(BOB), 'users', BOB), { userName: '밥이' }));
     await assertFails(rename(ALICE, 'alice', '앨리스', { claim: false }));
     await assertFails(rename(ALICE, 'alice', '앨리스', { stamp: false }));
     await assertFails(rename(ALICE, 'alice', '앨리스', { releaseOld: false }));
@@ -439,7 +439,7 @@ describe('닉네임 변경', () => {
 
   test('30일이 지나지 않으면 다시 바꿀 수 없고, 지나면 바꿀 수 있다', async () => {
     const setChangedAt = (daysAgo) => env.withSecurityRulesDisabled((ctx) =>
-      updateDoc(doc(ctx.firestore(), 'UserInfo', ALICE),
+      updateDoc(doc(ctx.firestore(), 'users', ALICE),
         { nameChangedAt: Timestamp.fromMillis(Date.now() - daysAgo * 86400000) }));
     await setChangedAt(10);
     await assertFails(rename(ALICE, 'alice', '앨리스'));
@@ -448,12 +448,12 @@ describe('닉네임 변경', () => {
   });
 
   test('이름을 그대로 두고 바꾼 때만 고칠 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(ALICE), 'UserInfo', ALICE), { nameChangedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { nameChangedAt: serverTimestamp() }));
   });
 
   test('내 이야기의 작성자 이름과 채팅방의 내 이름을 고칠 수 있다', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserContents', 'post1'), { name: '앨리스' }));
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'UserChats', 'chat1'), { [`memberNames.${ALICE}`]: '앨리스' }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'stories', 'post1'), { name: '앨리스' }));
+    await assertSucceeds(updateDoc(doc(as(ALICE), 'chatRooms', 'chat1'), { [`memberNames.${ALICE}`]: '앨리스' }));
   });
 });
 
@@ -472,10 +472,10 @@ describe('차단 · 신고', () => {
   const reportDoc = (db, reporter, target = 'story', id = 'post1') =>
     doc(db, 'reports', `${reporter}_${target}_${id}`);
 
-  test('차단 목록은 내 UserPrivate에 쓰고, 나만 읽는다', async () => {
-    await assertSucceeds(setDoc(doc(as(BOB), 'UserPrivate', BOB),
+  test('차단 목록은 내 privateProfiles에 쓰고, 나만 읽는다', async () => {
+    await assertSucceeds(setDoc(doc(as(BOB), 'privateProfiles', BOB),
       { blockedUsers: { [ALICE]: serverTimestamp() } }, { merge: true }));
-    await assertFails(getDoc(doc(as(ALICE), 'UserPrivate', BOB)));
+    await assertFails(getDoc(doc(as(ALICE), 'privateProfiles', BOB)));
   });
 
   test('신고: 내 이름으로 정해진 ID에만 남기고, 다시 신고하면 덮어쓴다', async () => {

@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'chat.freezed.dart';
 
-/// 채팅방 (UserChats/{id})
+/// 채팅방 (chatRooms/{id})
 @freezed
 abstract class ChatRoom with _$ChatRoom {
   const ChatRoom._();
@@ -75,7 +75,7 @@ abstract class ChatRoom with _$ChatRoom {
   }
 }
 
-/// 채팅방 목록에 보여 줄 마지막 메시지 (UserChats/{id}.lastMessage)
+/// 채팅방 목록에 보여 줄 마지막 메시지 (chatRooms/{id}.lastMessage)
 @freezed
 abstract class ChatLastMessage with _$ChatLastMessage {
   const factory ChatLastMessage({
@@ -86,7 +86,7 @@ abstract class ChatLastMessage with _$ChatLastMessage {
   }) = _ChatLastMessage;
 }
 
-/// 채팅 메시지 (UserChats/{roomId}/messages/{id})
+/// 채팅 메시지 (chatRooms/{roomId}/messages/{id})
 @freezed
 abstract class ChatMessage with _$ChatMessage {
   const factory ChatMessage({

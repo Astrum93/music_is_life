@@ -1,7 +1,7 @@
 {
   "indexes": [
     {
-      "collectionGroup": "UserContents",
+      "collectionGroup": "stories",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "authorUid", "order": "ASCENDING" },

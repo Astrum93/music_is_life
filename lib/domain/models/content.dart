@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'content.freezed.dart';
 
-/// 게시물 (UserContents/{id})
+/// 게시물 (stories/{id})
 @freezed
 abstract class Content with _$Content {
   const Content._();

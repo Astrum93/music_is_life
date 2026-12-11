@@ -14,7 +14,7 @@ void main() {
   var now = DateTime(2026, 12, 11);
 
   Future<void> seed({DateTime? changedAt, bool ownsOldName = true}) async {
-    await firestore.collection('UserInfo').doc(me).set({
+    await firestore.collection('users').doc(me).set({
       'uid': me,
       'userName': '하루한곡',
       'storyCount': 2,
@@ -26,15 +26,15 @@ void main() {
     await firestore.collection('usernames').doc('남의이름').set({'uid': 'other'});
     for (final id in ['s1', 's2']) {
       await firestore
-          .collection('UserContents')
+          .collection('stories')
           .doc(id)
           .set({'authorUid': me, 'name': '하루한곡', 'title': id});
     }
     await firestore
-        .collection('UserContents')
+        .collection('stories')
         .doc('other-story')
         .set({'authorUid': 'other', 'name': '남의이름'});
-    await firestore.collection('UserChats').doc('room').set({
+    await firestore.collection('chatRooms').doc('room').set({
       'member': [me, 'other'],
       'memberNames': {me: '하루한곡', 'other': '남의이름'},
     });
@@ -71,7 +71,7 @@ void main() {
 
       expect(result, isA<Success>());
       final info =
-          (await firestore.collection('UserInfo').doc(me).get()).data()!;
+          (await firestore.collection('users').doc(me).get()).data()!;
       expect(info['userName'], '밤산책');
       expect(info['nameChangedAt'], isA<Timestamp>());
       expect(info['storyCount'], 2);
@@ -80,12 +80,12 @@ void main() {
       expect((await usernames.doc('밤산책').get()).data(), {'uid': me});
       expect((await usernames.doc('하루한곡').get()).exists, isFalse);
 
-      final stories = await firestore.collection('UserContents').get();
+      final stories = await firestore.collection('stories').get();
       final names = {for (final d in stories.docs) d.id: d.data()['name']};
       expect(names, {'s1': '밤산책', 's2': '밤산책', 'other-story': '남의이름'});
 
       final room =
-          (await firestore.collection('UserChats').doc('room').get()).data()!;
+          (await firestore.collection('chatRooms').doc('room').get()).data()!;
       expect(room['memberNames'], {me: '밤산책', 'other': '남의이름'});
 
       expect(auth.currentUser!.displayName, '밤산책');
@@ -98,7 +98,7 @@ void main() {
 
       expect(failureCode(result), 'name-already-in-use');
       final info =
-          (await firestore.collection('UserInfo').doc(me).get()).data()!;
+          (await firestore.collection('users').doc(me).get()).data()!;
       expect(info['userName'], '하루한곡');
       expect((await firestore.collection('usernames').doc('하루한곡').get()).exists,
           isTrue);

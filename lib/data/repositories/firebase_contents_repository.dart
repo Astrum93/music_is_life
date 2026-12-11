@@ -17,7 +17,7 @@ class FirebaseContentsRepository implements ContentsRepository {
   final DateTime Function() _now;
 
   CollectionReference<Map<String, dynamic>> get _collection =>
-      _firestore.collection('UserContents');
+      _firestore.collection('stories');
 
   List<Content> _toContents(QuerySnapshot<Map<String, dynamic>> snap) => [
         for (final d in snap.docs) contentFromFirestore(d.id, d.data()),
@@ -150,7 +150,7 @@ class FirebaseContentsRepository implements ContentsRepository {
       // 개인 사진은 올리지 않으므로 Storage 업로드 없이 문서만 저장한다.
       // 사진 주소 필드(contentsImage)는 예전 게시물과 형식을 맞추려고 빈 문자열로 남긴다.
       final doc = _collection.doc();
-      final authorRef = _firestore.collection('UserInfo').doc(authorUid);
+      final authorRef = _firestore.collection('users').doc(authorUid);
 
       // 몇 번째 이야기인지와 작성자 기록을 게시물과 한 트랜잭션에서 정해서, 동시에 써도 번호가 겹치지 않는다.
       final created = await _firestore.runTransaction((tx) async {

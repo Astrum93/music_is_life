@@ -20,7 +20,7 @@ const emailArg = process.argv[process.argv.indexOf('--email') + 1];
 
 console.log(`${apply ? '[APPLY]' : '[DRY-RUN]'} ${remove ? '더미 채팅방 삭제' : '더미 채팅방 만들기'}\n`);
 
-const rooms = db.collection('UserChats');
+const rooms = db.collection('chatRooms');
 
 async function deleteDummyRooms() {
   const docs = (await rooms.where('isDummy', '==', true).get()).docs;
@@ -52,7 +52,7 @@ if (!emailArg || emailArg.startsWith('--')) {
 
 // 대상 계정과 더미 사용자
 const me = await auth.getUserByEmail(emailArg);
-const myName = (await db.collection('UserInfo').doc(me.uid).get()).data()?.userName ?? emailArg;
+const myName = (await db.collection('users').doc(me.uid).get()).data()?.userName ?? emailArg;
 const dummies = {};
 for (const u of DUMMY_USERS) {
   const uid = (await auth.getUserByEmail(`dummy-${u.key}@example.com`)).uid;

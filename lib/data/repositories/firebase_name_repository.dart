@@ -39,7 +39,7 @@ class FirebaseNameRepository implements NameRepository {
     required String newName,
   }) async {
     final name = newName.trim();
-    final infoRef = _firestore.collection('UserInfo').doc(uid);
+    final infoRef = _firestore.collection('users').doc(uid);
     final newRef = _usernames.doc(name);
 
     try {
@@ -99,7 +99,7 @@ class FirebaseNameRepository implements NameRepository {
     try {
       // 내 이야기에 적힌 작성자 이름
       final mine = await _firestore
-          .collection('UserContents')
+          .collection('stories')
           .where(ContentFields.authorUid, isEqualTo: uid)
           .get();
       await _inBatches(
@@ -109,7 +109,7 @@ class FirebaseNameRepository implements NameRepository {
 
       // 내가 있는 채팅방의 멤버 이름 (메시지 보낸 사람 이름도 이걸 먼저 쓴다)
       final rooms = await _firestore
-          .collection('UserChats')
+          .collection('chatRooms')
           .where('member', arrayContains: uid)
           .get();
       await _inBatches(

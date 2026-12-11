@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/domain/models/content.dart';
 
-/// UserContents 문서 필드 이름 (기존 데이터와 호환되도록 예전 이름을 유지)
+/// stories 문서 필드 이름 (기존 데이터와 호환되도록 예전 이름을 유지)
 abstract final class ContentFields {
   static const authorUid = 'authorUid';
   static const authorName = 'name';
@@ -68,7 +68,8 @@ Map<String, dynamic> contentToFirestore(Content content) => {
       ContentFields.likeCount: content.likedBy.length,
       ContentFields.storyNumber: content.storyNumber,
       if (content.track != null) ...{
-        if (content.track!.id.isNotEmpty) ContentFields.trackId: content.track!.id,
+        if (content.track!.id.isNotEmpty)
+          ContentFields.trackId: content.track!.id,
         ContentFields.trackName: content.track!.name,
         ContentFields.trackArtistsName: content.track!.artistsName,
         ContentFields.trackImage: content.track!.imageUrl,
