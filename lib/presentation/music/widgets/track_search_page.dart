@@ -8,13 +8,12 @@ import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
-import 'package:music_is_life/presentation/music/widgets/spotify_connect_prompt.dart';
 
-/// Spotify 곡 검색 화면 틀: 곡 고르기(이야기)와 곡 담기(음악 컬렉션)가 함께 쓴다.
+/// 곡 검색 화면 틀: 곡 고르기(이야기)와 곡 담기(음악 컬렉션)가 함께 쓴다.
 ///
 /// 검색창 · 안내 · 결과 목록을 그리고, 결과 한 줄 오른쪽 버튼은 [trailingOf]로 받는다.
-class SpotifyTrackSearchPage extends StatefulWidget {
-  const SpotifyTrackSearchPage({
+class TrackSearchPage extends StatefulWidget {
+  const TrackSearchPage({
     super.key,
     required this.title,
     required this.resultNote,
@@ -33,10 +32,10 @@ class SpotifyTrackSearchPage extends StatefulWidget {
   final void Function(Track track)? onTapTrack;
 
   @override
-  State<SpotifyTrackSearchPage> createState() => _SpotifyTrackSearchPageState();
+  State<TrackSearchPage> createState() => _TrackSearchPageState();
 }
 
-class _SpotifyTrackSearchPageState extends State<SpotifyTrackSearchPage> {
+class _TrackSearchPageState extends State<TrackSearchPage> {
   final _query = TextEditingController();
 
   /// 한 번이라도 검색했는지 (결과가 없을 때 안내 문구를 고르는 데 쓴다)
@@ -47,9 +46,7 @@ class _SpotifyTrackSearchPageState extends State<SpotifyTrackSearchPage> {
   @override
   void initState() {
     super.initState();
-    _music
-      ..clearSearch()
-      ..refreshConnection();
+    _music.clearSearch();
   }
 
   @override
@@ -90,9 +87,6 @@ class _SpotifyTrackSearchPageState extends State<SpotifyTrackSearchPage> {
                     ScreenTopBar(title: widget.title, onBack: _back),
                     Expanded(
                       child: Obx(() {
-                        if (!_music.isSpotifyConnected.value) {
-                          return const Center(child: SpotifyConnectPrompt());
-                        }
                         final tracks = _music.searchResults.toList();
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -112,7 +106,7 @@ class _SpotifyTrackSearchPageState extends State<SpotifyTrackSearchPage> {
                             Padding(
                               padding: const EdgeInsets.only(left: 4),
                               child: Text(
-                                'Spotify에서 찾아요. 영어로 검색하면 더 정확해요.',
+                                'Apple Music에서 찾아요.',
                                 style: t.labelMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
                                     color: c.textTertiary),
@@ -132,7 +126,7 @@ class _SpotifyTrackSearchPageState extends State<SpotifyTrackSearchPage> {
                                     : Icons.album_outlined,
                                 title: _searched ? '찾는 곡이 없어요.' : '곡을 찾아보세요.',
                                 body: _searched
-                                    ? '다른 이름이나 영어 제목으로 찾아보세요.'
+                                    ? '곡 이름과 아티스트를 함께 넣어 보세요.'
                                     : '곡 이름이나 아티스트를 입력하고 검색하세요.',
                               )
                             else ...[

@@ -5,7 +5,8 @@ import 'package:music_is_life/presentation/core/controllers/session_controller.d
 import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
 import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_playback_repository.dart';
-import 'package:music_is_life/data/repositories/deezer_repository.dart';
+import 'package:music_is_life/data/repositories/apple_music_repository.dart';
+import 'package:music_is_life/data/repositories/apple_music_token_source.dart';
 import 'package:music_is_life/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
@@ -13,7 +14,8 @@ import 'package:music_is_life/presentation/core/utils/user_scope.dart';
 
 /// 홈(유튜브 검색)과 마이페이지(마이 뮤직, 대표곡, 게시물 곡 선택)에서 쓰는 음악 의존성
 ///
-/// .env에는 CLIENT_ID와 REDIRECT_URI만 있으면 된다. (CLIENT_SECRET은 더 이상 쓰지 않는다)
+/// 곡·아티스트 검색은 Apple Music(한국 스토어), 토큰은 서버 함수가 준다.
+/// .env의 CLIENT_ID·REDIRECT_URI는 아직 남아 있는 Spotify 연결·재생용이다.
 class MusicBinding extends Bindings {
   // Spotify 대시보드와 AndroidManifest·Info.plist에 등록한 앱 scheme
   static const _customUriScheme = 'com.naspace.musicislife';
@@ -31,10 +33,12 @@ class MusicBinding extends Bindings {
         redirectUri: redirectUri,
         customUriScheme: _customUriScheme,
       );
+      final appleMusic =
+          AppleMusicRepository(token: CloudFunctionsAppleMusicToken().call);
       return MusicController(
         spotifyAccountRepository: spotify,
-        trackSearchRepository: spotify,
-        artistSearchRepository: DeezerRepository(),
+        trackSearchRepository: appleMusic,
+        artistSearchRepository: appleMusic,
         playlistRepository:
             FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
         playbackRepository: SpotifyPlaybackRepository(

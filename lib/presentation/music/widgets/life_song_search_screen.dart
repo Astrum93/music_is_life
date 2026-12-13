@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
-import 'package:music_is_life/presentation/music/widgets/spotify_track_search.dart';
+import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 
 /// 인생곡 고르기: Spotify에서 곡을 찾아 고르면 그 곡(Track)을 돌려주며 닫는다.
 ///
@@ -18,7 +18,7 @@ class LifeSongSearchScreen extends StatelessWidget {
       Navigator.of(context).pop(track);
     }
 
-    return SpotifyTrackSearchPage(
+    return TrackSearchPage(
       title: '인생곡 고르기',
       resultNote: '고른 곡의 앨범이 프로필 사진이 돼요',
       onTapTrack: pick,

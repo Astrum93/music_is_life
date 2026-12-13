@@ -16,15 +16,13 @@ abstract interface class SpotifyAccountRepository {
   Future<Result<void>> disconnect();
 }
 
-/// Spotify 곡 검색
+/// 곡 검색 (지금은 Apple Music 한국 스토어)
 abstract interface class TrackSearchRepository {
-  /// 계정이 연결되지 않았으면 `AuthFailure(code: 'spotify-not-connected')`를 돌려준다.
   Future<Result<List<Track>>> search(String query);
 }
 
-/// Spotify 아티스트 검색 (나의 취향 · 좋아하는 아티스트)
+/// 아티스트 검색 (나의 취향 · 좋아하는 아티스트, 지금은 Apple Music)
 abstract interface class ArtistSearchRepository {
-  /// 계정이 연결되지 않았으면 `AuthFailure(code: 'spotify-not-connected')`를 돌려준다.
   Future<Result<List<ProfileArtist>>> searchArtists(String query);
 }
 

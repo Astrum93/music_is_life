@@ -88,12 +88,12 @@ Future<(MusicController, _FakeSpotify)> _pump(WidgetTester tester,
 void main() {
   tearDown(Get.reset);
 
-  testWidgets('Spotify가 연결되지 않았으면 연결 안내를 보여준다', (tester) async {
+  testWidgets('Spotify 연결 없이도 바로 검색창과 Apple Music 안내를 보여준다', (tester) async {
     await _pump(tester, connected: false);
 
-    expect(find.text('Spotify를 연결해 주세요'), findsOneWidget);
-    expect(find.text('Spotify 연결하기'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Spotify를 연결해 주세요'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Apple Music에서 찾아요.'), findsOneWidget);
   });
 
   testWidgets('검색하면 결과를 보여주고, 고르면 곡을 정하고 돌아간다', (tester) async {
@@ -126,5 +126,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('찾는 곡이 없어요.'), findsOneWidget);
+    expect(find.text('곡 이름과 아티스트를 함께 넣어 보세요.'), findsOneWidget);
   });
 }

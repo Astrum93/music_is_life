@@ -4,7 +4,7 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
-import 'package:music_is_life/presentation/music/widgets/spotify_track_search.dart';
+import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 
 /// 곡 담기: 음악 컬렉션에 담을 곡을 Spotify에서 찾는다.
 ///
@@ -27,7 +27,7 @@ class PlaylistSearchScreen extends StatelessWidget {
       }
     }
 
-    return SpotifyTrackSearchPage(
+    return TrackSearchPage(
       title: '곡 담기',
       resultNote: '음악 컬렉션에 담아요',
       trailingOf: (track) => Obx(() {

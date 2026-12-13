@@ -9,7 +9,7 @@ import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/playlist_search_screen.dart';
-import 'package:music_is_life/presentation/music/widgets/spotify_track_search.dart';
+import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
