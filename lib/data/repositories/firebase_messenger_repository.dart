@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/data/models/chat_mapper.dart';
@@ -18,6 +19,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
       // 보안 규칙: member에 내 uid가 있는 방만 읽을 수 있다.
       .where('member', arrayContains: uid)
       .snapshots()
+      .logErrors('chatRooms 내 채팅방')
       .map((snap) =>
           [for (final d in snap.docs) chatRoomFromFirestore(d.id, d.data())]);
 
@@ -27,6 +29,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
       .collection('messages')
       .orderBy('timestamp', descending: true)
       .snapshots()
+      .logErrors('chatRooms 메시지')
       .map((snap) => [
             for (final d in snap.docs) chatMessageFromFirestore(d.id, d.data())
           ]);

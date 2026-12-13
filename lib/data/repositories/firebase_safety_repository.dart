@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/report.dart';
@@ -19,7 +20,7 @@ class FirebaseSafetyRepository implements SafetyRepository {
 
   @override
   Stream<Map<String, DateTime>> watchBlocked(String uid) =>
-      _private(uid).snapshots().map((snap) {
+      _private(uid).snapshots().logErrors('차단 목록').map((snap) {
         final raw = snap.data()?[blockedField];
         if (raw is! Map) return const {};
         return {
