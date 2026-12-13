@@ -255,9 +255,9 @@ void main() {
 
     test('예전 문서(제목이 문서 ID)도 읽고, 문서 ID로 지운다', () async {
       await firestore
-          .collection('UserInfo')
+          .collection('users')
           .doc('me')
-          .collection('UserPlayList')
+          .collection('playlist')
           .doc('Love wins all')
           .set({
         'trackName': 'Love wins all',

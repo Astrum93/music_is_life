@@ -89,13 +89,21 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<void>> updateTaste(String uid, ProfileTaste taste) =>
       throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateRecordVisibility(
+          String uid, RecordVisibility visibility) async =>
+      const Success(null);
 }
 
 class _FakeFriendsRepository implements FriendsRepository {
+  _FakeFriendsRepository({this.followers = const ['a', 'b', 'c']});
+
+  final List<String> followers;
+
   @override
   Stream<FriendRelations> watchRelations(String uid) => Stream.value(
-        const FriendRelations(
-            friends: [], followers: ['a', 'b', 'c'], following: ['d']),
+        FriendRelations(friends: [], followers: followers, following: ['d']),
       );
 
   @override
@@ -158,6 +166,69 @@ Future<void> _pump(WidgetTester tester,
 
 void main() {
   tearDown(Get.reset);
+
+  group('다른 사람의 레코드: 공개 범위', () {
+    Future<void> pumpOther(WidgetTester tester,
+        {required RecordVisibility visibility,
+        List<String> followers = const ['a']}) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final start = DateTime(DateTime.now().year - 1);
+      final stories =
+          List.generate(30, (i) => _story(i + 1, start.add(Duration(days: i))));
+      final other = UserProfile(
+          uid: 'other', userName: '새벽산책', recordVisibility: visibility);
+      final profiles = _FakeProfileRepository(other);
+      Get.put(ProfileController(profiles, uid: 'me'));
+      Get.put(ContentsController(_FakeContentsRepository(stories), profiles,
+          uid: 'me', userName: 'musicislife'));
+      Get.put(FriendsController(
+          _FakeFriendsRepository(followers: followers), profiles,
+          uid: 'me'));
+
+      await tester.pumpWidget(
+          const MaterialApp(home: MyScreen(uid: 'other', userName: '새벽산책')));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('전체 공개면 레코드를 그대로 보여 준다', (tester) async {
+      await pumpOther(tester, visibility: RecordVisibility.everyone);
+
+      expect(find.textContaining('LIFE SPECTRUM'), findsOneWidget);
+      expect(find.text('팔로워에게만 보이는 레코드예요'), findsNothing);
+    });
+
+    testWidgets('나만 보기면 스펙트럼·디스코그래피·타임라인을 가리고 안내만 보여 준다', (tester) async {
+      await pumpOther(tester, visibility: RecordVisibility.onlyMe);
+
+      expect(find.text('비공개 레코드예요'), findsOneWidget);
+      expect(find.textContaining('LIFE SPECTRUM'), findsNothing);
+      expect(find.text('디스코그래피'), findsNothing);
+      expect(find.text('타임라인'), findsNothing);
+      // 프로필은 그대로 보인다.
+      expect(find.text('새벽산책'), findsWidgets);
+    });
+
+    testWidgets('팔로워만: 팔로우하지 않았으면 팔로우 버튼과 함께 가린다', (tester) async {
+      await pumpOther(tester, visibility: RecordVisibility.followers);
+
+      expect(find.text('팔로워에게만 보이는 레코드예요'), findsOneWidget);
+      expect(find.text('팔로우'), findsOneWidget);
+      expect(find.textContaining('LIFE SPECTRUM'), findsNothing);
+      expect(find.text('타임라인'), findsNothing);
+    });
+
+    testWidgets('팔로워만: 내가 팔로워면 보여 준다', (tester) async {
+      await pumpOther(tester,
+          visibility: RecordVisibility.followers, followers: ['me']);
+
+      expect(find.textContaining('LIFE SPECTRUM'), findsOneWidget);
+      expect(find.text('팔로워에게만 보이는 레코드예요'), findsNothing);
+    });
+  });
 
   testWidgets('기록이 쌓인 내 레코드: 한 장의 카드에 프로필·N집 스펙트럼·칭호 진행', (tester) async {
     // 작년 1월 1일부터 하루 한 곡씩 120곡. 올해는 2집이고 아직 기록이 0일 → 칭호 없음, Gatherer까지 10일

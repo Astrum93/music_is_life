@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -128,7 +129,8 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                     ),
                     Expanded(
                       child: Obx(() {
-                        final friends = _friends.friendProfiles.toList();
+                        final friends = Get.find<SafetyController>()
+                            .hideBlocked(_friends.friendProfiles, (p) => p.uid);
                         if (friends.isEmpty) return const _NoFriends();
                         // 고른 친구 상태(members)가 바뀔 때도 다시 그리도록 여기서 읽는다.
                         final selected = _chat.members.keys.toSet();

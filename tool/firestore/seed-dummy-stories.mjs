@@ -7,7 +7,7 @@
 // - 곡·글은 seed/dummy-data.mjs와 seed/dummy-album-art.json의 50곡을 돌려 쓴다. (색은 곡 앨범 주소로 정해진다)
 // - 약 14개월에 걸쳐 흩어 놓는다. 하루에 여러 곡인 날도, 건너뛴 날도 있다. (기록한 날 수가 이야기 수보다 적게)
 // - 만든 문서에는 isDummy: true와 dummySet: 'stories'를 붙인다. 다시 실행하면 이 계정의 더미 이야기를 지우고 새로 만든다.
-// - 그 계정의 UserInfo.storyCount·firstStoryAt도 앱이 쓰는 것처럼 맞추고, --remove 하면 남은 진짜 이야기 기준으로 되돌린다.
+// - 그 계정의 users.storyCount·firstStoryAt도 앱이 쓰는 것처럼 맞추고, --remove 하면 남은 진짜 이야기 기준으로 되돌린다.
 // - 주의: seed-dummy-users.mjs는 isDummy 게시물을 모두 지우므로, 그걸 다시 돌리면 이 이야기도 지워진다.
 //   그때는 이 스크립트를 --remove로 한 번 돌려 storyCount를 되돌린다.
 //
@@ -35,10 +35,10 @@ console.log(`${apply ? '[APPLY]' : '[DRY-RUN]'} ${remove ? '더미 이야기 삭
 const albumArt = JSON.parse(readFileSync(new URL('./seed/dummy-album-art.json', import.meta.url), 'utf8'));
 const user = await auth.getUserByEmail(email);
 const uid = user.uid;
-const infoRef = db.collection('UserInfo').doc(uid);
+const infoRef = db.collection('users').doc(uid);
 const info = (await infoRef.get()).data() ?? {};
 const userName = info.userName ?? email;
-const contents = db.collection('UserContents');
+const contents = db.collection('stories');
 console.log(`대상: ${userName} (${uid}) · 지금 storyCount ${info.storyCount ?? 0}`);
 
 const mine = (await contents.where('authorUid', '==', uid).get()).docs;
@@ -130,7 +130,7 @@ const days = new Set(times.map((t) => t.toDateString())).size;
 console.log(`\n새 더미 이야기 ${docs.length}개: ${first.toLocaleDateString('ko-KR')} ~ 오늘, 기록한 날 ${days}일, 서로 다른 곡 ${new Set(docs.map((d) => d.trackImage)).size}곡`);
 const realFirst = realRecord().firstStoryAt;
 const firstStoryAt = realFirst instanceof Timestamp && realFirst.toDate() < first ? realFirst : Timestamp.fromDate(first);
-console.log(`UserInfo: storyCount ${info.storyCount ?? 0} → ${realCount + docs.length}, firstStoryAt → ${firstStoryAt.toDate().toLocaleDateString('ko-KR')}`);
+console.log(`users: storyCount ${info.storyCount ?? 0} → ${realCount + docs.length}, firstStoryAt → ${firstStoryAt.toDate().toLocaleDateString('ko-KR')}`);
 if (oldDummies.length) console.log(`(기존 더미 이야기 ${oldDummies.length}개는 지우고 새로 만든다)`);
 
 if (!apply) {

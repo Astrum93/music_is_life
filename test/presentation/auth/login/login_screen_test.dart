@@ -42,6 +42,9 @@ Future<_FakeAuthRepository> _pump(WidgetTester tester) async {
           name: Routes.home, page: () => const Scaffold(body: Text('HOME'))),
       GetPage(
           name: Routes.join, page: () => const Scaffold(body: Text('JOIN'))),
+      GetPage(
+          name: Routes.passwordReset,
+          page: () => Scaffold(body: Text('RESET ${Get.arguments}'))),
     ],
   ));
   return repository;
@@ -118,5 +121,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('JOIN'), findsOneWidget);
+  });
+
+  testWidgets('비밀번호를 잊으셨나요?를 누르면 입력한 메일을 들고 비밀번호 찾기로 간다', (tester) async {
+    await _pump(tester);
+
+    await tester.enterText(_field(0), ' me@example.com ');
+    await tester.tap(find.text('비밀번호를 잊으셨나요?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('RESET me@example.com'), findsOneWidget);
   });
 }

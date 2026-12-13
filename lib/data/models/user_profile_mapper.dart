@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:music_is_life/domain/models/taste.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
-/// UserInfo/{uid} 문서 필드 이름
+/// users/{uid} 문서 필드 이름
 abstract final class UserInfoFields {
   static const uid = 'uid';
   static const userName = 'userName';
@@ -20,6 +20,8 @@ abstract final class UserInfoFields {
   static const recordVolume = 'recordVolume';
   static const recordDays = 'recordDays';
   static const lastRecordAt = 'lastRecordAt';
+  static const nameChangedAt = 'nameChangedAt';
+  static const recordVisibility = 'recordVisibility';
   static const tasteGenres = 'tasteGenres';
   static const tasteMoods = 'tasteMoods';
   static const tasteListenTimes = 'tasteListenTimes';
@@ -67,6 +69,9 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
     lastRecordAt: data[UserInfoFields.lastRecordAt] is Timestamp
         ? (data[UserInfoFields.lastRecordAt] as Timestamp).toDate()
         : null,
+    nameChangedAt: data[UserInfoFields.nameChangedAt] is Timestamp
+        ? (data[UserInfoFields.nameChangedAt] as Timestamp).toDate()
+        : null,
     track: trackId != null && trackName != null
         ? ProfileTrack(
             id: trackId,
@@ -84,6 +89,8 @@ UserProfile userProfileFromFirestore(String uid, Map<String, dynamic> data) {
           )
         : null,
     taste: profileTasteFromFirestore(data),
+    recordVisibility:
+        RecordVisibility.fromCode(data[UserInfoFields.recordVisibility]),
   );
 }
 

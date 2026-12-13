@@ -4,8 +4,8 @@
 //   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json node backfill-story-records.mjs [--apply]
 //
 // 피드를 페이지 단위로 읽게 바꾸면서(2026-12) 화면이 전체 게시물로 계산하던 값을 미리 저장한다.
-// - UserContents: storyNumber (작성자의 몇 번째 이야기, 작성 시간순), likeCount (likedMember 수)
-// - UserInfo: storyCount (남긴 이야기 수), firstStoryAt (첫 이야기 시간, 없으면 필드 삭제)
+// - stories: storyNumber (작성자의 몇 번째 이야기, 작성 시간순), likeCount (likedMember 수)
+// - users: storyCount (남긴 이야기 수), firstStoryAt (첫 이야기 시간, 없으면 필드 삭제)
 // 이미 맞는 값이면 쓰지 않는다.
 //
 // --apply 전에 반드시 `npm run backup`을 먼저 돌린다.
@@ -15,7 +15,7 @@ import { db } from './lib/admin.mjs';
 const apply = process.argv.includes('--apply');
 console.log(apply ? '[APPLY]\n' : '[DRY-RUN]\n');
 
-const posts = (await db.collection('UserContents').get()).docs;
+const posts = (await db.collection('stories').get()).docs;
 const byAuthor = new Map();
 for (const doc of posts) {
   const author = doc.data().authorUid ?? '';
@@ -38,7 +38,7 @@ for (const [author, docs] of byAuthor) {
   });
 }
 
-for (const doc of (await db.collection('UserInfo').get()).docs) {
+for (const doc of (await db.collection('users').get()).docs) {
   const d = doc.data();
   const mine = byAuthor.get(doc.id) ?? [];
   const update = {};

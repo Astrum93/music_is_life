@@ -1,3 +1,7 @@
+import 'package:music_is_life/presentation/core/utils/record_access.dart';
+import 'package:music_is_life/domain/models/report.dart';
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
+import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/presentation/my_page/widgets/taste_widgets.dart';
@@ -85,6 +89,37 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
         initialTab: tab,
       ));
 
+  SafetyController get _safety => Get.find<SafetyController>();
+
+  /// ⋯ → 사용자 신고 · 차단. 차단했으면 시트를 닫는다.
+  Future<void> _openSafetyMenu() async {
+    final profile = widget.profile;
+    final outcome = await showSafetyMenu(
+      context,
+      SafetyTarget(
+        kind: ReportTarget.user,
+        id: profile.uid,
+        // 이미 차단한 사람이면 차단 메뉴 없이 신고만 보여 준다.
+        ownerUid: _safety.isBlocked(profile.uid) ? null : profile.uid,
+        ownerName: profile.userName,
+      ),
+    );
+    if (outcome == SafetyOutcome.blocked && mounted) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
+  Future<void> _unblock() async {
+    final result = await _safety.unblock(widget.profile.uid);
+    if (!mounted) return;
+    switch (result) {
+      case Success():
+        showDoneSnackBar(context, '${widget.profile.userName}님 차단을 풀었어요.');
+      case Failed(:final failure):
+        showErrorSnackBar(context, failure.message);
+    }
+  }
+
   Future<void> _toggleFollow() async {
     final result = await _friends.toggleFollow(widget.profile.uid);
     if (result case Failed(:final failure) when mounted) {
@@ -122,15 +157,33 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                          color: c.border, borderRadius: AppRadius.borderFull),
+                  // 손잡이는 가운데, 다른 사람이면 오른쪽에 ⋯ (신고·차단)
+                  SizedBox(
+                    height: 28,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                              color: c.border,
+                              borderRadius: AppRadius.borderFull),
+                        ),
+                        if (!_isMe)
+                          Positioned(
+                            right: -8,
+                            top: -10,
+                            child: IconButton(
+                              tooltip: '더 보기',
+                              onPressed: _openSafetyMenu,
+                              icon: Icon(Icons.more_horiz_rounded,
+                                  color: c.textSecondary),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 18),
                   Row(
                     children: [
                       AlbumArt(
@@ -170,7 +223,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(fontSize: 14)),
                   ],
-                  if (count > 0) ...[
+                  if (count > 0 && canSeeRecordOf(profile)) ...[
                     const SizedBox(height: 14),
                     LifeSpectrum(
                       colors: [for (final s in stories) spectrumColorOf(s)],
@@ -211,6 +264,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                   if (!_isMe) ...[
                     const SizedBox(height: AppSpacing.m),
                     Obx(() {
+                      if (_safety.isBlocked(profile.uid)) {
+                        return _BlockedNotice(onUnblock: _unblock);
+                      }
                       final following = _friends.isFollowing(profile.uid);
                       return FilledButton(
                         onPressed: _toggleFollow,
@@ -236,6 +292,35 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 차단한 사람의 미니 프로필에서 팔로우 버튼 대신 보여 준다.
+class _BlockedNotice extends StatelessWidget {
+  const _BlockedNotice({required this.onUnblock});
+
+  final VoidCallback onUnblock;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      decoration:
+          BoxDecoration(color: c.background, borderRadius: AppRadius.borderL),
+      child: Row(
+        children: [
+          Icon(Icons.block_rounded, size: 18, color: c.textSecondary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('차단한 사용자예요',
+                style: t.bodyMedium?.copyWith(color: c.textSecondary)),
+          ),
+          TextButton(onPressed: onUnblock, child: const Text('차단 해제')),
+        ],
       ),
     );
   }

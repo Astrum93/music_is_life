@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -14,7 +15,7 @@ import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.da
 /// 친구 목록: [팔로잉 N | 팔로워 N]
 ///
 /// 예전에는 팔로워·팔로잉 화면이 거의 같은 코드로 따로 있었고,
-/// 항목마다 UserInfo 문서를 하나씩 따로 읽었다.
+/// 항목마다 users 문서를 하나씩 따로 읽었다.
 /// [uid]를 주면 그 사용자의 팔로잉·팔로워를 보여 준다. (미니 프로필의 숫자에서 연다)
 class FavoritesFragment extends StatefulWidget {
   const FavoritesFragment(
@@ -105,6 +106,8 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
     final c = context.colors;
     final friends = _friends;
     final isMine = _isMine;
+    // 내가 차단한 사람은 팔로잉·팔로워 목록에도 보이지 않는다.
+    people = Get.find<SafetyController>().hideBlocked(people, (p) => p.uid);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

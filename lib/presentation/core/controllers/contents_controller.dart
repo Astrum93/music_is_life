@@ -23,7 +23,7 @@ class ContentsController extends GetxController {
 
   /// 로그인한 나
   final String uid;
-  final String userName;
+  String userName;
 
   /// 한 번에 더 불러오는 피드 게시물 수
   static const feedPageSize = 20;

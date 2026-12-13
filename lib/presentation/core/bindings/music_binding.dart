@@ -9,6 +9,7 @@ import 'package:music_is_life/data/repositories/deezer_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/presentation/core/utils/user_scope.dart';
 
 /// 홈(유튜브 검색)과 마이페이지(마이 뮤직, 대표곡, 게시물 곡 선택)에서 쓰는 음악 의존성
 ///
@@ -22,9 +23,9 @@ class MusicBinding extends Bindings {
     final clientId = dotenv.env['CLIENT_ID'] ?? '';
     final redirectUri =
         dotenv.env['REDIRECT_URI'] ?? '$_customUriScheme://callback';
-    final uid = Get.find<SessionController>().currentUser.value!.uid;
+    final uid = Get.find<SessionController>().requireUser.uid;
 
-    Get.lazyPut(() {
+    putForUser(() {
       final spotify = SpotifyRepository(
         clientId: clientId,
         redirectUri: redirectUri,

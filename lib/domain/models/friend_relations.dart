@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'friend_relations.freezed.dart';
 
-/// 한 사용자의 친구·팔로우 관계 (UserFriends/{uid}). 모두 uid 목록이다.
+/// 한 사용자의 친구·팔로우 관계 (friendLists/{uid}). 모두 uid 목록이다.
 @freezed
 abstract class FriendRelations with _$FriendRelations {
   const FriendRelations._();

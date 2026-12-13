@@ -21,7 +21,7 @@ class MessengerController extends GetxController {
 
   /// 로그인한 나
   final String uid;
-  final String userName;
+  String userName;
 
   /// 내 채팅방 (즐겨찾기 먼저, 그다음 최근에 대화한 방이 위로)
   final rooms = <ChatRoom>[].obs;

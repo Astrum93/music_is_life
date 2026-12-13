@@ -33,7 +33,8 @@ void main() {
       );
       repository = FirebaseAuthRepository(auth, firestore);
 
-      final result = await repository.signIn(email: 'a@b.com', password: 'pw1234');
+      final result =
+          await repository.signIn(email: 'a@b.com', password: 'pw1234');
 
       expect(result.valueOrNull?.uid, 'u1');
       expect(result.valueOrNull?.displayName, '홍길동');
@@ -44,7 +45,8 @@ void main() {
           .on(auth)
           .thenThrow(FirebaseAuthException(code: 'invalid-credential'));
 
-      final result = await repository.signIn(email: 'a@b.com', password: 'wrong1');
+      final result =
+          await repository.signIn(email: 'a@b.com', password: 'wrong1');
 
       expect(result, isA<Failed>());
       final failure = (result as Failed).failure;
@@ -57,38 +59,41 @@ void main() {
           .on(auth)
           .thenThrow(FirebaseAuthException(code: 'network-request-failed'));
 
-      final result = await repository.signIn(email: 'a@b.com', password: 'pw1234');
+      final result =
+          await repository.signIn(email: 'a@b.com', password: 'pw1234');
 
       expect((result as Failed).failure, isA<NetworkFailure>());
     });
   });
 
   group('signUp', () {
-    test('UserInfo/{uid}에 저장한다 (user_info 아님, 이름이 아닌 uid가 문서 ID)', () async {
+    test('users/{uid}에 저장한다 (user_info 아님, 이름이 아닌 uid가 문서 ID)', () async {
       final result = await repository.signUp(params);
 
       expect(result.isSuccess, isTrue);
       final uid = result.valueOrNull!.uid;
-      final userInfo = await firestore.collection('UserInfo').doc(uid).get();
+      final userInfo = await firestore.collection('users').doc(uid).get();
       expect(userInfo.exists, isTrue);
       expect(userInfo.data()!['uid'], uid);
       expect(userInfo.data()!['userName'], '뮤직러버');
-      expect((await firestore.collection('UserInfo').doc('뮤직러버').get()).exists, isFalse);
-      // 메일·전화번호는 공개 프로필이 아니라 UserPrivate에 저장한다.
+      expect((await firestore.collection('users').doc('뮤직러버').get()).exists,
+          isFalse);
+      // 메일·전화번호는 공개 프로필이 아니라 privateProfiles에 저장한다.
       expect(userInfo.data()!.containsKey('userMail'), isFalse);
       expect(userInfo.data()!.containsKey('userPhoneNumber'), isFalse);
-      final private = await firestore.collection('UserPrivate').doc(uid).get();
-      expect(private.data(), {'email': 'lover@example.com', 'phoneNumber': '010-1234-5678'});
+      final private = await firestore.collection('privateProfiles').doc(uid).get();
+      expect(private.data(),
+          {'email': 'lover@example.com', 'phoneNumber': '010-1234-5678'});
 
       final legacy = await firestore.collection('user_info').get();
       expect(legacy.docs, isEmpty);
     });
 
-    test('UserFriends에 friends/follower/following 빈 배열을 만든다', () async {
+    test('friendLists에 friends/follower/following 빈 배열을 만든다', () async {
       final result = await repository.signUp(params);
 
       final friends = await firestore
-          .collection('UserFriends')
+          .collection('friendLists')
           .doc(result.valueOrNull!.uid)
           .get();
       expect(friends.data(), {
@@ -114,7 +119,7 @@ void main() {
     });
 
     test('이미 사용 중인 이름이면 실패하고 기존 사용자 데이터를 덮어쓰지 않는다', () async {
-      await firestore.collection('UserInfo').doc('existing-uid').set({
+      await firestore.collection('users').doc('existing-uid').set({
         'uid': 'existing-uid',
         'userName': '뮤직러버',
         'userMail': 'original@example.com',
@@ -130,14 +135,29 @@ void main() {
       final failure = (result as Failed).failure as AuthFailure;
       expect(failure.code, 'name-already-in-use');
 
-      final userInfo = await firestore.collection('UserInfo').get();
+      final userInfo = await firestore.collection('users').get();
       expect(userInfo.docs.map((d) => d.id), ['existing-uid']);
       expect(userInfo.docs.single.data()['userMail'], 'original@example.com');
-      final friends = await firestore.collection('UserFriends').get();
+      final friends = await firestore.collection('friendLists').get();
       expect(friends.docs, isEmpty);
       final username =
           await firestore.collection('usernames').doc('뮤직러버').get();
       expect(username.data(), {'uid': 'existing-uid'});
+    });
+
+    test('이미 쓰는 이름이면 계정을 만들기 전에 멈춘다', () async {
+      await firestore
+          .collection('usernames')
+          .doc('뮤직러버')
+          .set({'uid': 'existing-uid'});
+      whenCalling(Invocation.method(#createUserWithEmailAndPassword, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'should-not-be-called'));
+
+      final result = await repository.signUp(params);
+
+      expect(((result as Failed).failure as AuthFailure).code,
+          'name-already-in-use');
     });
 
     test('이미 가입된 메일이면 AuthFailure를 돌려주고 문서를 만들지 않는다', () async {
@@ -148,7 +168,9 @@ void main() {
       final result = await repository.signUp(params);
 
       expect((result as Failed).failure.message, '이미 가입된 메일입니다.');
-      final userInfo = await firestore.collection('UserInfo').get();
+      expect(((result as Failed).failure as AuthFailure).code,
+          'email-already-in-use');
+      final userInfo = await firestore.collection('users').get();
       expect(userInfo.docs, isEmpty);
     });
 
@@ -158,9 +180,9 @@ void main() {
       );
 
       final uid = result.valueOrNull!.uid;
-      final userInfo = await firestore.collection('UserInfo').doc(uid).get();
+      final userInfo = await firestore.collection('users').doc(uid).get();
       expect(userInfo.data()!['userName'], '뮤직러버');
-      final private = await firestore.collection('UserPrivate').doc(uid).get();
+      final private = await firestore.collection('privateProfiles').doc(uid).get();
       expect(private.data()!['email'], 'lover@example.com');
     });
   });
@@ -173,5 +195,141 @@ void main() {
 
     expect(result.isSuccess, isTrue);
     expect(repository.currentUser, isNull);
+  });
+
+  group('비밀번호', () {
+    setUp(() {
+      auth = MockFirebaseAuth(
+          mockUser: MockUser(uid: 'me', email: 'me@example.com'),
+          signedIn: true);
+      repository = FirebaseAuthRepository(auth, firestore);
+    });
+
+    test('재설정 메일을 보낸다', () async {
+      final result =
+          await repository.sendPasswordResetEmail(email: ' me@example.com ');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('가입하지 않은 메일이어도 보낸 것처럼 성공을 돌려준다', () async {
+      whenCalling(Invocation.method(#sendPasswordResetEmail, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'user-not-found'));
+
+      final result =
+          await repository.sendPasswordResetEmail(email: 'nobody@example.com');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('메일 형식이 틀리면 AuthFailure를 돌려준다', () async {
+      whenCalling(Invocation.method(#sendPasswordResetEmail, null))
+          .on(auth)
+          .thenThrow(FirebaseAuthException(code: 'invalid-email'));
+
+      final result = await repository.sendPasswordResetEmail(email: 'x');
+      expect((result as Failed).failure, isA<AuthFailure>());
+    });
+
+    test('현재 비밀번호가 맞으면 새 비밀번호로 바꾼다', () async {
+      final result = await repository.changePassword(
+          currentPassword: 'old123', newPassword: 'new123');
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('현재 비밀번호가 틀리면 바꾸지 않고 알려 준다', () async {
+      whenCalling(Invocation.method(#reauthenticateWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(FirebaseAuthException(code: 'invalid-credential'));
+      whenCalling(Invocation.method(#updatePassword, null))
+          .on(auth.currentUser!)
+          .thenThrow(FirebaseAuthException(code: 'should-not-be-called'));
+
+      final result = await repository.changePassword(
+          currentPassword: 'wrong1', newPassword: 'new123');
+      expect((result as Failed).failure.message, '현재 비밀번호가 올바르지 않습니다.');
+    });
+  });
+
+  group('deleteAccount', () {
+    late MockUser me;
+
+    setUp(() async {
+      me = MockUser(uid: 'me', email: 'me@example.com', displayName: '나');
+      auth = MockFirebaseAuth(mockUser: me, signedIn: true);
+      repository = FirebaseAuthRepository(auth, firestore);
+
+      await firestore.doc('users/me').set({'uid': 'me', 'userName': '나'});
+      await firestore.doc('users/me/playlist/t1').set({'name': '곡'});
+      await firestore.doc('privateProfiles/me').set({'email': 'me@example.com'});
+      await firestore.doc('usernames/나').set({'uid': 'me'});
+      await firestore.doc('friendLists/me').set({
+        'friends': ['bob'],
+        'follower': ['bob'],
+        'following': ['bob', 'gone'],
+      });
+      await firestore
+          .doc('users/bob')
+          .set({'uid': 'bob', 'userName': 'bob'});
+      await firestore.doc('friendLists/bob').set({
+        'friends': <String>[],
+        'follower': ['me', 'eve'],
+        'following': ['me'],
+      });
+      await firestore.doc('stories/mine').set({
+        'authorUid': 'me',
+        'likedMember': ['me'],
+        'likeCount': 1,
+      });
+      await firestore.doc('stories/bobs').set({
+        'authorUid': 'bob',
+        'likedMember': ['me', 'eve'],
+        'likeCount': 2,
+      });
+    });
+
+    test('내 데이터를 지우고, 남의 글 울림과 팔로워 목록에서 나를 뺀 뒤 계정을 삭제한다', () async {
+      final result = await repository.deleteAccount(password: 'secret123');
+
+      expect(result.isSuccess, isTrue);
+      for (final path in [
+        'users/me',
+        'users/me/playlist/t1',
+        'privateProfiles/me',
+        'friendLists/me',
+        'usernames/나',
+        'stories/mine',
+      ]) {
+        expect((await firestore.doc(path).get()).exists, isFalse, reason: path);
+      }
+      final bobs = (await firestore.doc('stories/bobs').get()).data()!;
+      expect(bobs['likedMember'], ['eve']);
+      expect(bobs['likeCount'], 1);
+      final bobFriends = (await firestore.doc('friendLists/bob').get()).data()!;
+      expect(bobFriends['follower'], ['eve']);
+      // 남의 프로필은 건드리지 않는다.
+      expect((await firestore.doc('users/bob').get()).exists, isTrue);
+      expect(auth.currentUser, isNull);
+    });
+
+    test('남이 같은 닉네임 문서를 갖고 있으면 지우지 않는다', () async {
+      await firestore.doc('usernames/나').set({'uid': 'someone'});
+
+      await repository.deleteAccount(password: 'secret123');
+
+      expect((await firestore.doc('usernames/나').get()).exists, isTrue);
+    });
+
+    test('비밀번호가 틀리면 아무것도 지우지 않고 AuthFailure를 돌려준다', () async {
+      whenCalling(Invocation.method(#reauthenticateWithCredential, null))
+          .on(me)
+          .thenThrow(FirebaseAuthException(code: 'invalid-credential'));
+
+      final result = await repository.deleteAccount(password: 'wrong1');
+
+      expect((result as Failed).failure, isA<AuthFailure>());
+      expect(result.failure.message, '메일 또는 비밀번호가 올바르지 않습니다.');
+      expect((await firestore.doc('users/me').get()).exists, isTrue);
+      expect(auth.currentUser, isNotNull);
+    });
   });
 }

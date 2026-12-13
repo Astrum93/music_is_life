@@ -4,13 +4,14 @@ import 'package:music_is_life/domain/repositories/messenger_repository.dart';
 import 'package:music_is_life/presentation/messenger/controllers/create_chat_controller.dart';
 import 'package:music_is_life/presentation/messenger/controllers/messenger_controller.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
+import 'package:music_is_life/presentation/core/utils/user_scope.dart';
 
 /// 홈의 채팅 탭 (채팅방 목록, 채팅방)
 class MessengerBinding extends Bindings {
   @override
   void dependencies() {
-    final user = Get.find<SessionController>().currentUser.value!;
-    Get.lazyPut(
+    final user = Get.find<SessionController>().requireUser;
+    putForUser(
       () => MessengerController(
         Get.find<MessengerRepository>(),
         Get.find<ProfileRepository>(),
@@ -25,7 +26,7 @@ class MessengerBinding extends Bindings {
 class CreateChatBinding extends Bindings {
   @override
   void dependencies() {
-    final user = Get.find<SessionController>().currentUser.value!;
+    final user = Get.find<SessionController>().requireUser;
     Get.lazyPut(
       () => CreateChatController(
         Get.find<MessengerRepository>(),

@@ -151,6 +151,9 @@ const _spectrumPalette = <Color>[
   Color(0xFFFF5C8A), Color(0xFF3FD0E0), Color(0xFF9B7BFF), Color(0xFFF2CC8F),
 ];
 
+/// 스펙트럼 팔레트 (웰컴 화면 예시처럼 곡 없이 스펙트럼을 그릴 때 쓴다)
+List<Color> get spectrumPalette => _spectrumPalette;
+
 /// 스펙트럼에 쓸 이야기의 색.
 ///
 /// 앨범 대표색이 아직 저장돼 있지 않아서, 같은 곡이면 늘 같은 색이 나오도록

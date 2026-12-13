@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_is_life/presentation/friends/widgets/follow_button.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
@@ -147,6 +148,10 @@ class _MyScreenState extends State<MyScreen> {
     final recordVolume = currentRecordVolume(mine, now);
     final volumes = discographyOf(mine);
     final track = profile.track;
+    // 다른 사람의 레코드는 공개 범위를 따른다. (내가 그 사람의 팔로워인지는 그 사람의 팔로워 목록으로 본다)
+    final hidden = !isMine &&
+        !profile.recordVisibleTo(_contents.uid,
+            following: relations.followers.contains(_contents.uid));
 
     // 뒤로 가기·설정 버튼은 스크롤해도 위에 남는다. 제목은 두지 않는다. (앨범 위 이름이 대신한다)
     // 맨 위에서는 앨범 위에 투명하게 겹치고, 앨범을 지나면 밝은 바탕과 그림자가 생긴다.
@@ -164,6 +169,16 @@ class _MyScreenState extends State<MyScreen> {
                     key: _recordKey,
                     volumes: volumes,
                     // 바로가기는 내 레코드에만, [이야기 쓰기] 바로 위에 둔다.
+                    hiddenNotice: hidden
+                        ? RecordHiddenNotice(
+                            visibility: profile.recordVisibility,
+                            userName: profile.userName,
+                            follow: profile.recordVisibility ==
+                                    RecordVisibility.followers
+                                ? FollowButton(uid: profile.uid, onImage: true)
+                                : null,
+                          )
+                        : null,
                     shortcuts: isMine
                         ? _Actions(
                             onAddFriends: () =>
@@ -201,32 +216,37 @@ class _MyScreenState extends State<MyScreen> {
                   // 바로가기는 내 레코드에만 둔다.
                 ],
               ),
-              _SectionTitle(
-                title: '타임라인',
-                trailing: mine.isEmpty ? '' : '전체 ${formatCount(mine.length)}곡',
-              ),
-              if (mine.isEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver:
-                      SliverToBoxAdapter(child: _EmptyTimeline(isMine: isMine)),
-                )
-              else ...[
-                // 한 달 달력: 기록한 날은 앨범 커버, 좌우로 밀거나 년·월을 눌러 달을 고른다.
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver: SliverToBoxAdapter(
-                    child: TimelineCalendar(
-                      stories: mine,
-                      now: now,
-                      indexOf: stats.indexOf,
-                      onOpen: (story) =>
-                          _push(ContentDetailScreen(content: story)),
+              // 볼 수 없는 레코드는 타임라인도 가린다.
+              if (!hidden) ...[
+                _SectionTitle(
+                  title: '타임라인',
+                  trailing:
+                      mine.isEmpty ? '' : '전체 ${formatCount(mine.length)}곡',
+                ),
+                if (mine.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverToBoxAdapter(
+                        child: _EmptyTimeline(isMine: isMine)),
+                  )
+                else ...[
+                  // 한 달 달력: 기록한 날은 앨범 커버, 좌우로 밀거나 년·월을 눌러 달을 고른다.
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverToBoxAdapter(
+                      child: TimelineCalendar(
+                        stories: mine,
+                        now: now,
+                        indexOf: stats.indexOf,
+                        onOpen: (story) =>
+                            _push(ContentDetailScreen(content: story)),
+                      ),
                     ),
                   ),
-                ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                ],
+              ] else
                 const SliverToBoxAdapter(child: SizedBox(height: 32)),
-              ],
             ],
           ),
         ),

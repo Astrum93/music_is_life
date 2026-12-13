@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -123,6 +124,7 @@ Future<_FakeFriends> _pump(WidgetTester tester, Widget screen,
 
   final friends = _FakeFriends(relations);
   final profiles = _FakeProfiles();
+  putFakeSafety();
   Get.put(ContentsController(_FakeContents(), profiles,
       uid: 'me', userName: 'musicislife'));
   Get.put(FriendsController(friends, profiles, uid: 'me'));

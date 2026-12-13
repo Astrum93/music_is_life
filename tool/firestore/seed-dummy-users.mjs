@@ -48,20 +48,20 @@ if (remove) {
     if (uid) uids.push(uid);
     console.log(`Auth ${emailOf(u.key)}: ${uid ?? '없음'}`);
   }
-  const dummyContents = (await db.collection('UserContents').where('isDummy', '==', true).get()).docs;
-  console.log(`UserContents: 더미 게시물 ${dummyContents.length}개 삭제`);
-  console.log(`UserInfo·UserPrivate·UserFriends·usernames: 더미 ${uids.length}명 문서 삭제`);
+  const dummyContents = (await db.collection('stories').where('isDummy', '==', true).get()).docs;
+  console.log(`stories: 더미 게시물 ${dummyContents.length}개 삭제`);
+  console.log(`users·privateProfiles·friendLists·usernames: 더미 ${uids.length}명 문서 삭제`);
 
   // 진짜 사용자 문서에 남은 더미 uid
   const cleanups = [];
   if (uids.length > 0) {
-    for (const doc of (await db.collection('UserFriends').get()).docs) {
+    for (const doc of (await db.collection('friendLists').get()).docs) {
       if (uids.includes(doc.id)) continue;
       const d = doc.data();
       const hit = ['friends', 'following', 'follower'].filter((f) => (d[f] ?? []).some((x) => uids.includes(x)));
       if (hit.length) cleanups.push([doc.ref, Object.fromEntries(hit.map((f) => [f, FieldValue.arrayRemove(...uids)]))]);
     }
-    for (const doc of (await db.collection('UserContents').get()).docs) {
+    for (const doc of (await db.collection('stories').get()).docs) {
       if (doc.data().isDummy) continue;
       if ((doc.data().likedMember ?? []).some((x) => uids.includes(x))) {
         cleanups.push([doc.ref, { likedMember: FieldValue.arrayRemove(...uids) }]);
@@ -77,7 +77,7 @@ if (remove) {
   }
   for (const doc of dummyContents) await doc.ref.delete();
   for (const uid of uids) {
-    for (const col of ['UserInfo', 'UserPrivate', 'UserFriends']) await db.recursiveDelete(db.collection(col).doc(uid));
+    for (const col of ['users', 'privateProfiles', 'friendLists']) await db.recursiveDelete(db.collection(col).doc(uid));
   }
   for (const doc of (await db.collection('usernames').get()).docs) {
     if (uids.includes(doc.data().uid)) await doc.ref.delete();
@@ -91,7 +91,7 @@ if (remove) {
 // ---- 만들기 ----
 // 이름이 진짜 사용자와 겹치면 멈춘다. (회원가입은 이름이 겹치면 막는다)
 const dummyNames = DUMMY_USERS.map((u) => u.userName);
-for (const doc of (await db.collection('UserInfo').get()).docs) {
+for (const doc of (await db.collection('users').get()).docs) {
   const d = doc.data();
   if (!d.isDummy && dummyNames.includes(d.userName)) {
     console.error(`진짜 사용자(${doc.id})와 이름이 겹칩니다: ${d.userName}`);
@@ -106,11 +106,11 @@ for (const u of DUMMY_USERS) {
   console.log(`${u.userName} (${emailOf(u.key)}): ${uid ? `이미 있음 ${uid}` : '새로 만듦'}`);
 }
 
-const oldDummyContents = (await db.collection('UserContents').where('isDummy', '==', true).get()).docs;
+const oldDummyContents = (await db.collection('stories').where('isDummy', '==', true).get()).docs;
 
 if (!apply) {
   console.log(`\n기존 더미 게시물 ${oldDummyContents.length}개를 지우고 새로 만듭니다.`);
-  console.log(`UserInfo·UserPrivate·UserFriends·usernames 각 ${users.length}개, UserContents ${users.length * 10}개를 쓸 예정입니다.`);
+  console.log(`users·privateProfiles·friendLists·usernames 각 ${users.length}개, stories ${users.length * 10}개를 쓸 예정입니다.`);
   for (const [i, u] of users.entries()) {
     console.log(`\n[${u.userName}] 대표곡: ${u.posts[0][4]} - ${u.posts[0][3]}`);
     for (const [j, p] of u.posts.entries()) {
@@ -138,7 +138,7 @@ const batch = db.batch();
 for (const doc of oldDummyContents) batch.delete(doc.ref);
 for (const [i, u] of users.entries()) {
   batch.set(db.collection('usernames').doc(u.userName), { uid: u.uid });
-  batch.set(db.collection('UserPrivate').doc(u.uid), {
+  batch.set(db.collection('privateProfiles').doc(u.uid), {
     email: emailOf(u.key),
     phoneNumber: '000-0000-0000',
     isDummy: true,
@@ -146,7 +146,7 @@ for (const [i, u] of users.entries()) {
   // 다음 두 명을 팔로우한다 (원형). 팔로워는 앞의 두 명.
   const following = [1, 2].map((k) => users[(i + k) % users.length].uid);
   const follower = [1, 2].map((k) => users[(i - k + users.length) % users.length].uid);
-  batch.set(db.collection('UserFriends').doc(u.uid), { friends: following, following, follower, isDummy: true });
+  batch.set(db.collection('friendLists').doc(u.uid), { friends: following, following, follower, isDummy: true });
 
   const rand = seeded(i + 1);
   const others = users.filter((o) => o.uid !== u.uid).map((o) => o.uid);
@@ -157,7 +157,7 @@ for (const [i, u] of users.entries()) {
     const time = new Date(now - daysAgo * DAY - i * 2.5 * 60 * 60 * 1000);
     firstTime ??= time;
     const likedMember = others.filter(() => rand() < 0.5);
-    batch.set(db.collection('UserContents').doc(), {
+    batch.set(db.collection('stories').doc(), {
       authorUid: u.uid,
       name: u.userName,
       title,
@@ -177,7 +177,7 @@ for (const [i, u] of users.entries()) {
 
   // 작성자 기록(이야기 수·첫 이야기 날짜)도 앱이 쓰는 것과 같이 저장한다.
   const [, , , songName, artist] = u.posts[0];
-  batch.set(db.collection('UserInfo').doc(u.uid), {
+  batch.set(db.collection('users').doc(u.uid), {
     uid: u.uid,
     userName: u.userName,
     userProfileInfo: u.intro,

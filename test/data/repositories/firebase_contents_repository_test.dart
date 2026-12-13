@@ -54,7 +54,7 @@ void main() {
     });
 
     Future<void> seed(String id, String author, DateTime time, {List<String> liked = const []}) =>
-        firestore.collection('UserContents').doc(id).set({
+        firestore.collection('stories').doc(id).set({
           'authorUid': author,
           'name': author,
           'title': id,
@@ -106,7 +106,7 @@ void main() {
     });
 
     test('create는 작성자의 몇 번째 이야기인지 정하고 작성자 기록을 늘린다', () async {
-      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
+      await firestore.collection('users').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
       const input = NewContent(
         title: '제목',
         body: '',
@@ -118,16 +118,16 @@ void main() {
 
       expect(first.valueOrNull!.storyNumber, 1);
       expect(second.valueOrNull!.storyNumber, 2);
-      final saved = await firestore.collection('UserContents').doc(second.valueOrNull!.id).get();
+      final saved = await firestore.collection('stories').doc(second.valueOrNull!.id).get();
       expect(saved.data()!['storyNumber'], 2);
       expect(saved.data()!['likeCount'], 0);
-      final author = (await firestore.collection('UserInfo').doc('u1').get()).data()!;
+      final author = (await firestore.collection('users').doc('u1').get()).data()!;
       expect(author['storyCount'], 2);
       expect(author['firstStoryAt'], isA<Timestamp>());
     });
 
     test('create는 자동 ID로 저장하고, 사진을 올리지 않아 사진 주소는 빈 문자열이다', () async {
-      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
+      await firestore.collection('users').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
       final result = await repository.create(
         authorUid: 'u1',
         authorName: 'NA',
@@ -144,7 +144,7 @@ void main() {
       expect(created.hashTags.first, '태그');
       expect(created.imageUrl, '');
 
-      final doc = await firestore.collection('UserContents').doc(created.id).get();
+      final doc = await firestore.collection('stories').doc(created.id).get();
       expect(doc.data()!['contentsImage'], '');
       expect(doc.data()!['trackImage'], 'ti');
       expect(doc.data()!['authorUid'], 'u1');
@@ -158,7 +158,7 @@ void main() {
     });
 
     test('같은 제목으로 두 번 써도 서로 덮어쓰지 않는다', () async {
-      await firestore.collection('UserInfo').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
+      await firestore.collection('users').doc('u1').set({'uid': 'u1', 'userName': 'NA'});
       const input = NewContent(
         title: '같은 제목',
         body: '',
@@ -168,7 +168,7 @@ void main() {
       await repository.create(authorUid: 'u1', authorName: 'NA', content: input);
       await repository.create(authorUid: 'u1', authorName: 'NA', content: input);
 
-      final all = await firestore.collection('UserContents').get();
+      final all = await firestore.collection('stories').get();
       expect(all.docs, hasLength(2));
     });
 
@@ -176,12 +176,12 @@ void main() {
       await seed('c1', 'u1', DateTime(2024), liked: ['u3']);
 
       await repository.setLiked(contentId: 'c1', uid: 'u2', liked: true);
-      var doc = await firestore.collection('UserContents').doc('c1').get();
+      var doc = await firestore.collection('stories').doc('c1').get();
       expect(doc.data()!['likedMember'], ['u3', 'u2']);
       expect(doc.data()!['likeCount'], 2);
 
       await repository.setLiked(contentId: 'c1', uid: 'u2', liked: false);
-      doc = await firestore.collection('UserContents').doc('c1').get();
+      doc = await firestore.collection('stories').doc('c1').get();
       expect(doc.data()!['likedMember'], ['u3']);
       expect(doc.data()!['likeCount'], 1);
     });

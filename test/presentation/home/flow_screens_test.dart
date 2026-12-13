@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -118,6 +119,10 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<void>> deleteAccount({required String password}) async =>
+      const Success(null);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -130,6 +135,7 @@ void _putControllers() {
     _story('o1', 'other', _now.subtract(const Duration(days: 4))),
   ];
   final profiles = _FakeProfileRepository();
+  putFakeSafety();
   Get.put(ContentsController(_FakeContentsRepository(stories), profiles,
       uid: 'me', userName: 'musicislife'));
   Get.put(FriendsController(_FakeFriendsRepository(), profiles, uid: 'me'));

@@ -20,4 +20,12 @@ void main() {
       expect(_room(['a', 'b', 'c', 'd', 'e']).memberSummary, 'a, b 외 3명');
     });
   });
+
+  test('peerOf: 1:1 대화면 상대, 여럿이면 null', () {
+    const pair = ChatRoom(id: 'r1', name: '', memberUids: ['me', 'bob']);
+    const group =
+        ChatRoom(id: 'r2', name: '', memberUids: ['me', 'bob', 'eve']);
+    expect(pair.peerOf('me'), 'bob');
+    expect(group.peerOf('me'), isNull);
+  });
 }

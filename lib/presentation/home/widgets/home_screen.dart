@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -56,12 +57,16 @@ class _HomeBodyState extends State<_HomeBody> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final feed = _contents.recentContents.toList();
+      // 내가 차단한 사람의 이야기는 피드·공감받는 이야기에서 뺀다.
+      final safety = Get.find<SafetyController>();
+      final feed =
+          safety.hideBlocked(_contents.recentContents, (c) => c.authorUid);
       final mine = _contents.myContents.toList();
       final now = DateTime.now();
       // 내 게시물은 전부 받으므로 내 기록은 목록으로 계산한다.
       final myStats = StoryStats(mine);
-      final hot = pickHotStories(_contents.hotContents.toList());
+      final hot = pickHotStories(
+          safety.hideBlocked(_contents.hotContents, (c) => c.authorUid));
       final memory = pickMemory(mine, now);
       final milestone = pickRecentMilestone(feed, StoryStats(feed), now);
 

@@ -5,6 +5,7 @@ import 'package:music_is_life/presentation/auth/join/bindings/join_binding.dart'
 import 'package:music_is_life/presentation/auth/join/widgets/join_screen.dart';
 import 'package:music_is_life/presentation/auth/login/bindings/login_binding.dart';
 import 'package:music_is_life/presentation/auth/login/widgets/login_screen.dart';
+import 'package:music_is_life/presentation/auth/password_reset/widgets/password_reset_screen.dart';
 import 'package:music_is_life/presentation/auth/welcome/widgets/welcome_screen.dart';
 import 'package:music_is_life/presentation/core/bindings/contents_binding.dart';
 import 'package:music_is_life/presentation/core/bindings/friends_binding.dart';
@@ -32,6 +33,10 @@ abstract final class AppPages {
       name: Routes.join,
       page: () => const JoinScreen(),
       binding: JoinBinding(),
+    ),
+    GetPage(
+      name: Routes.passwordReset,
+      page: () => PasswordResetScreen(initialEmail: Get.arguments as String?),
     ),
     GetPage(
       name: Routes.home,

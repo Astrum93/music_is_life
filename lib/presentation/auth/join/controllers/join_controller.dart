@@ -3,11 +3,14 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/auth_user.dart';
 import 'package:music_is_life/domain/models/sign_up_params.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
+import 'package:music_is_life/domain/repositories/name_repository.dart';
+import 'package:music_is_life/presentation/auth/widgets/name_field.dart';
 
 class JoinController extends GetxController {
-  JoinController(this._authRepository);
+  JoinController(this._authRepository, this._nameRepository);
 
   final AuthRepository _authRepository;
+  final NameRepository _nameRepository;
 
   final isLoading = false.obs;
 
@@ -19,18 +22,8 @@ class JoinController extends GetxController {
 
   static final _phonePattern = RegExp(r'^\d{2,3}-\d{3,4}-\d{4}$');
 
-  /// 닉네임 규칙: 한글(완성형)·영문 대소문자·숫자만, 2~15자. 보안 규칙(firestore.rules)도 같은 규칙을 검사한다.
-  /// 닉네임은 usernames/{이름} 문서 ID가 되므로 공백·기호를 받지 않는다.
-  static final namePattern = RegExp(r'^[가-힣a-zA-Z0-9]{2,15}$');
-  static const nameMaxLength = 15;
-
-  String? validateName(String? value) {
-    final v = value?.trim() ?? '';
-    if (v.length < 2) return '이름을 2자 이상 입력해 주세요.';
-    if (v.length > nameMaxLength) return '이름은 $nameMaxLength자까지 쓸 수 있어요.';
-    if (!namePattern.hasMatch(v)) return '이름은 한글, 영문, 숫자만 쓸 수 있어요.';
-    return null;
-  }
+  /// 닉네임 형식 검사 (규칙은 [validateNameFormat])
+  String? validateName(String? value) => validateNameFormat(value);
 
   String? validateEmail(String? value) {
     final v = value?.trim() ?? '';
@@ -55,6 +48,10 @@ class JoinController extends GetxController {
     }
     return null;
   }
+
+  /// 아무도 쓰지 않는 이름인지 확인한다. (입력칸에서 입력을 멈추면 부른다)
+  Future<Result<bool>> checkName(String name) =>
+      _nameRepository.isAvailable(name);
 
   /// 회원가입을 시도한다. 성공하면 바로 로그인된 상태가 된다.
   Future<Result<AuthUser>> join() async {

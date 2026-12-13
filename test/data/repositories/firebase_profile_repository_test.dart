@@ -70,7 +70,7 @@ void main() {
     setUp(() async {
       firestore = FakeFirebaseFirestore();
       repository = FirebaseProfileRepository(firestore);
-      await firestore.collection('UserInfo').doc(uid).set({
+      await firestore.collection('users').doc(uid).set({
         'uid': uid,
         'userName': 'test',
         'userProfileImage': 'old.png',
@@ -94,8 +94,17 @@ void main() {
       final result = await repository.updateIntroduction(uid, '  새 소개  ');
 
       expect(result.isSuccess, isTrue);
-      final doc = await firestore.collection('UserInfo').doc(uid).get();
+      final doc = await firestore.collection('users').doc(uid).get();
       expect(doc.data()!['userProfileInfo'], '새 소개');
+    });
+
+    test('updateRecordVisibility는 공개 범위를 저장하고 다시 읽는다', () async {
+      await repository.updateRecordVisibility(uid, RecordVisibility.onlyMe);
+
+      final doc = await firestore.collection('users').doc(uid).get();
+      expect(doc.data()!['recordVisibility'], 'onlyMe');
+      final profile = await repository.watchProfile(uid).first;
+      expect(profile?.recordVisibility, RecordVisibility.onlyMe);
     });
 
     test('updateTrack은 대표곡 필드 4개를 저장한다', () async {
@@ -121,7 +130,7 @@ void main() {
       await repository.updateAvatar(uid, null);
       profile = await repository.watchProfile(uid).first;
       expect(profile?.avatar, isNull);
-      final doc = await firestore.collection('UserInfo').doc(uid).get();
+      final doc = await firestore.collection('users').doc(uid).get();
       expect(doc.data()!.containsKey('avatarTrackImage'), isFalse);
     });
 

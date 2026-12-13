@@ -30,7 +30,7 @@ const volumeStart = (first, volume) => new Date(first.getFullYear() + volume - 1
 const volumeNumber = (first, now) => now.getFullYear() - first.getFullYear() + 1;
 
 const now = new Date();
-const posts = (await db.collection('UserContents').get()).docs;
+const posts = (await db.collection('stories').get()).docs;
 const byAuthor = new Map();
 for (const doc of posts) {
   const d = doc.data();
@@ -42,7 +42,7 @@ for (const doc of posts) {
 }
 
 const writes = [];
-for (const doc of (await db.collection('UserInfo').get()).docs) {
+for (const doc of (await db.collection('users').get()).docs) {
   const d = doc.data();
   const times = (byAuthor.get(doc.id) ?? []).sort((a, b) => a - b);
   const name = `${d.userName ?? doc.id}${d.isDummy ? ' (더미)' : ''}`;

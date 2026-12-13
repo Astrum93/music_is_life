@@ -9,13 +9,26 @@ import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/presentation/auth/join/controllers/join_controller.dart';
 import 'package:music_is_life/presentation/auth/login/controllers/login_controller.dart';
 
+import '../helpers/fake_name.dart';
+
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<Result<void>> sendPasswordResetEmail({required String email}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> changePassword(
+          {required String currentPassword,
+          required String newPassword}) async =>
+      const Success(null);
+
   Completer<Result<AuthUser>>? pending;
   SignUpParams? lastSignUp;
   ({String email, String password})? lastSignIn;
 
   @override
-  Future<Result<AuthUser>> signIn({required String email, required String password}) {
+  Future<Result<AuthUser>> signIn(
+      {required String email, required String password}) {
     lastSignIn = (email: email, password: password);
     pending = Completer();
     return pending!.future;
@@ -36,6 +49,10 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteAccount({required String password}) async =>
+      const Success(null);
 }
 
 void main() {
@@ -72,14 +89,16 @@ void main() {
 
   group('JoinController', () {
     test('비밀번호 재확인이 다르면 에러 (예전에는 길이만 검사했음)', () {
-      final controller = JoinController(repository)..password = 'secret123';
+      final controller = JoinController(repository, FakeNameRepository())
+        ..password = 'secret123';
 
-      expect(controller.validatePasswordConfirm('secret999'), '비밀번호가 일치하지 않습니다.');
+      expect(
+          controller.validatePasswordConfirm('secret999'), '비밀번호가 일치하지 않습니다.');
       expect(controller.validatePasswordConfirm('secret123'), isNull);
     });
 
     test('이름은 공백을 빼고 2자 이상이어야 한다', () {
-      final controller = JoinController(repository);
+      final controller = JoinController(repository, FakeNameRepository());
 
       expect(controller.validateName('a'), isNotNull);
       expect(controller.validateName(' a '), isNotNull);
@@ -87,7 +106,7 @@ void main() {
     });
 
     test('이름은 한글·영문 대소문자·숫자만, 15자까지 쓸 수 있다', () {
-      final controller = JoinController(repository);
+      final controller = JoinController(repository, FakeNameRepository());
 
       expect(controller.validateName('퇴근길DJ'), isNull);
       expect(controller.validateName('Music2Life'), isNull);
@@ -99,7 +118,7 @@ void main() {
     });
 
     test('전화번호는 000-0000-0000 형식이어야 한다', () {
-      final controller = JoinController(repository);
+      final controller = JoinController(repository, FakeNameRepository());
 
       expect(controller.validatePhoneNumber('-'), isNotNull);
       expect(controller.validatePhoneNumber('01012345678'), isNotNull);
@@ -108,7 +127,7 @@ void main() {
     });
 
     test('join은 입력값을 SignUpParams로 넘기고 isLoading을 관리한다', () async {
-      final controller = JoinController(repository)
+      final controller = JoinController(repository, FakeNameRepository())
         ..name = '뮤직러버'
         ..email = 'lover@example.com'
         ..password = 'secret123'

@@ -2,9 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user_profile.freezed.dart';
 
-/// 공개 프로필 (UserInfo/{uid})
+/// 공개 프로필 (users/{uid})
 ///
-/// 메일·전화번호 같은 비공개 정보는 담지 않는다. (UserPrivate/{uid})
+/// 메일·전화번호 같은 비공개 정보는 담지 않는다. (privateProfiles/{uid})
 @freezed
 abstract class UserProfile with _$UserProfile {
   const factory UserProfile({
@@ -28,6 +28,9 @@ abstract class UserProfile with _$UserProfile {
     /// 마지막으로 이야기를 남긴 때 (같은 날인지 판단)
     DateTime? lastRecordAt,
 
+    /// 닉네임을 마지막으로 바꾼 때. 바꾼 적이 없으면 null. (30일에 한 번만 바꿀 수 있다)
+    DateTime? nameChangedAt,
+
     /// 프로필 대표곡(인생곡). 설정하지 않았으면 null.
     ProfileTrack? track,
 
@@ -37,7 +40,43 @@ abstract class UserProfile with _$UserProfile {
 
     /// 나의 취향: 장르·분위기·듣는 시간·좋아하는 아티스트
     @Default(ProfileTaste()) ProfileTaste taste,
+
+    /// 레코드(스펙트럼·디스코그래피·타임라인)를 볼 수 있는 사람
+    @Default(RecordVisibility.everyone) RecordVisibility recordVisibility,
   }) = _UserProfile;
+}
+
+/// 레코드 공개 범위
+///
+/// 레코드는 이야기를 모아 보는 화면이라, 가려도 이야기 하나하나는 피드에 그대로 공개된다.
+enum RecordVisibility {
+  everyone('everyone', '전체 공개', '누구나 내 레코드를 볼 수 있어요.'),
+  followers('followers', '팔로워만', '나를 팔로우하는 사람만 볼 수 있어요.'),
+  onlyMe('onlyMe', '나만 보기', '나만 볼 수 있어요.');
+
+  const RecordVisibility(this.code, this.label, this.description);
+
+  /// Firestore에 저장하는 값
+  final String code;
+  final String label;
+  final String description;
+
+  /// 모르는 값이면 전체 공개
+  static RecordVisibility fromCode(Object? code) => values.firstWhere(
+        (v) => v.code == code,
+        orElse: () => RecordVisibility.everyone,
+      );
+}
+
+extension UserProfileRecordVisibility on UserProfile {
+  /// [viewerUid]가 이 사람의 레코드를 볼 수 있는지. [following]은 보는 사람이 이 사람을 팔로우하는지.
+  bool recordVisibleTo(String viewerUid, {required bool following}) =>
+      viewerUid == uid ||
+      switch (recordVisibility) {
+        RecordVisibility.everyone => true,
+        RecordVisibility.followers => following,
+        RecordVisibility.onlyMe => false,
+      };
 }
 
 extension UserProfileAvatar on UserProfile {

@@ -14,7 +14,7 @@ abstract class Track with _$Track {
   }) = _Track;
 }
 
-/// 내 플레이리스트에 담긴 곡 (UserInfo/{uid}/UserPlayList/{docId})
+/// 내 플레이리스트에 담긴 곡 (users/{uid}/playlist/{docId})
 @freezed
 abstract class PlaylistEntry with _$PlaylistEntry {
   const factory PlaylistEntry({

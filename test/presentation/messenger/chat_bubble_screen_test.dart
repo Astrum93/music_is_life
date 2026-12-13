@@ -1,3 +1,4 @@
+import '../helpers/fake_safety.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -76,6 +77,7 @@ Future<_FakeMessengerRepository> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
 
   final repository = _FakeMessengerRepository();
+  putFakeSafety();
   Get.put(
       MessengerController(repository, _Profiles(), uid: 'me', userName: '나'));
   await tester
@@ -127,6 +129,23 @@ void main() {
     // 21:05에 보낸 두 메시지는 시각을 한 번만
     expect(find.text('오후 9:05'), findsOneWidget);
     expect(find.text('오후 9:06'), findsOneWidget);
+  });
+
+  testWidgets('상대가 이름을 바꿨으면 예전 메시지에도 프로필의 새 이름을 보여 준다', (tester) async {
+    final repository = await _pump(tester);
+    repository.messages.add([
+      ChatMessage(
+          id: '1',
+          senderUid: 'you',
+          senderName: '예전이름',
+          text: '안녕',
+          sentAt: DateTime(2026, 11, 27, 21, 5)),
+    ]);
+    await tester.pump();
+    await tester.pump(); // 프로필 스트림
+
+    expect(find.text('너'), findsOneWidget);
+    expect(find.text('예전이름'), findsNothing);
   });
 
   testWidgets('빈 입력은 보낼 수 없고, 보내면 입력창을 비운다', (tester) async {
