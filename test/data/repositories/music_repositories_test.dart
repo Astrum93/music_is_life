@@ -9,7 +9,6 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/data/repositories/deezer_repository.dart';
 import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
-import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
 import 'package:music_is_life/data/repositories/spotify_repository.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:oauth2_client/access_token_response.dart';
@@ -206,29 +205,6 @@ void main() {
 
       expect(((result as Failed).failure as AuthFailure).code,
           'spotify-not-connected');
-    });
-  });
-
-  group('extractYoutubeVideoId', () {
-    test('검색 결과 링크에서 영상 ID를 꺼낸다', () {
-      const html =
-          '<a class="info_title" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">x</a>';
-
-      expect(extractYoutubeVideoId(html), 'dQw4w9WgXcQ');
-    });
-
-    test('youtu.be 주소와 파라미터가 섞인 주소도 처리한다', () {
-      expect(extractYoutubeVideoId('<a href="https://youtu.be/abcdefghijk">'),
-          'abcdefghijk');
-      expect(
-        extractYoutubeVideoId(
-            '<a class="info_title" href="https://www.youtube.com/watch?feature=x&amp;v=ABCDEFGHIJK">'),
-        'ABCDEFGHIJK',
-      );
-    });
-
-    test('유튜브 링크가 없으면 null (예전에는 앱이 멈췄다)', () {
-      expect(extractYoutubeVideoId('<html><body>결과 없음</body></html>'), isNull);
     });
   });
 

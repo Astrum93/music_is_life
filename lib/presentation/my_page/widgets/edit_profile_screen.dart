@@ -163,7 +163,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _playTrack() {
     final track = _track;
     if (track == null) return;
-    showTrackPlayerSheet(
+    playTrackPreview(
       context,
       title: track.name,
       artist: track.artistsName,

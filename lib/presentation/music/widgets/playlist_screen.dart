@@ -213,7 +213,7 @@ class _LifeSongCard extends StatelessWidget {
           if (song != null)
             IconButton.filled(
               tooltip: '인생곡 듣기',
-              onPressed: () => showTrackPlayerSheet(context,
+              onPressed: () => playTrackPreview(context,
                   title: song.name, artist: song.artistsName, cover: cover),
               style: IconButton.styleFrom(
                 backgroundColor: c.onInverseSurface,
@@ -266,7 +266,7 @@ class _CollectionRow extends StatelessWidget {
         onLongPress: onLongPress,
         trailing: IconButton.filled(
           tooltip: '${track.name} 듣기',
-          onPressed: () => showTrackPlayerSheet(context,
+          onPressed: () => playTrackPreview(context,
               title: track.name,
               artist: track.artistsName,
               cover: networkImageOrNull(track.imageUrl)),

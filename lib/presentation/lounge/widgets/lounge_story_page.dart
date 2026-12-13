@@ -165,7 +165,7 @@ class LoungeStoryPage extends StatelessWidget {
                     _ListenBar(
                       trackName: track.name,
                       artistName: track.artistsName,
-                      onTap: () => showTrackPlayerSheet(
+                      onTap: () => playTrackPreview(
                         context,
                         title: track.name,
                         artist: track.artistsName,

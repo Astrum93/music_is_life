@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/presentation/core/controllers/session_controller.dart';
 import 'package:music_is_life/data/repositories/firebase_playlist_repository.dart';
-import 'package:music_is_life/data/repositories/naver_youtube_repository.dart';
+import 'package:music_is_life/data/repositories/just_audio_preview_player.dart';
 import 'package:music_is_life/data/repositories/spotify_playback_repository.dart';
 import 'package:music_is_life/data/repositories/apple_music_repository.dart';
 import 'package:music_is_life/data/repositories/apple_music_token_source.dart';
@@ -43,7 +43,8 @@ class MusicBinding extends Bindings {
             FirebasePlaylistRepository(Get.find<FirebaseFirestore>()),
         playbackRepository: SpotifyPlaybackRepository(
             clientId: clientId, redirectUri: redirectUri),
-        youtubeRepository: NaverYoutubeRepository(),
+        previewRepository: appleMusic,
+        previewPlayer: JustAudioPreviewPlayer(),
         profileRepository: Get.find<ProfileRepository>(),
         uid: uid,
       );

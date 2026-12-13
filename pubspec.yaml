@@ -43,7 +43,6 @@ dependencies:
 
   # ui - widget
   dotted_border: ^2.0.0+3
-  youtube_player_flutter: ^10.0.1
   carousel_slider: ^5.1.2
   intl: ^0.18.1
   flutter_animate: ^4.5.0
@@ -69,6 +68,8 @@ dependencies:
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
   cloud_functions: ^7.1.0
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
 
 dependency_overrides:
   fading_edge_scrollview: ^4.1.1

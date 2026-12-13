@@ -20,7 +20,6 @@ import 'package:music_is_life/presentation/core/controllers/contents_controller.
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
-import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 
 /// 홈·검색에서 사람을 누르면 아래에서 올라오는 미니 프로필
@@ -389,7 +388,7 @@ class _Numbers extends StatelessWidget {
   }
 }
 
-/// 검은 인생곡 카드: 누르면 그 곡을 재생한다.
+/// 검은 인생곡 카드: 앨범과 곡 정보만 보여 준다. (미니 프로필에서는 재생하지 않는다)
 class _LifeSongCard extends StatelessWidget {
   const _LifeSongCard(
       {required this.title, required this.artist, required this.cover});
@@ -426,17 +425,6 @@ class _LifeSongCard extends StatelessWidget {
                         ?.copyWith(fontSize: 14, color: c.onInverseSurface)),
               ],
             ),
-          ),
-          IconButton.filled(
-            tooltip: '인생곡 듣기',
-            onPressed: () => showTrackPlayerSheet(context,
-                title: title, artist: artist, cover: cover),
-            style: IconButton.styleFrom(
-              backgroundColor: c.onInverseSurface,
-              foregroundColor: c.inverseSurface,
-              fixedSize: const Size(44, 44),
-            ),
-            icon: const Icon(Icons.play_arrow_rounded),
           ),
         ],
       ),

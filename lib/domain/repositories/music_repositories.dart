@@ -41,8 +41,30 @@ abstract interface class PlaybackRepository {
   Future<Result<void>> play(String trackId);
 }
 
-/// 곡 제목·가수로 유튜브 영상 찾기
-abstract interface class YoutubeRepository {
-  Future<Result<String>> findVideoId(
-      {required String title, required String singer});
+/// 곡의 30초 미리 듣기 주소 찾기
+abstract interface class PreviewRepository {
+  /// 곡 제목·가수로 찾는다. 맞는 곡이 없거나 미리 듣기가 없으면 `Success(null)`.
+  Future<Result<String?>> findPreviewUrl(
+      {required String title, required String artist});
+}
+
+/// 미리 듣기 재생 상태
+typedef PreviewState = ({bool playing, Duration position, Duration duration});
+
+/// 미리 듣기 오디오 재생 (한 번에 한 곡)
+abstract interface class PreviewPlayer {
+  Stream<PreviewState> get states;
+
+  /// [url]을 처음부터 재생한다. 다른 곡이 재생 중이면 멈추고 바꾼다.
+  Future<void> play(String url);
+
+  Future<void> pause();
+
+  /// 멈춘 곳부터 다시. 끝까지 들었으면 처음부터.
+  Future<void> resume();
+
+  Future<void> stop();
+
+  /// 다 쓰고 나면 부른다. (로그아웃해서 컨트롤러가 사라질 때)
+  Future<void> dispose();
 }

@@ -309,7 +309,7 @@ class HomeStoryCard extends StatelessWidget {
                 // 본문이 잘리면 "더보기"로 원문 전체가 있는 게시물 상세를 연다.
                 onReadMore: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => ContentDetailScreen(content: content))),
-                onPlay: () => showTrackPlayerSheet(
+                onPlay: () => playTrackPreview(
                   context,
                   title: track.name,
                   artist: track.artistsName,
@@ -346,75 +346,6 @@ class EmptyStoriesCard extends StatelessWidget {
           Text('아직 공감받은 이야기가 없어요.', style: context.textStyles.titleMedium),
           const SizedBox(height: 2),
           Text('인생곡과 함께 첫 이야기를 남겨보세요.', style: context.textStyles.bodySmall),
-        ],
-      ),
-    );
-  }
-}
-
-/// YouTube에서 곡 찾기: 곡 제목과 가수로 영상을 찾아 재생한다.
-class HomeYoutubeSearch extends StatefulWidget {
-  const HomeYoutubeSearch({super.key});
-
-  @override
-  State<HomeYoutubeSearch> createState() => _HomeYoutubeSearchState();
-}
-
-class _HomeYoutubeSearchState extends State<HomeYoutubeSearch> {
-  final _title = TextEditingController();
-  final _artist = TextEditingController();
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _artist.dispose();
-    super.dispose();
-  }
-
-  void _search() {
-    final title = _title.text.trim();
-    final artist = _artist.text.trim();
-    if (title.isEmpty || artist.isEmpty) {
-      showErrorSnackBar(context, '곡 제목과 가수를 모두 입력해 주세요.');
-      return;
-    }
-    FocusScope.of(context).unfocus();
-    showTrackPlayerSheet(context, title: title, artist: artist);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    InputDecoration field(String hint, IconData icon) => InputDecoration(
-          hintText: hint,
-          prefixIcon: Icon(icon, color: c.textTertiary, size: 20),
-          fillColor: c.background,
-        );
-    return _WhiteCard(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('YouTube에서 곡 찾기', style: context.textStyles.titleLarge),
-          const SizedBox(height: AppSpacing.m),
-          TextField(
-            controller: _title,
-            textInputAction: TextInputAction.next,
-            decoration: field('곡 제목', Icons.music_note_rounded),
-          ),
-          const SizedBox(height: AppSpacing.s),
-          TextField(
-            controller: _artist,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _search(),
-            decoration: field('가수', Icons.person_search_outlined),
-          ),
-          const SizedBox(height: AppSpacing.m),
-          FilledButton.icon(
-            onPressed: _search,
-            icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-            label: const Text('찾아서 듣기'),
-          ),
         ],
       ),
     );

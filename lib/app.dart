@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/config/dependencies.dart';
 import 'package:music_is_life/routing/app_pages.dart';
+import 'package:music_is_life/routing/app_routes.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 
@@ -20,9 +22,15 @@ class MusicIsLifeApp extends StatelessWidget {
       initialBinding: InitialBinding(),
       initialRoute: initialRoute,
       getPages: AppPages.pages,
+      navigatorObservers: [NowPlayingRouteObserver.instance],
       // 입력창 바깥의 빈 곳을 누르면 어느 화면에서든 키보드를 내린다.
-      builder: (context, child) =>
-          DismissKeyboardOnTap(child: child ?? const SizedBox.shrink()),
+      // 미리 듣기 중이면 어느 화면에서든 아래에 미니 플레이어를 띄운다.
+      builder: (context, child) => DismissKeyboardOnTap(
+        child: NowPlayingOverlay(
+          homeRouteName: Routes.home,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }

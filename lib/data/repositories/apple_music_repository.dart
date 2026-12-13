@@ -19,7 +19,10 @@ typedef AppleMusicTokenSource = Future<String> Function({bool forceRefresh});
 /// 한국 스토어(kr)를 한국어(ko)로 찾으면 "밤양갱 · 비비"처럼 멜론과 같은 표기로 나온다.
 /// 사용자는 Apple Music 계정이 없어도 된다. (카탈로그 검색은 개발자 토큰만 필요)
 class AppleMusicRepository
-    implements TrackSearchRepository, ArtistSearchRepository {
+    implements
+        TrackSearchRepository,
+        ArtistSearchRepository,
+        PreviewRepository {
   AppleMusicRepository({
     required AppleMusicTokenSource token,
     http.Client? client,
@@ -42,6 +45,22 @@ class AppleMusicRepository
           limit: 15,
           what: '아티스트를',
           parse: parseAppleMusicArtists);
+
+  /// 제목·가수로 찾아 제목이 같은 곡의 미리 듣기를 고른다. (예전에 Spotify로 고른 곡도 찾을 수 있게)
+  @override
+  Future<Result<String?>> findPreviewUrl(
+      {required String title, required String artist}) async {
+    final result = await _search('$title $artist',
+        type: 'songs',
+        limit: 10,
+        what: '미리 듣기를',
+        parse: parseAppleMusicPreviews);
+    return switch (result) {
+      Success(:final value) =>
+        Success(pickPreview(value, title: title, artist: artist)),
+      Failed(:final failure) => Failed(failure),
+    };
+  }
 
   Future<Result<List<T>>> _search<T>(String query,
       {required String type,
@@ -101,6 +120,46 @@ List<ProfileArtist> parseAppleMusicArtists(String body) => [
             imageUrl: appleArtworkUrl(_attr(item)['artwork'], size: 300),
           ),
     ];
+
+/// 곡 검색 응답에서 미리 듣기 후보 (제목·가수·주소)
+List<AppleMusicPreview> parseAppleMusicPreviews(String body) => [
+      for (final item in _data(body, 'songs'))
+        if ((_attr(item)['previews'] as List?)?.firstOrNull
+            case {'url': final String url} when url.isNotEmpty)
+          (
+            name: _attr(item)['name'] as String? ?? '',
+            artist: _attr(item)['artistName'] as String? ?? '',
+            url: url,
+          ),
+    ];
+
+typedef AppleMusicPreview = ({String name, String artist, String url});
+
+/// 제목이 같은 후보 중 가수까지 맞는 것을 먼저, 없으면 제목만 맞는 것을 고른다.
+/// 제목이 맞는 곡이 없으면 엉뚱한 곡을 틀지 않도록 null.
+String? pickPreview(List<AppleMusicPreview> candidates,
+    {required String title, required String artist}) {
+  final t = _normalize(title);
+  final a = _normalize(artist);
+  final sameTitle = candidates.where((c) => _normalize(c.name) == t).toList();
+  bool sameArtist(AppleMusicPreview c) {
+    final ca = _normalize(c.artist);
+    return a.isNotEmpty && (ca.contains(a) || a.contains(ca));
+  }
+
+  return (sameTitle.where(sameArtist).firstOrNull ?? sameTitle.firstOrNull)
+      ?.url;
+}
+
+/// 대소문자·공백·문장부호와 괄호 속 부제((feat. …), [Remastered] 등)를 빼고 비교한다.
+/// 한글·영문·숫자가 하나도 없으면(일본어 제목 등) 공백만 빼고 비교한다.
+String _normalize(String value) {
+  final lower = value.toLowerCase();
+  final kept = lower
+      .replaceAll(RegExp(r'\([^)]*\)|\[[^\]]*\]'), '')
+      .replaceAll(RegExp(r'[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]'), '');
+  return kept.isNotEmpty ? kept : lower.replaceAll(RegExp(r'\s'), '');
+}
 
 /// 아트워크 주소의 `{w}x{h}` 자리에 원하는 크기를 넣는다.
 String appleArtworkUrl(Object? artwork, {required int size}) {

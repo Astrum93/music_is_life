@@ -84,7 +84,7 @@ class _MyScreenState extends State<MyScreen> {
 
   /// 인생곡을 다른 곡들처럼 YouTube 영상으로 재생한다.
   /// (Spotify 앱 재생은 듣는 사람에게도 Premium이 있어야 한다)
-  void _playTrack(ProfileTrack track) => showTrackPlayerSheet(
+  void _playTrack(ProfileTrack track) => playTrackPreview(
         context,
         title: track.name,
         artist: track.artistsName,

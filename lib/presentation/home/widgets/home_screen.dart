@@ -13,7 +13,7 @@ import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/presentation/search/widgets/search_fragment.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
 
-/// 홈: 내 레코드 카드, N년 전 오늘, 기념 카드, 지금 공감받는 이야기, YouTube에서 곡 찾기
+/// 홈: 내 레코드 카드, N년 전 오늘, 기념 카드, 지금 공감받는 이야기
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -163,10 +163,6 @@ class _HomeBodyState extends State<_HomeBody> {
                         ),
                       ),
                     ),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 18, 16, 0),
-                    child: HomeYoutubeSearch(),
-                  ),
                 ],
               ),
             ),

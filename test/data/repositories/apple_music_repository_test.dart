@@ -140,6 +140,93 @@ void main() {
     });
   });
 
+  group('미리 듣기 고르기', () {
+    AppleMusicPreview p(String name, String artist) =>
+        (name: name, artist: artist, url: '$name|$artist');
+
+    test('제목·가수가 맞는 곡을 먼저 고른다', () {
+      final candidates = [
+        p('밤양갱 (Orchestra Ver.)', 'MOST ORCHESTRA'),
+        p('밤양갱', '커버 가수'),
+        p('밤양갱', 'BIBI'),
+        p('밤양갱', '비비 (BIBI)'),
+      ];
+      expect(
+          pickPreview(candidates, title: '밤양갱', artist: '비비'), '밤양갱|비비 (BIBI)');
+    });
+
+    test('괄호 속 부제와 대소문자는 무시하고, 가수가 다르면 제목만 맞는 첫 곡', () {
+      expect(
+          pickPreview([p('Love wins all', 'IU')],
+              title: 'Love Wins All (feat. X)', artist: '아이유'),
+          'Love wins all|IU');
+    });
+
+    test('제목이 맞는 곡이 없으면 null (엉뚱한 곡을 틀지 않는다)', () {
+      expect(
+          pickPreview([p('다른 노래', '비비')], title: '밤양갱', artist: '비비'), isNull);
+    });
+
+    test('응답에서 미리 듣기 주소가 있는 곡만 꺼낸다', () {
+      final body = jsonEncode({
+        'results': {
+          'songs': {
+            'data': [
+              {
+                'id': '1',
+                'attributes': {
+                  'name': '밤양갱',
+                  'artistName': '비비',
+                  'previews': [
+                    {'url': 'https://audio/p.m4a'}
+                  ],
+                },
+              },
+              {
+                'id': '2',
+                'attributes': {'name': '없음', 'artistName': 'x'},
+              },
+            ],
+          },
+        },
+      });
+      expect(parseAppleMusicPreviews(body),
+          [(name: '밤양갱', artist: '비비', url: 'https://audio/p.m4a')]);
+    });
+
+    test('findPreviewUrl은 제목 가수로 찾고 맞는 곡의 주소를 준다', () async {
+      late Uri sent;
+      final repository = AppleMusicRepository(
+        token: ({bool forceRefresh = false}) async => 'tok',
+        client: MockClient((request) async {
+          sent = request.url;
+          return _ok(jsonEncode({
+            'results': {
+              'songs': {
+                'data': [
+                  {
+                    'id': '1',
+                    'attributes': {
+                      'name': '밤양갱',
+                      'artistName': '비비',
+                      'previews': [
+                        {'url': 'https://audio/p.m4a'}
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          }));
+        }),
+      );
+      final result =
+          await repository.findPreviewUrl(title: '밤양갱', artist: '비비');
+      expect((result as Success).value, 'https://audio/p.m4a');
+      expect(sent.queryParameters['term'], '밤양갱 비비');
+    });
+  });
+
   group('CloudFunctionsAppleMusicToken', () {
     var now = DateTime(2026, 12, 14, 9);
     late int calls;

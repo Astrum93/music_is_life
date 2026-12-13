@@ -47,8 +47,7 @@ class _FakePlaylist implements PlaylistRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused
-    implements PlaybackRepository, YoutubeRepository, ProfileRepository {
+class _Unused implements PlaybackRepository, ProfileRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -65,7 +64,6 @@ Future<(MusicController, _FakeSpotify)> _pump(WidgetTester tester,
     trackSearchRepository: spotify,
     playlistRepository: _FakePlaylist(),
     playbackRepository: _Unused(),
-    youtubeRepository: _Unused(),
     profileRepository: _Unused(),
     uid: 'me',
   ));

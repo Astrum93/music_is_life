@@ -130,13 +130,6 @@ class _FakePlayback implements PlaybackRepository {
   Future<Result<void>> play(String trackId) async => const Success(null);
 }
 
-class _FakeYoutube implements YoutubeRepository {
-  @override
-  Future<Result<String>> findVideoId(
-          {required String title, required String singer}) async =>
-      const Success('v');
-}
-
 const _track = Track(
     id: 't1',
     name: '도시의 불빛',
@@ -158,7 +151,6 @@ Future<({_FakeContentsRepository contents, MusicController music})> _pump(
     trackSearchRepository: spotify,
     playlistRepository: _FakePlaylist(),
     playbackRepository: _FakePlayback(),
-    youtubeRepository: _FakeYoutube(),
     profileRepository: profiles,
     uid: 'me',
   ));

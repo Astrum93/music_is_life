@@ -64,12 +64,6 @@ class _FakePlayback implements PlaybackRepository {
   }
 }
 
-class _FakeYoutube implements YoutubeRepository {
-  @override
-  Future<Result<String>> findVideoId({required String title, required String singer}) async =>
-      Success('$title-$singer');
-}
-
 class _FakeProfile implements ProfileRepository {
   ProfileTrack? updated;
 
@@ -100,7 +94,6 @@ void main() {
       trackSearchRepository: spotify,
       playlistRepository: playlist,
       playbackRepository: playback,
-      youtubeRepository: _FakeYoutube(),
       profileRepository: profile,
       uid: 'me',
     )..onInit();
@@ -123,7 +116,8 @@ void main() {
     await controller.searchTracks('곡');
     expect(controller.searchResults, [_track]);
 
-    spotify.searchResult = const Failed(AuthFailure('연결 필요', code: 'spotify-not-connected'));
+    spotify.searchResult =
+        const Failed(AuthFailure('연결 필요', code: 'spotify-not-connected'));
     await controller.searchTracks('곡');
 
     expect(controller.searchResults, isEmpty);
@@ -151,14 +145,18 @@ void main() {
   test('대표곡 설정은 곡 정보를 ProfileTrack으로 넘긴다', () async {
     await controller.setProfileTrack(_track);
 
-    expect(profile.updated, const ProfileTrack(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'));
+    expect(
+        profile.updated,
+        const ProfileTrack(
+            id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'));
   });
 
-  test('재생과 유튜브 검색을 각 Repository에 위임한다', () async {
+  test('재생은 Repository에 위임하고, 미리 듣기 저장소가 없으면 미리 듣기는 없다', () async {
     await controller.play('t1');
-    final video = await controller.findYoutubeVideo(title: '곡', singer: '가수');
+    final preview = await controller.findPreviewUrl(title: '곡', artist: '가수');
 
     expect(playback.played, 't1');
-    expect(video.valueOrNull, '곡-가수');
+    expect(preview.valueOrNull, isNull);
+    expect(preview.isSuccess, isTrue);
   });
 }
