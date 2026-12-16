@@ -1,7 +1,7 @@
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 
-/// 친구·팔로우 Repository
+/// 팔로우 Repository (서로 팔로우하면 친구)
 abstract interface class FriendsRepository {
   /// 관계가 바뀔 때마다 내보낸다. 문서가 없으면 [FriendRelations.empty].
   Stream<FriendRelations> watchRelations(String uid);
@@ -11,9 +11,4 @@ abstract interface class FriendsRepository {
 
   /// [me]가 [target]을 언팔로우한다.
   Future<Result<void>> unfollow({required String me, required String target});
-
-  /// [friend]를 [me]의 친구 목록에 추가한다.
-  ///
-  /// 나 자신이거나 이미 친구면 `InvalidRequestFailure`를 돌려준다.
-  Future<Result<void>> addFriend({required String me, required String friend});
 }

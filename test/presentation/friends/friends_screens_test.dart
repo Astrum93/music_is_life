@@ -63,7 +63,7 @@ class _FakeFriends implements FriendsRepository {
 
   FriendRelations _relations;
   final _changes = StreamController<FriendRelations>.broadcast();
-  final added = <String>[];
+  final followed = <String>[];
 
   @override
   Stream<FriendRelations> watchRelations(String uid) async* {
@@ -72,10 +72,11 @@ class _FakeFriends implements FriendsRepository {
   }
 
   @override
-  Future<Result<void>> addFriend(
-      {required String me, required String friend}) async {
-    added.add(friend);
-    _relations = _relations.copyWith(friends: [..._relations.friends, friend]);
+  Future<Result<void>> follow(
+      {required String me, required String target}) async {
+    followed.add(target);
+    _relations =
+        _relations.copyWith(following: [..._relations.following, target]);
     _changes.add(_relations);
     return const Success(null);
   }
@@ -147,18 +148,22 @@ void main() {
       // 기록이 없으면 인생곡을 보여준다.
       expect(find.text('♪ 해 질 녘 · 가수'), findsOneWidget);
       expect(find.text('아직 남긴 이야기가 없어요'), findsOneWidget);
-      expect(find.text('친구 추가'), findsNWidgets(3));
+      expect(find.text('팔로우'), findsNWidgets(3));
     });
 
-    testWidgets('친구 추가를 누르면 저장하고 버튼이 [친구]로 바뀐다', (tester) async {
-      final friends = await _pump(tester, const AddFriendsFragment());
+    testWidgets('나를 팔로우한 사람은 [맞팔로우]로 앞에 오고, 누르면 [친구]가 된다', (tester) async {
+      final friends = await _pump(tester, const AddFriendsFragment(),
+          relations: const FriendRelations(followers: ['c']));
 
-      await tester.tap(find.text('친구 추가').first);
+      expect(find.text('맞팔로우'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('반짝')).dy,
+          lessThan(tester.getTopLeft(find.text('노을빛')).dy));
+
+      await tester.tap(find.text('맞팔로우'));
       await tester.pumpAndSettle();
 
-      expect(friends.added, ['a']);
+      expect(friends.followed, ['c']);
       expect(find.text('친구'), findsOneWidget);
-      expect(find.text('노을빛님을 친구로 추가했어요.'), findsOneWidget);
     });
 
     testWidgets('이름으로 찾으면 맞는 사람만 보이고, 없으면 안내한다', (tester) async {
@@ -180,29 +185,38 @@ void main() {
   });
 
   group('친구 목록', () {
-    testWidgets('팔로잉·팔로워 수를 탭에 붙이고, 탭을 바꾸면 목록이 바뀐다', (tester) async {
+    testWidgets('친구·팔로잉·팔로워 수를 탭에 붙이고, 탭을 바꾸면 목록이 바뀐다', (tester) async {
       await _pump(tester, const FavoritesFragment(),
-          relations:
-              const FriendRelations(following: ['a', 'b'], followers: ['c']));
+          relations: const FriendRelations(
+              following: ['a', 'b'], followers: ['b', 'c']));
 
       expect(tester.takeException(), isNull);
+      expect(find.text('친구 1'), findsOneWidget);
       expect(find.text('팔로잉 2'), findsOneWidget);
-      expect(find.text('팔로워 1'), findsOneWidget);
+      expect(find.text('팔로워 2'), findsOneWidget);
+      // 처음에는 서로 팔로우하는 친구만 보인다.
+      expect(find.text('여름바다'), findsOneWidget);
+      expect(find.text('노을빛'), findsNothing);
+
+      await tester.tap(find.text('팔로잉 2'));
+      await tester.pumpAndSettle();
       expect(find.text('노을빛'), findsOneWidget);
       expect(find.text('♪ 파도 소리 · 가수'), findsOneWidget);
 
-      await tester.tap(find.text('팔로워 1'));
+      await tester.tap(find.text('팔로워 2'));
       await tester.pumpAndSettle();
 
       expect(find.text('반짝'), findsOneWidget);
       expect(find.text('인생곡을 아직 정하지 않았어요'), findsOneWidget);
+      expect(find.text('맞팔로우'), findsOneWidget);
       expect(find.text('노을빛'), findsNothing);
     });
 
     testWidgets('아무도 없으면 안내를 보여준다', (tester) async {
       await _pump(tester, const FavoritesFragment());
 
-      expect(find.text('아직 팔로우한 사람이 없어요.'), findsOneWidget);
+      expect(find.text('아직 서로 팔로우한 친구가 없어요.'), findsOneWidget);
+      expect(find.text('나를 팔로우한 사람을 맞팔로우하면 친구가 돼요.'), findsOneWidget);
     });
   });
 }

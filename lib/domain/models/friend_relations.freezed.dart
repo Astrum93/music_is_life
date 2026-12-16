@@ -14,9 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$FriendRelations {
-  /// 내가 친구로 추가한 사용자 (채팅방 초대 대상)
-  List<String> get friends;
-
   /// 나를 팔로우하는 사용자
   List<String> get followers;
 
@@ -36,7 +33,6 @@ mixin _$FriendRelations {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is FriendRelations &&
-            const DeepCollectionEquality().equals(other.friends, friends) &&
             const DeepCollectionEquality().equals(other.followers, followers) &&
             const DeepCollectionEquality().equals(other.following, following));
   }
@@ -44,13 +40,12 @@ mixin _$FriendRelations {
   @override
   int get hashCode => Object.hash(
       runtimeType,
-      const DeepCollectionEquality().hash(friends),
       const DeepCollectionEquality().hash(followers),
       const DeepCollectionEquality().hash(following));
 
   @override
   String toString() {
-    return 'FriendRelations(friends: $friends, followers: $followers, following: $following)';
+    return 'FriendRelations(followers: $followers, following: $following)';
   }
 }
 
@@ -60,8 +55,7 @@ abstract mixin class $FriendRelationsCopyWith<$Res> {
           FriendRelations value, $Res Function(FriendRelations) _then) =
       _$FriendRelationsCopyWithImpl;
   @useResult
-  $Res call(
-      {List<String> friends, List<String> followers, List<String> following});
+  $Res call({List<String> followers, List<String> following});
 }
 
 /// @nodoc
@@ -77,15 +71,10 @@ class _$FriendRelationsCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? friends = null,
     Object? followers = null,
     Object? following = null,
   }) {
     return _then(_self.copyWith(
-      friends: null == friends
-          ? _self.friends
-          : friends // ignore: cast_nullable_to_non_nullable
-              as List<String>,
       followers: null == followers
           ? _self.followers
           : followers // ignore: cast_nullable_to_non_nullable
@@ -191,15 +180,14 @@ extension FriendRelationsPatterns on FriendRelations {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(List<String> friends, List<String> followers,
-            List<String> following)?
+    TResult Function(List<String> followers, List<String> following)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _FriendRelations() when $default != null:
-        return $default(_that.friends, _that.followers, _that.following);
+        return $default(_that.followers, _that.following);
       case _:
         return orElse();
     }
@@ -220,14 +208,12 @@ extension FriendRelationsPatterns on FriendRelations {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(List<String> friends, List<String> followers,
-            List<String> following)
-        $default,
+    TResult Function(List<String> followers, List<String> following) $default,
   ) {
     final _that = this;
     switch (_that) {
       case _FriendRelations():
-        return $default(_that.friends, _that.followers, _that.following);
+        return $default(_that.followers, _that.following);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -247,14 +233,12 @@ extension FriendRelationsPatterns on FriendRelations {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(List<String> friends, List<String> followers,
-            List<String> following)?
-        $default,
+    TResult? Function(List<String> followers, List<String> following)? $default,
   ) {
     final _that = this;
     switch (_that) {
       case _FriendRelations() when $default != null:
-        return $default(_that.friends, _that.followers, _that.following);
+        return $default(_that.followers, _that.following);
       case _:
         return null;
     }
@@ -265,25 +249,11 @@ extension FriendRelationsPatterns on FriendRelations {
 
 class _FriendRelations extends FriendRelations {
   const _FriendRelations(
-      {final List<String> friends = const <String>[],
-      final List<String> followers = const <String>[],
+      {final List<String> followers = const <String>[],
       final List<String> following = const <String>[]})
-      : _friends = friends,
-        _followers = followers,
+      : _followers = followers,
         _following = following,
         super._();
-
-  /// 내가 친구로 추가한 사용자 (채팅방 초대 대상)
-  final List<String> _friends;
-
-  /// 내가 친구로 추가한 사용자 (채팅방 초대 대상)
-  @override
-  @JsonKey()
-  List<String> get friends {
-    if (_friends is EqualUnmodifiableListView) return _friends;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_friends);
-  }
 
   /// 나를 팔로우하는 사용자
   final List<String> _followers;
@@ -322,7 +292,6 @@ class _FriendRelations extends FriendRelations {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _FriendRelations &&
-            const DeepCollectionEquality().equals(other._friends, _friends) &&
             const DeepCollectionEquality()
                 .equals(other._followers, _followers) &&
             const DeepCollectionEquality()
@@ -332,13 +301,12 @@ class _FriendRelations extends FriendRelations {
   @override
   int get hashCode => Object.hash(
       runtimeType,
-      const DeepCollectionEquality().hash(_friends),
       const DeepCollectionEquality().hash(_followers),
       const DeepCollectionEquality().hash(_following));
 
   @override
   String toString() {
-    return 'FriendRelations(friends: $friends, followers: $followers, following: $following)';
+    return 'FriendRelations(followers: $followers, following: $following)';
   }
 }
 
@@ -350,8 +318,7 @@ abstract mixin class _$FriendRelationsCopyWith<$Res>
       __$FriendRelationsCopyWithImpl;
   @override
   @useResult
-  $Res call(
-      {List<String> friends, List<String> followers, List<String> following});
+  $Res call({List<String> followers, List<String> following});
 }
 
 /// @nodoc
@@ -367,15 +334,10 @@ class __$FriendRelationsCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? friends = null,
     Object? followers = null,
     Object? following = null,
   }) {
     return _then(_FriendRelations(
-      friends: null == friends
-          ? _self._friends
-          : friends // ignore: cast_nullable_to_non_nullable
-              as List<String>,
       followers: null == followers
           ? _self._followers
           : followers // ignore: cast_nullable_to_non_nullable

@@ -146,7 +146,7 @@ for (const [i, u] of users.entries()) {
   // 다음 두 명을 팔로우한다 (원형). 팔로워는 앞의 두 명.
   const following = [1, 2].map((k) => users[(i + k) % users.length].uid);
   const follower = [1, 2].map((k) => users[(i - k + users.length) % users.length].uid);
-  batch.set(db.collection('friendLists').doc(u.uid), { friends: following, following, follower, isDummy: true });
+  batch.set(db.collection('friendLists').doc(u.uid), { following, follower, isDummy: true });
 
   const rand = seeded(i + 1);
   const others = users.filter((o) => o.uid !== u.uid).map((o) => o.uid);

@@ -95,7 +95,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// 팔로우한 사람들의 나의 인생곡: 누르면 그 곡을 재생한다.
+/// 친구(서로 팔로우)들의 나의 인생곡: 누르면 그 곡을 재생한다.
 class _FriendsLifeSongs extends StatelessWidget {
   const _FriendsLifeSongs();
 
@@ -104,7 +104,7 @@ class _FriendsLifeSongs extends StatelessWidget {
     final friends = Get.find<FriendsController>();
     return Obx(() {
       final withSong = Get.find<SafetyController>()
-          .hideBlocked(friends.followingProfiles, (p) => p.uid)
+          .hideBlocked(friends.friendProfiles, (p) => p.uid)
           .where((p) => p.track != null)
           .toList();
       if (withSong.isEmpty) return const SizedBox(height: AppSpacing.s);

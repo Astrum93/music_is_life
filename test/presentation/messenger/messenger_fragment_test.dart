@@ -114,8 +114,8 @@ class _FakeFriendsRepository implements FriendsRepository {
 
   @override
   Stream<FriendRelations> watchRelations(String uid) =>
-      Stream.value(FriendRelations(
-          friends: const [], followers: const [], following: following));
+      // 친구들의 인생곡은 서로 팔로우하는 친구만 보여 준다.
+      Stream.value(FriendRelations(followers: following, following: following));
 
   @override
   Future<Result<void>> follow(
@@ -125,11 +125,6 @@ class _FakeFriendsRepository implements FriendsRepository {
   @override
   Future<Result<void>> unfollow(
           {required String me, required String target}) async =>
-      const Success(null);
-
-  @override
-  Future<Result<void>> addFriend(
-          {required String me, required String friend}) async =>
       const Success(null);
 }
 

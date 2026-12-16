@@ -24,7 +24,7 @@ import { backupDir } from './lib/paths.mjs';
 
 const BUCKET = 'musicislife-naspace.appspot.com';
 const KEEP_DOCS = ['users', 'privateProfiles'];
-const RESET_DOCS = { friendLists: { friends: [], following: [], follower: [] } };
+const RESET_DOCS = { friendLists: { following: [], follower: [] } };
 // 남기는 문서에서 지울 옛 필드
 const STRIP_FIELDS = { users: ['userProfileImage', 'userProfileBgImage'] };
 

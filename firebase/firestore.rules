@@ -81,7 +81,7 @@ service cloud.firestore {
 
     // 레코드 공개 범위 (앱의 RecordVisibility.code와 같다). 없으면 전체 공개.
     function validRecordVisibility() {
-      return request.resource.data.get('recordVisibility', 'everyone') in ['everyone', 'followers', 'onlyMe'];
+      return request.resource.data.get('recordVisibility', 'everyone') in ['everyone', 'followers', 'friends', 'onlyMe'];
     }
 
     function hasNoPrivateFields() {

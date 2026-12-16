@@ -277,7 +277,7 @@ class _NoFriends extends StatelessWidget {
             const SizedBox(height: AppSpacing.s),
             Text('아직 친구가 없어요.', style: context.textStyles.titleMedium),
             const SizedBox(height: 2),
-            Text('마이페이지의 [친구 추가]에서 친구를 찾아보세요.',
+            Text('서로 팔로우하면 친구가 돼요.\n레코드의 [친구 찾기]에서 찾아보세요.',
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall),
           ],

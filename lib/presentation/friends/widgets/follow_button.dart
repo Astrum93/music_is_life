@@ -5,7 +5,9 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 
-/// 작성자 팔로우 버튼 (홈 이야기 카드, 라운지 몰입형 카드)
+/// 팔로우 버튼 (이야기 카드, 친구 찾기·친구 목록 등)
+///
+/// 나와의 관계에 따라 팔로우 · 맞팔로우 · 팔로잉 · 친구(서로 팔로우)로 보인다.
 class FollowButton extends StatelessWidget {
   const FollowButton({super.key, required this.uid, this.onImage = false});
 
@@ -33,11 +35,11 @@ class FollowButton extends StatelessWidget {
             Colors.white,
             BorderSide(color: c.resonance.withValues(alpha: 0.8)),
           ),
-        // 바탕이 앱 기본 바탕과 같은 화면(게시물 상세)에서도 버튼으로 보이게 테두리를 둔다.
+        // 밝은 바탕에서는 아래 울림 버튼(안 눌렀을 때)과 같은 회색 테두리·글자로 맞춘다.
         (false, false) => (
-            c.background,
-            c.textPrimary,
-            BorderSide(color: c.textPrimary.withValues(alpha: 0.3)),
+            Colors.transparent,
+            c.textTertiary,
+            BorderSide(color: c.border, width: 1.2),
           ),
         (false, true) => (
             c.resonance.withValues(alpha: 0.14),
@@ -64,7 +66,7 @@ class FollowButton extends StatelessWidget {
           ),
           textStyle: context.textStyles.labelLarge?.copyWith(fontSize: 13),
         ),
-        child: Text(following ? '팔로잉' : '팔로우'),
+        child: Text(friends.followLabelOf(uid)),
       );
     });
   }

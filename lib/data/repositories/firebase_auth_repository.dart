@@ -110,7 +110,6 @@ class FirebaseAuthRepository implements AuthRepository {
           })
           // 마이페이지·홈 화면이 follower/following 필드를 바로 읽으므로 빈 배열로 만들어 둔다.
           ..set(_firestore.collection(_friendListsCollection).doc(user.uid), {
-            'friends': <String>[],
             'follower': <String>[],
             'following': <String>[],
           });

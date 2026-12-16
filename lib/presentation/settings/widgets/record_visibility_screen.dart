@@ -132,6 +132,7 @@ class _Option extends StatelessWidget {
   IconData get _icon => switch (visibility) {
         RecordVisibility.everyone => Icons.public_rounded,
         RecordVisibility.followers => Icons.group_outlined,
+        RecordVisibility.friends => Icons.handshake_outlined,
         RecordVisibility.onlyMe => Icons.lock_outline_rounded,
       };
 

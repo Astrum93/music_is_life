@@ -1160,23 +1160,26 @@ class RecordHiddenNotice extends StatelessWidget {
   final RecordVisibility visibility;
   final String userName;
 
-  /// 팔로워만 볼 수 있을 때 두는 팔로우 버튼
+  /// 팔로워·친구만 볼 수 있을 때 두는 팔로우 버튼
   final Widget? follow;
 
-  static String titleOf(RecordVisibility v) =>
-      v == RecordVisibility.onlyMe ? '비공개 레코드예요' : '팔로워에게만 보이는 레코드예요';
+  static String titleOf(RecordVisibility v) => switch (v) {
+        RecordVisibility.friends => '친구에게만 보이는 레코드예요',
+        RecordVisibility.onlyMe => '비공개 레코드예요',
+        _ => '팔로워에게만 보이는 레코드예요',
+      };
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    final followersOnly = visibility == RecordVisibility.followers;
+    final shared = visibility != RecordVisibility.onlyMe;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: [
           Icon(
-            followersOnly ? Icons.group_outlined : Icons.lock_outline_rounded,
+            shared ? Icons.group_outlined : Icons.lock_outline_rounded,
             size: 28,
             color: c.onInverseSurfaceMuted,
           ),
@@ -1186,9 +1189,13 @@ class RecordHiddenNotice extends StatelessWidget {
                   color: c.onInverseSurface, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(
-            followersOnly
-                ? '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.'
-                : '$userName님이 레코드를 혼자 보고 있어요.\n피드에 올린 이야기는 볼 수 있어요.',
+            switch (visibility) {
+              RecordVisibility.friends =>
+                '$userName님과 서로 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
+              RecordVisibility.onlyMe =>
+                '$userName님이 레코드를 혼자 보고 있어요.\n피드에 올린 이야기는 볼 수 있어요.',
+              _ => '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
+            },
             textAlign: TextAlign.center,
             style: t.bodyMedium
                 ?.copyWith(color: c.onInverseSurfaceMuted, height: 1.5),

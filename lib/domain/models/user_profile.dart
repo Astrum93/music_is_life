@@ -52,6 +52,7 @@ abstract class UserProfile with _$UserProfile {
 enum RecordVisibility {
   everyone('everyone', '전체 공개', '누구나 내 레코드를 볼 수 있어요.'),
   followers('followers', '팔로워만', '나를 팔로우하는 사람만 볼 수 있어요.'),
+  friends('friends', '친구만', '서로 팔로우하는 친구만 볼 수 있어요.'),
   onlyMe('onlyMe', '나만 보기', '나만 볼 수 있어요.');
 
   const RecordVisibility(this.code, this.label, this.description);
@@ -69,12 +70,15 @@ enum RecordVisibility {
 }
 
 extension UserProfileRecordVisibility on UserProfile {
-  /// [viewerUid]가 이 사람의 레코드를 볼 수 있는지. [following]은 보는 사람이 이 사람을 팔로우하는지.
-  bool recordVisibleTo(String viewerUid, {required bool following}) =>
+  /// [viewerUid]가 이 사람의 레코드를 볼 수 있는지.
+  /// [following]은 보는 사람이 이 사람을 팔로우하는지, [followedBack]은 이 사람도 보는 사람을 팔로우하는지.
+  bool recordVisibleTo(String viewerUid,
+          {required bool following, required bool followedBack}) =>
       viewerUid == uid ||
       switch (recordVisibility) {
         RecordVisibility.everyone => true,
         RecordVisibility.followers => following,
+        RecordVisibility.friends => following && followedBack,
         RecordVisibility.onlyMe => false,
       };
 }

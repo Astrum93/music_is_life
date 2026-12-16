@@ -76,8 +76,8 @@ class _FakeFriendsRepository implements FriendsRepository {
 
   @override
   Stream<FriendRelations> watchRelations(String uid) =>
-      Stream.value(FriendRelations(
-          friends: friends, followers: const [], following: const []));
+      // 서로 팔로우해야 친구다.
+      Stream.value(FriendRelations(followers: friends, following: friends));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
