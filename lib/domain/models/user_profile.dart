@@ -113,15 +113,15 @@ abstract class ProfileTaste with _$ProfileTaste {
   }) = _ProfileTaste;
 }
 
-/// 좋아하는 아티스트 (Spotify)
+/// 좋아하는 아티스트 (지금은 Apple Music에서 찾는다)
 @freezed
 abstract class ProfileArtist with _$ProfileArtist {
   const factory ProfileArtist({
-    /// Spotify 아티스트 ID
+    /// 아티스트 ID. Apple Music은 `apple:{id}`, 예전에 고른 아티스트는 Spotify·Deezer ID다.
     required String id,
     required String name,
 
-    /// Spotify 아티스트 사진. 없으면 빈 문자열.
+    /// 아티스트 사진. 없으면 빈 문자열.
     @Default('') String imageUrl,
   }) = _ProfileArtist;
 }

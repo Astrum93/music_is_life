@@ -50,8 +50,6 @@ android {
         versionName flutterVersionName
         multiDexEnabled true
         manifestPlaceholders = [
-                redirectHostName  : "com.naspace.musicislife",
-                redirectSchemeName: "https",
                 applicationName   : "android.app.Application",
         ]
     }

@@ -98,16 +98,7 @@ class _FakeProfileRepository implements ProfileRepository {
       const Success(null);
 }
 
-class _FakeSpotify implements SpotifyAccountRepository, TrackSearchRepository {
-  @override
-  Future<bool> isConnected() async => false;
-
-  @override
-  Future<Result<void>> connect() async => const Success(null);
-
-  @override
-  Future<Result<void>> disconnect() async => const Success(null);
-
+class _FakeSearch implements TrackSearchRepository {
   @override
   Future<Result<List<Track>>> search(String query) async => const Success([]);
 }
@@ -125,18 +116,6 @@ class _FakePlaylist implements PlaylistRepository {
       const Success(null);
 }
 
-class _FakePlayback implements PlaybackRepository {
-  @override
-  Future<Result<void>> play(String trackId) async => const Success(null);
-}
-
-class _FakeYoutube implements YoutubeRepository {
-  @override
-  Future<Result<String>> findVideoId(
-          {required String title, required String singer}) async =>
-      const Success('v');
-}
-
 const _track = Track(
     id: 't1',
     name: '도시의 불빛',
@@ -151,14 +130,11 @@ Future<({_FakeContentsRepository contents, MusicController music})> _pump(
 
   final contents = _FakeContentsRepository();
   final profiles = _FakeProfileRepository();
-  final spotify = _FakeSpotify();
+  final search = _FakeSearch();
   Get.put(ContentsController(contents, profiles, uid: 'me', userName: '나'));
   final music = Get.put(MusicController(
-    spotifyAccountRepository: spotify,
-    trackSearchRepository: spotify,
+    trackSearchRepository: search,
     playlistRepository: _FakePlaylist(),
-    playbackRepository: _FakePlayback(),
-    youtubeRepository: _FakeYoutube(),
     profileRepository: profiles,
     uid: 'me',
   ));

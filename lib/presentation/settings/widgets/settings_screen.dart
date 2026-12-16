@@ -50,7 +50,6 @@ class SettingsScreen extends StatelessWidget {
                             _open(context, const ChangePasswordScreen()),
                       ),
                     ]),
-                    // 음악(Spotify 연결 관리)은 음악 검색·재생 서비스를 다시 정할 때까지 숨겨 둔다.
                     const _SectionLabel('알림'),
                     const _Section(children: [
                       _SettingsTile.soon(

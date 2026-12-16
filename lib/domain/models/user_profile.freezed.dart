@@ -1543,11 +1543,11 @@ class __$ProfileTasteCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$ProfileArtist {
-  /// Spotify 아티스트 ID
+  /// 아티스트 ID. Apple Music은 `apple:{id}`, 예전에 고른 아티스트는 Spotify·Deezer ID다.
   String get id;
   String get name;
 
-  /// Spotify 아티스트 사진. 없으면 빈 문자열.
+  /// 아티스트 사진. 없으면 빈 문자열.
   String get imageUrl;
 
   /// Create a copy of ProfileArtist
@@ -1784,13 +1784,13 @@ class _ProfileArtist implements ProfileArtist {
   const _ProfileArtist(
       {required this.id, required this.name, this.imageUrl = ''});
 
-  /// Spotify 아티스트 ID
+  /// 아티스트 ID. Apple Music은 `apple:{id}`, 예전에 고른 아티스트는 Spotify·Deezer ID다.
   @override
   final String id;
   @override
   final String name;
 
-  /// Spotify 아티스트 사진. 없으면 빈 문자열.
+  /// 아티스트 사진. 없으면 빈 문자열.
   @override
   @JsonKey()
   final String imageUrl;

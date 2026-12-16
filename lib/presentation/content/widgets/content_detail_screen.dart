@@ -224,21 +224,12 @@ class _SongSide extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.m),
-                FilledButton.icon(
-                  onPressed: () => showTrackPlayerSheet(
-                    context,
-                    title: track.name,
-                    artist: track.artistsName,
-                    cover: cover,
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: c.onInverseSurface,
-                    foregroundColor: c.inverseSurface,
-                    minimumSize: const Size(0, 44),
-                    shape: const StadiumBorder(),
-                  ),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                  label: const Text('들어보기'),
+                ListenButton(
+                  title: track.name,
+                  artist: track.artistsName,
+                  cover: cover,
+                  background: c.onInverseSurface,
+                  foreground: c.inverseSurface,
                 ),
               ],
             ),

@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/playlist_screen.dart';
 import 'package:music_is_life/presentation/music/widgets/playlist_search_screen.dart';
-import 'package:music_is_life/presentation/music/widgets/youtube_search_screen.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
@@ -19,10 +17,7 @@ const _city =
 const _wave =
     Track(id: 't2', name: '파도 소리', artistsName: '해변의 오후', imageUrl: '');
 
-class _FakeSpotify implements SpotifyAccountRepository, TrackSearchRepository {
-  @override
-  Future<bool> isConnected() async => true;
-
+class _FakeSearch implements TrackSearchRepository {
   @override
   Future<Result<List<Track>>> search(String query) async =>
       const Success([_city, _wave]);
@@ -88,43 +83,25 @@ class _FakeProfile implements ProfileRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused implements PlaybackRepository, YoutubeRepository {
-  String? lastTitle;
-
-  @override
-  Future<Result<String>> findVideoId(
-      {required String title, required String singer}) async {
-    lastTitle = '$title/$singer';
-    return const Failed(NotFoundFailure('영상을 찾지 못했어요.'));
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-Future<({_FakePlaylist playlist, _FakeProfile profile, _Unused youtube})> _pump(
+Future<({_FakePlaylist playlist, _FakeProfile profile})> _pump(
     WidgetTester tester, Widget screen,
     {List<Track> saved = const []}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final spotify = _FakeSpotify();
+  final search = _FakeSearch();
   final playlist = _FakePlaylist(saved);
   final profile = _FakeProfile();
-  final youtube = _Unused();
   Get.put(MusicController(
-    spotifyAccountRepository: spotify,
-    trackSearchRepository: spotify,
+    trackSearchRepository: search,
     playlistRepository: playlist,
-    playbackRepository: youtube,
-    youtubeRepository: youtube,
     profileRepository: profile,
     uid: 'me',
   ));
   await tester.pumpWidget(MaterialApp(home: screen));
   await tester.pumpAndSettle();
-  return (playlist: playlist, profile: profile, youtube: youtube);
+  return (playlist: playlist, profile: profile);
 }
 
 void main() {
@@ -189,23 +166,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('담음'), findsNWidgets(2));
-  });
-
-  testWidgets('YouTube: 비어 있으면 찾지 않고, 적으면 제목과 가수로 찾는다', (tester) async {
-    final fakes = await _pump(tester, const YoutubeSearchScreen());
-
-    expect(find.text('찾은 영상이 여기서 바로 재생돼요'), findsOneWidget);
-
-    await tester.tap(find.text('찾기'));
-    await tester.pump();
-    expect(find.text('곡 제목을 적어 주세요.'), findsOneWidget);
-    expect(fakes.youtube.lastTitle, isNull);
-
-    await tester.enterText(find.byType(TextFormField).at(0), ' 도시의 불빛 ');
-    await tester.enterText(find.byType(TextFormField).at(1), '네온 라디오');
-    await tester.tap(find.text('찾기'));
-    await tester.pumpAndSettle();
-
-    expect(fakes.youtube.lastTitle, '도시의 불빛/네온 라디오');
   });
 }

@@ -707,7 +707,7 @@ class _TimeTile extends StatelessWidget {
 /// 좋아하는 아티스트 시트: 몇 명이든 고른다. (보이지 않는 상한 [maxArtists])
 ///
 /// 위: 고른 아티스트 가로 목록 (길게 눌러 끌면 순서 바꾸기, ⓧ로 빼기)
-/// 가운데: 아티스트 검색 (Deezer)
+/// 가운데: 아티스트 검색 (Apple Music)
 /// 아래: 검색하지 않을 때는 [내 이야기]·[내 플레이리스트]에 자주 나온 아티스트를 바로 고르게 보여 준다.
 class _ArtistSheet extends StatefulWidget {
   const _ArtistSheet({required this.initial});
@@ -730,14 +730,14 @@ class _ArtistSheetState extends State<_ArtistSheet> {
   List<ProfileArtist> _results = const [];
   String? _error;
 
-  /// 추천 이름을 눌러 Deezer에서 찾는 중인 이름
+  /// 추천 이름을 눌러 Apple Music에서 찾는 중인 이름
   String? _resolving;
 
-  /// 추천 이름 → Deezer에서 찾은 아티스트 (사진을 보여 주고, 누르면 바로 넣는다). 못 찾았으면 null.
+  /// 추천 이름 → Apple Music에서 찾은 아티스트 (사진을 보여 주고, 누르면 바로 넣는다). 못 찾았으면 null.
   final _resolved = <String, ProfileArtist?>{};
   final _resolvingNames = <String>{};
 
-  /// 추천 줄이 처음 보일 때 Deezer에서 같은 이름의 아티스트를 찾아 둔다.
+  /// 추천 줄이 처음 보일 때 Apple Music에서 같은 이름의 아티스트를 찾아 둔다.
   void _resolveInBackground(String name) {
     final key = _normalize(name);
     final music = _music;
@@ -871,7 +871,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
     });
   }
 
-  /// 추천 이름을 누르면 Deezer에서 같은 이름의 아티스트를 찾아 넣는다. (없으면 첫 번째 결과)
+  /// 추천 이름을 누르면 Apple Music에서 같은 이름의 아티스트를 찾아 넣는다. (없으면 첫 번째 결과)
   Future<void> _pickByName(String name) async {
     if (_isPickedName(name)) {
       setState(() => _picked = [..._picked]

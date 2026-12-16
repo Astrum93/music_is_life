@@ -8,7 +8,7 @@ Music is Life는 3계층(클린 아키텍처) 구조를 따른다. 최상위는 
 
 ```
 lib/
-├── main.dart              # Firebase·.env 초기화, 로그인 상태에 따라 첫 화면 결정
+├── main.dart              # Firebase 초기화, 로그인 상태에 따라 첫 화면 결정
 ├── app.dart               # MusicIsLifeApp: 테마, InitialBinding, AppPages
 ├── common/                # 계층과 무관한 순수 Dart 공용 코드 (모든 계층이 import 가능)
 │   ├── result.dart        # Result<T> = Success | Failed
@@ -21,7 +21,7 @@ lib/
 │   └── repositories/      # Repository 인터페이스
 ├── data/
 │   ├── models/            # Firestore 문서 ↔ Entity 매퍼
-│   ├── repositories/      # Repository 구현 (Firebase, Spotify, Deezer, YouTube)
+│   ├── repositories/      # Repository 구현 (Firebase, Apple Music, 미리 듣기 플레이어)
 │   └── services/          # 외부 서비스를 얇게 감싼 것 (FCM)
 └── presentation/
     ├── core/              # 여러 화면이 같이 쓰는 것

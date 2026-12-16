@@ -11,6 +11,8 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/home/controllers/home_controller.dart';
 import 'package:music_is_life/presentation/messenger/widgets/messenger_fragment.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/my_page/widgets/my_page_screen.dart';
 
 class HomeFragment extends StatefulWidget {
@@ -36,6 +38,12 @@ class _HomeFragmentState extends State<HomeFragment> {
 
   HomeController get _home => Get.find<HomeController>();
 
+  /// 미니 플레이어가 떠 있으면 그 높이, 아니면 0 (Obx 안에서 읽는다)
+  double get _miniPlayerSpace => Get.isRegistered<MusicController>() &&
+          Get.find<MusicController>().nowPlaying.value != null
+      ? NowPlayingOverlay.tabReservedHeight
+      : 0;
+
   @override
   void initState() {
     super.initState();
@@ -58,9 +66,13 @@ class _HomeFragmentState extends State<HomeFragment> {
         child: Scaffold(
           // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
           // 레코드 탭은 맨 위 앨범을 상태 표시줄 밑까지 깔아서, 위쪽 여백을 스스로 챙긴다.
-          body: Obx(() => SafeArea(
-                top: _home.tabIndex.value != _recordTab,
-                child: _tabItems.elementAt(_home.tabIndex.value),
+          // 미리 듣기 중이면 탭 바 위에 미니 플레이어가 떠서, 탭 화면 아래를 그만큼 비워 마지막 내용이 가려지지 않게 한다.
+          body: Obx(() => Padding(
+                padding: EdgeInsets.only(bottom: _miniPlayerSpace),
+                child: SafeArea(
+                  top: _home.tabIndex.value != _recordTab,
+                  child: _tabItems.elementAt(_home.tabIndex.value),
+                ),
               )),
           bottomNavigationBar: Obx(
             () => AppTabBar(

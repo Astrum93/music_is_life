@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Track {
-  /// Spotify 곡 ID (spotify:track:{id})
+  /// 곡 ID. Apple Music 곡은 `apple:{id}`, 예전에 Spotify로 고른 곡은 Spotify 곡 ID다.
   String get id;
   String get name;
   String get artistsName;
@@ -270,7 +270,7 @@ class _Track implements Track {
       required this.artistsName,
       required this.imageUrl});
 
-  /// Spotify 곡 ID (spotify:track:{id})
+  /// 곡 ID. Apple Music 곡은 `apple:{id}`, 예전에 Spotify로 고른 곡은 Spotify 곡 ID다.
   @override
   final String id;
   @override
@@ -359,7 +359,7 @@ class __$TrackCopyWithImpl<$Res> implements _$TrackCopyWith<$Res> {
 
 /// @nodoc
 mixin _$PlaylistEntry {
-  /// 문서 ID. 예전에 담은 곡은 곡 제목, 새로 담은 곡은 Spotify 곡 ID다.
+  /// 문서 ID. 아주 예전에 담은 곡은 곡 제목, 그 뒤로는 곡 ID([Track.id])다.
   String get docId;
   Track get track;
   DateTime get addedAt;
@@ -609,7 +609,7 @@ class _PlaylistEntry implements PlaylistEntry {
   const _PlaylistEntry(
       {required this.docId, required this.track, required this.addedAt});
 
-  /// 문서 ID. 예전에 담은 곡은 곡 제목, 새로 담은 곡은 Spotify 곡 ID다.
+  /// 문서 ID. 아주 예전에 담은 곡은 곡 제목, 그 뒤로는 곡 ID([Track.id])다.
   @override
   final String docId;
   @override

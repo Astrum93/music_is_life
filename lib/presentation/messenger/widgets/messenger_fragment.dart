@@ -158,7 +158,7 @@ class FriendSongBubble extends StatelessWidget {
       label: '${profile.userName}님의 인생곡 ${track.name} 듣기',
       child: InkWell(
         borderRadius: AppRadius.borderL,
-        onTap: () => showTrackPlayerSheet(
+        onTap: () => playTrackPreview(
           context,
           title: track.name,
           artist: track.artistsName,

@@ -11,24 +11,8 @@ import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
 const _track = Track(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img');
 
-class _FakeSpotify implements SpotifyAccountRepository, TrackSearchRepository {
-  bool connected = false;
+class _FakeSearch implements TrackSearchRepository {
   Result<List<Track>> searchResult = const Success([_track]);
-
-  @override
-  Future<bool> isConnected() async => connected;
-
-  @override
-  Future<Result<void>> connect() async {
-    connected = true;
-    return const Success(null);
-  }
-
-  @override
-  Future<Result<void>> disconnect() async {
-    connected = false;
-    return const Success(null);
-  }
 
   @override
   Future<Result<List<Track>>> search(String query) async => searchResult;
@@ -54,22 +38,6 @@ class _FakePlaylist implements PlaylistRepository {
   }
 }
 
-class _FakePlayback implements PlaybackRepository {
-  String? played;
-
-  @override
-  Future<Result<void>> play(String trackId) async {
-    played = trackId;
-    return const Success(null);
-  }
-}
-
-class _FakeYoutube implements YoutubeRepository {
-  @override
-  Future<Result<String>> findVideoId({required String title, required String singer}) async =>
-      Success('$title-$singer');
-}
-
 class _FakeProfile implements ProfileRepository {
   ProfileTrack? updated;
 
@@ -84,23 +52,18 @@ class _FakeProfile implements ProfileRepository {
 }
 
 void main() {
-  late _FakeSpotify spotify;
+  late _FakeSearch search;
   late _FakePlaylist playlist;
-  late _FakePlayback playback;
   late _FakeProfile profile;
   late MusicController controller;
 
   setUp(() async {
-    spotify = _FakeSpotify();
+    search = _FakeSearch();
     playlist = _FakePlaylist();
-    playback = _FakePlayback();
     profile = _FakeProfile();
     controller = MusicController(
-      spotifyAccountRepository: spotify,
-      trackSearchRepository: spotify,
+      trackSearchRepository: search,
       playlistRepository: playlist,
-      playbackRepository: playback,
-      youtubeRepository: _FakeYoutube(),
       profileRepository: profile,
       uid: 'me',
     )..onInit();
@@ -109,25 +72,15 @@ void main() {
 
   tearDown(() => controller.onClose());
 
-  test('처음에는 연결 상태를 확인하고, 연결하면 true가 된다', () async {
-    expect(controller.isSpotifyConnected.value, isFalse);
-
-    await controller.connectSpotify();
-
-    expect(controller.isSpotifyConnected.value, isTrue);
-  });
-
-  test('검색 성공 시 결과를 채우고, not-connected 실패면 결과를 비우고 연결 상태를 끈다', () async {
-    spotify.connected = true;
-    await controller.refreshConnection();
+  test('검색 성공 시 결과를 채우고, 실패하면 결과를 비운다', () async {
     await controller.searchTracks('곡');
     expect(controller.searchResults, [_track]);
 
-    spotify.searchResult = const Failed(AuthFailure('연결 필요', code: 'spotify-not-connected'));
+    search.searchResult =
+        const Failed(ServerFailure('검색 실패', code: 'apple-music-500'));
     await controller.searchTracks('곡');
 
     expect(controller.searchResults, isEmpty);
-    expect(controller.isSpotifyConnected.value, isFalse);
   });
 
   test('게시물 곡은 한 곡만 고를 수 있고, 비우면 다시 고를 수 있다', () {
@@ -151,14 +104,16 @@ void main() {
   test('대표곡 설정은 곡 정보를 ProfileTrack으로 넘긴다', () async {
     await controller.setProfileTrack(_track);
 
-    expect(profile.updated, const ProfileTrack(id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'));
+    expect(
+        profile.updated,
+        const ProfileTrack(
+            id: 't1', name: '곡', artistsName: '가수', imageUrl: 'img'));
   });
 
-  test('재생과 유튜브 검색을 각 Repository에 위임한다', () async {
-    await controller.play('t1');
-    final video = await controller.findYoutubeVideo(title: '곡', singer: '가수');
+  test('미리 듣기 저장소가 없으면 미리 듣기는 없다', () async {
+    final preview = await controller.findPreviewUrl(title: '곡', artist: '가수');
 
-    expect(playback.played, 't1');
-    expect(video.valueOrNull, '곡-가수');
+    expect(preview.valueOrNull, isNull);
+    expect(preview.isSuccess, isTrue);
   });
 }

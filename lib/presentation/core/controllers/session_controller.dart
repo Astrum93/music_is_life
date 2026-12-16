@@ -75,14 +75,14 @@ class SessionController extends GetxController {
     }
   }
 
-  /// 기기에 남아 다음 사람에게 넘어갈 수 있는 이 사용자의 정보를 지운다.
+  /// 로그아웃·탈퇴할 때 이 사용자의 것으로 기기에서 이어지던 일을 멈춘다.
   ///
-  /// - Spotify 연결(토큰): 기기에 저장돼서, 지우지 않으면 이 기기로 로그인하는 다음 계정이 그대로 쓴다.
+  /// - 미리 듣기: 미니 플레이어가 웰컴 화면까지 따라가며 계속 울리지 않게 멈춘다.
   ///
   /// 홈 화면의 컨트롤러는 홈이 닫힐 때 GetX가 지우므로(putForUser) 여기서 건드리지 않는다.
   Future<void> _clearDeviceSession() async {
     if (Get.isRegistered<MusicController>()) {
-      await Get.find<MusicController>().disconnectSpotify();
+      await Get.find<MusicController>().closePreview();
     }
   }
 

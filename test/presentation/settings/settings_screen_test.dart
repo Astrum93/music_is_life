@@ -30,7 +30,7 @@ void main() {
         greaterThan(tester.getTopLeft(find.text('앱 버전')).dy));
   });
 
-  testWidgets('Spotify 연결 관리는 숨기고, 오픈소스 라이선스를 누르면 라이선스 화면이 열린다',
+  testWidgets('Spotify 연결 관리는 없고, 오픈소스 라이선스를 누르면 라이선스 화면이 열린다',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
 
