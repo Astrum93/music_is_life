@@ -159,7 +159,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ));
   }
 
-  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식(YouTube 영상)으로 재생한다.
+  /// 인생곡 카드의 ▶: 내 레코드와 같은 방식(30초 미리 듣기)으로 튼다.
   void _playTrack() {
     final track = _track;
     if (track == null) return;

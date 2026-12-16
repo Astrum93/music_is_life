@@ -24,7 +24,7 @@ class FirebasePlaylistRepository implements PlaylistRepository {
   @override
   Future<Result<void>> add(String uid, Track track) async {
     try {
-      // 예전에는 곡 제목이 문서 ID라 제목이 같은 다른 곡끼리 덮어썼다. 이제 Spotify 곡 ID를 쓴다.
+      // 예전에는 곡 제목이 문서 ID라 제목이 같은 다른 곡끼리 덮어썼다. 이제 곡 ID를 쓴다.
       await _playlist(uid).doc(track.id).set({
         'trackId': track.id,
         'trackName': track.name,

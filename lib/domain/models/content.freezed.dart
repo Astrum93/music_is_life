@@ -650,7 +650,7 @@ class __$ContentCopyWithImpl<$Res> implements _$ContentCopyWith<$Res> {
 
 /// @nodoc
 mixin _$ContentTrack {
-  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  /// 곡 id ([Track.id]). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
   String get id;
   String get name;
   String get artistsName;
@@ -908,7 +908,7 @@ class _ContentTrack implements ContentTrack {
       required this.artistsName,
       required this.imageUrl});
 
-  /// 곡 id (Spotify). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
+  /// 곡 id ([Track.id]). 곡 id를 저장하기 전에 쓴 게시물은 빈 문자열이다.
   @override
   @JsonKey()
   final String id;

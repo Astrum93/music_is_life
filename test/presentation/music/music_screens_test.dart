@@ -17,10 +17,7 @@ const _city =
 const _wave =
     Track(id: 't2', name: '파도 소리', artistsName: '해변의 오후', imageUrl: '');
 
-class _FakeSpotify implements SpotifyAccountRepository, TrackSearchRepository {
-  @override
-  Future<bool> isConnected() async => true;
-
+class _FakeSearch implements TrackSearchRepository {
   @override
   Future<Result<List<Track>>> search(String query) async =>
       const Success([_city, _wave]);
@@ -86,11 +83,6 @@ class _FakeProfile implements ProfileRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused implements PlaybackRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 Future<({_FakePlaylist playlist, _FakeProfile profile})> _pump(
     WidgetTester tester, Widget screen,
     {List<Track> saved = const []}) async {
@@ -98,14 +90,12 @@ Future<({_FakePlaylist playlist, _FakeProfile profile})> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final spotify = _FakeSpotify();
+  final search = _FakeSearch();
   final playlist = _FakePlaylist(saved);
   final profile = _FakeProfile();
   Get.put(MusicController(
-    spotifyAccountRepository: spotify,
-    trackSearchRepository: spotify,
+    trackSearchRepository: search,
     playlistRepository: playlist,
-    playbackRepository: _Unused(),
     profileRepository: profile,
     uid: 'me',
   ));

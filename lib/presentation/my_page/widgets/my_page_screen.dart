@@ -82,8 +82,7 @@ class _MyScreenState extends State<MyScreen> {
   /// 프로필 수정(인생곡·소개)은 전체 화면으로 연다.
   void _editProfile() => _push(const EditProfileScreen());
 
-  /// 인생곡을 다른 곡들처럼 YouTube 영상으로 재생한다.
-  /// (Spotify 앱 재생은 듣는 사람에게도 Premium이 있어야 한다)
+  /// 인생곡을 다른 곡들처럼 30초 미리 듣기로 튼다. (아래에 미니 플레이어가 뜬다)
   void _playTrack(ProfileTrack track) => playTrackPreview(
         context,
         title: track.name,

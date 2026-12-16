@@ -6,7 +6,7 @@ import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 
-/// 곡 고르기: 이야기에 붙일 곡을 Spotify에서 찾아 고른다. (이야기 하나에 한 곡)
+/// 곡 고르기: 이야기에 붙일 곡을 Apple Music에서 찾아 고른다. (이야기 하나에 한 곡)
 ///
 /// [고르기]를 누르면 곡을 정하고 바로 이야기 쓰기로 돌아간다.
 class ContentTrackSearchScreen extends StatelessWidget {

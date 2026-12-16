@@ -12,20 +12,12 @@ import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 
 class _FakeMusic
-    implements
-        SpotifyAccountRepository,
-        TrackSearchRepository,
-        PlaylistRepository,
-        PlaybackRepository,
-        PreviewRepository {
+    implements TrackSearchRepository, PlaylistRepository, PreviewRepository {
   /// 제목 → 미리 듣기 주소 (없으면 미리 듣기 없음)
   final previews = <String, String>{
     '밤양갱': 'https://a/bam.m4a',
     '밤': 'https://a/night.m4a'
   };
-
-  @override
-  Future<bool> isConnected() async => false;
 
   @override
   Stream<List<PlaylistEntry>> watch(String uid) => const Stream.empty();
@@ -90,10 +82,8 @@ class _Unused implements ProfileRepository {
   final music = _FakeMusic();
   final player = _FakePlayer();
   final controller = Get.put(MusicController(
-    spotifyAccountRepository: music,
     trackSearchRepository: music,
     playlistRepository: music,
-    playbackRepository: music,
     previewRepository: music,
     previewPlayer: player,
     profileRepository: _Unused(),

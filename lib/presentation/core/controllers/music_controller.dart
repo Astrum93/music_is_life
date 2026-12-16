@@ -15,31 +15,25 @@ typedef NowPlayingTrack = ({String title, String artist, ImageProvider? cover});
 /// 미리 듣기 주소를 찾는 중 · 찾음 · 없음
 enum PreviewStatus { loading, ready, missing }
 
-/// Spotify 연결·곡 검색·마이 뮤직·대표곡·게시물 곡 선택·미리 듣기 상태
+/// 곡 검색·음악 컬렉션·인생곡·게시물 곡 선택·미리 듣기 상태
 class MusicController extends GetxController {
   MusicController({
-    required SpotifyAccountRepository spotifyAccountRepository,
     required TrackSearchRepository trackSearchRepository,
     ArtistSearchRepository? artistSearchRepository,
     required PlaylistRepository playlistRepository,
-    required PlaybackRepository playbackRepository,
     PreviewRepository? previewRepository,
     this.previewPlayer,
     required ProfileRepository profileRepository,
     required this.uid,
-  })  : _spotifyAccountRepository = spotifyAccountRepository,
-        _trackSearchRepository = trackSearchRepository,
+  })  : _trackSearchRepository = trackSearchRepository,
         _artistSearchRepository = artistSearchRepository,
         _playlistRepository = playlistRepository,
-        _playbackRepository = playbackRepository,
         _previewRepository = previewRepository,
         _profileRepository = profileRepository;
 
-  final SpotifyAccountRepository _spotifyAccountRepository;
   final TrackSearchRepository _trackSearchRepository;
   final ArtistSearchRepository? _artistSearchRepository;
   final PlaylistRepository _playlistRepository;
-  final PlaybackRepository _playbackRepository;
   final PreviewRepository? _previewRepository;
 
   /// 미리 듣기 재생기 (없으면 재생 시트가 미리 듣기 없이 YouTube 버튼만 보여 준다)
@@ -49,7 +43,6 @@ class MusicController extends GetxController {
   /// 로그인한 나
   final String uid;
 
-  final isSpotifyConnected = false.obs;
   final searchResults = <Track>[].obs;
   final isSearching = false.obs;
   final playlist = <PlaylistEntry>[].obs;
@@ -74,23 +67,6 @@ class MusicController extends GetxController {
     super.onInit();
     _subscription = _playlistRepository.watch(uid).listen(playlist.assignAll);
     _previewSubscription = previewPlayer?.states.listen(previewState.call);
-    refreshConnection();
-  }
-
-  Future<void> refreshConnection() async {
-    isSpotifyConnected.value = await _spotifyAccountRepository.isConnected();
-  }
-
-  Future<Result<void>> connectSpotify() async {
-    final result = await _spotifyAccountRepository.connect();
-    await refreshConnection();
-    return result;
-  }
-
-  Future<Result<void>> disconnectSpotify() async {
-    final result = await _spotifyAccountRepository.disconnect();
-    await refreshConnection();
-    return result;
   }
 
   Future<Result<List<Track>>> searchTracks(String query) async {
@@ -100,9 +76,6 @@ class MusicController extends GetxController {
       switch (result) {
         case Success(:final value):
           searchResults.assignAll(value);
-        case Failed(failure: AuthFailure(code: 'spotify-not-connected')):
-          searchResults.clear();
-          isSpotifyConnected.value = false;
         case Failed():
           searchResults.clear();
       }
@@ -154,8 +127,6 @@ class MusicController extends GetxController {
 
   void clearPickedTrack() => pickedTrack.value = null;
 
-  Future<Result<void>> play(String trackId) =>
-      _playbackRepository.play(trackId);
 
   /// 곡 제목·가수로 30초 미리 듣기 주소를 찾는다. 없으면 `Success(null)`.
   Future<Result<String?>> findPreviewUrl(

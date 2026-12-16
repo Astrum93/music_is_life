@@ -4,7 +4,7 @@ import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 
-/// 인생곡 고르기: Spotify에서 곡을 찾아 고르면 그 곡(Track)을 돌려주며 닫는다.
+/// 인생곡 고르기: Apple Music에서 곡을 찾아 고르면 그 곡(Track)을 돌려주며 닫는다.
 ///
 /// 저장은 하지 않는다. 프로필 수정 화면에서 [완료]를 눌러야 저장된다.
 /// 음악 컬렉션에 담지 않아도 바로 고를 수 있다.

@@ -53,12 +53,7 @@ dependencies:
   beautiful_soup_dart: ^0.3.0
 
   # api
-  spotify_sdk: ^3.0.2
-  oauth2_client: ^4.3.3
-
   # env
-  flutter_dotenv: ^5.1.0
-
   # log
   freezed_annotation: ^3.1.0
   mime: ^2.1.0
@@ -103,8 +98,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    # Config
-    - assets/config/.env
     # 레코드 칭호 배지 (레코드판 4단계)
     - assets/badges/
 

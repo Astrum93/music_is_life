@@ -6,7 +6,7 @@ import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/music/widgets/track_search_page.dart';
 
-/// 곡 담기: 음악 컬렉션에 담을 곡을 Spotify에서 찾는다.
+/// 곡 담기: 음악 컬렉션에 담을 곡을 Apple Music에서 찾는다.
 ///
 /// 이미 담은 곡은 [담음]으로 보이고 다시 담지 않는다.
 class PlaylistSearchScreen extends StatelessWidget {

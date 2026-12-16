@@ -13,24 +13,9 @@ const _city =
 const _wave =
     Track(id: 't2', name: '파도 소리', artistsName: '해변의 오후', imageUrl: '');
 
-class _FakeSpotify implements SpotifyAccountRepository, TrackSearchRepository {
-  _FakeSpotify({this.connected = true});
-
-  bool connected;
+class _FakeSearch implements TrackSearchRepository {
   Result<List<Track>> searchResult = const Success([_city, _wave]);
   String? lastQuery;
-
-  @override
-  Future<bool> isConnected() async => connected;
-
-  @override
-  Future<Result<void>> connect() async {
-    connected = true;
-    return const Success(null);
-  }
-
-  @override
-  Future<Result<void>> disconnect() async => const Success(null);
 
   @override
   Future<Result<List<Track>>> search(String query) async {
@@ -47,23 +32,20 @@ class _FakePlaylist implements PlaylistRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused implements PlaybackRepository, ProfileRepository {
+class _Unused implements ProfileRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<(MusicController, _FakeSpotify)> _pump(WidgetTester tester,
-    {bool connected = true}) async {
+Future<(MusicController, _FakeSearch)> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final spotify = _FakeSpotify(connected: connected);
+  final search = _FakeSearch();
   final music = Get.put(MusicController(
-    spotifyAccountRepository: spotify,
-    trackSearchRepository: spotify,
+    trackSearchRepository: search,
     playlistRepository: _FakePlaylist(),
-    playbackRepository: _Unused(),
     profileRepository: _Unused(),
     uid: 'me',
   ));
@@ -80,22 +62,21 @@ Future<(MusicController, _FakeSpotify)> _pump(WidgetTester tester,
   ));
   await tester.tap(find.text('OPEN'));
   await tester.pumpAndSettle();
-  return (music, spotify);
+  return (music, search);
 }
 
 void main() {
   tearDown(Get.reset);
 
-  testWidgets('Spotify 연결 없이도 바로 검색창과 Apple Music 안내를 보여준다', (tester) async {
-    await _pump(tester, connected: false);
+  testWidgets('바로 검색창과 Apple Music 안내를 보여준다', (tester) async {
+    await _pump(tester);
 
-    expect(find.text('Spotify를 연결해 주세요'), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Apple Music에서 찾아요.'), findsOneWidget);
   });
 
   testWidgets('검색하면 결과를 보여주고, 고르면 곡을 정하고 돌아간다', (tester) async {
-    final (music, spotify) = await _pump(tester);
+    final (music, search) = await _pump(tester);
 
     expect(find.text('곡을 찾아보세요.'), findsOneWidget);
 
@@ -103,7 +84,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(spotify.lastQuery, 'city lights');
+    expect(search.lastQuery, 'city lights');
     expect(find.text('도시의 불빛'), findsOneWidget);
     expect(find.text('파도 소리'), findsOneWidget);
 
@@ -116,8 +97,8 @@ void main() {
   });
 
   testWidgets('결과가 없으면 다른 이름으로 찾아보라고 안내한다', (tester) async {
-    final (_, spotify) = await _pump(tester);
-    spotify.searchResult = const Success([]);
+    final (_, search) = await _pump(tester);
+    search.searchResult = const Success([]);
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.testTextInput.receiveAction(TextInputAction.search);
