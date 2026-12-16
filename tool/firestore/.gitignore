@@ -4,3 +4,12 @@ backups/
 # 서비스 계정 키를 실수로 이 폴더에 두더라도 커밋되지 않게 한다.
 *service-account*.json
 *firebase-adminsdk*.json
+# 한 번 돌리고 끝난 데이터 이전 스크립트는 올리지 않는다. (로컬에만 둔다)
+migrate-to-uid.mjs
+move-private-fields.mjs
+remove-dislike-fields.mjs
+rename-collections.mjs
+remove-photo-data.mjs
+backfill-usernames.mjs
+backfill-story-records.mjs
+migrate-friends-to-follow.mjs

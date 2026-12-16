@@ -12,7 +12,7 @@ import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/presentation/my_page/widgets/mini_profile_sheet.dart';
 
-/// 친구 목록: [팔로잉 N | 팔로워 N]
+/// 친구 목록: [친구 N | 팔로잉 N | 팔로워 N] (친구 = 서로 팔로우)
 ///
 /// 예전에는 팔로워·팔로잉 화면이 거의 같은 코드로 따로 있었고,
 /// 항목마다 users 문서를 하나씩 따로 읽었다.
@@ -27,8 +27,12 @@ class FavoritesFragment extends StatefulWidget {
   /// 볼 사용자의 이름 (제목 "○○님의 친구 목록")
   final String? userName;
 
-  /// 처음 열 탭: 0 팔로잉, 1 팔로워
+  /// 처음 열 탭: [friendsTab] · [followingTab] · [followersTab]
   final int initialTab;
+
+  static const friendsTab = 0;
+  static const followingTab = 1;
+  static const followersTab = 2;
 
   @override
   State<FavoritesFragment> createState() => _FavoritesFragmentState();
@@ -56,6 +60,12 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
     return _otherPeople;
   }
 
+  List<String> _uidsOf(FriendRelations r) => switch (_tab) {
+        FavoritesFragment.friendsTab => r.friends,
+        FavoritesFragment.followingTab => r.following,
+        _ => r.followers,
+      };
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -69,9 +79,13 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
                   ? Obx(() => _list(
                         context,
                         relations: _friends.relations.value,
-                        people: (_tab == 0
-                                ? _friends.followingProfiles
-                                : _friends.followerProfiles)
+                        people: switch (_tab) {
+                          FavoritesFragment.friendsTab =>
+                            _friends.friendProfiles,
+                          FavoritesFragment.followingTab =>
+                            _friends.followingProfiles,
+                          _ => _friends.followerProfiles,
+                        }
                             .toList(),
                       ))
                   : StreamBuilder<FriendRelations>(
@@ -80,9 +94,7 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
                         final relations =
                             snapshot.data ?? FriendRelations.empty;
                         return FutureBuilder<List<UserProfile>>(
-                          future: _peopleOf(_tab == 0
-                              ? relations.following
-                              : relations.followers),
+                          future: _peopleOf(_uidsOf(relations)),
                           builder: (context, people) => _list(
                             context,
                             relations: relations,
@@ -119,6 +131,7 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
             alignment: Alignment.centerLeft,
             child: PillSegmentedControl(
               labels: [
+                '친구 ${formatCount(relations.friends.length)}',
                 '팔로잉 ${formatCount(relations.following.length)}',
                 '팔로워 ${formatCount(relations.followers.length)}',
               ],
@@ -132,14 +145,20 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
               ? ListView(children: [
                   EmptyNotice(
                     icon: Icons.people_outline_rounded,
-                    title: _tab == 0
-                        ? '아직 팔로우한 사람이 없어요.'
-                        : (isMine ? '아직 나를 팔로우한 사람이 없어요.' : '아직 팔로워가 없어요.'),
+                    title: switch (_tab) {
+                      FavoritesFragment.friendsTab => '아직 서로 팔로우한 친구가 없어요.',
+                      FavoritesFragment.followingTab => '아직 팔로우한 사람이 없어요.',
+                      _ => isMine ? '아직 나를 팔로우한 사람이 없어요.' : '아직 팔로워가 없어요.',
+                    },
                     body: !isMine
                         ? ''
-                        : _tab == 0
-                            ? '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요.'
-                            : '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요.',
+                        : switch (_tab) {
+                            FavoritesFragment.friendsTab =>
+                              '나를 팔로우한 사람을 맞팔로우하면 친구가 돼요.',
+                            FavoritesFragment.followingTab =>
+                              '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요.',
+                            _ => '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요.',
+                          },
                   ),
                 ])
               : ListView(
@@ -170,7 +189,7 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
   }
 }
 
-/// 팔로잉·팔로워 한 줄: 인생곡 앨범 · 이름 · 인생곡 · [팔로우]
+/// 친구·팔로잉·팔로워 한 줄: 인생곡 앨범 · 이름 · 인생곡 · [팔로우]
 ///
 /// 누르면 미니 프로필이 열린다.
 class FollowRow extends StatelessWidget {

@@ -81,7 +81,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
         MyScreen(uid: widget.profile.uid, userName: widget.profile.userName));
   }
 
-  /// 그 사람의 친구 목록 ([tab] 0 팔로잉, 1 팔로워)
+  /// 그 사람의 친구 목록 ([tab]은 [FavoritesFragment]의 탭 번호)
   void _openFriends(int tab) => _closeAndPush(FavoritesFragment(
         uid: _isMe ? null : widget.profile.uid,
         userName: widget.profile.userName,
@@ -243,8 +243,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         followers: relations?.followers.length,
                         // 이야기는 그 사람의 레코드, 팔로잉·팔로워는 그 사람의 목록으로 간다.
                         onStories: _openDiary,
-                        onFollowing: () => _openFriends(0),
-                        onFollowers: () => _openFriends(1),
+                        onFollowing: () =>
+                            _openFriends(FavoritesFragment.followingTab),
+                        onFollowers: () =>
+                            _openFriends(FavoritesFragment.followersTab),
                       );
                     },
                   ),
@@ -282,7 +284,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                                   color: c.resonance.withValues(alpha: 0.7))
                               : null,
                         ),
-                        child: Text(following ? '팔로잉' : '팔로우'),
+                        child: Text(_friends.followLabelOf(profile.uid)),
                       );
                     }),
                   ],

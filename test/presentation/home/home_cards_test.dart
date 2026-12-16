@@ -116,11 +116,6 @@ class _FakeFriendsRepository implements FriendsRepository {
   Future<Result<void>> unfollow(
           {required String me, required String target}) async =>
       const Success(null);
-
-  @override
-  Future<Result<void>> addFriend(
-          {required String me, required String friend}) async =>
-      const Success(null);
 }
 
 Content _story(String id, String author, DateTime at,

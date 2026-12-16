@@ -81,7 +81,8 @@ void main() {
       // 메일·전화번호는 공개 프로필이 아니라 privateProfiles에 저장한다.
       expect(userInfo.data()!.containsKey('userMail'), isFalse);
       expect(userInfo.data()!.containsKey('userPhoneNumber'), isFalse);
-      final private = await firestore.collection('privateProfiles').doc(uid).get();
+      final private =
+          await firestore.collection('privateProfiles').doc(uid).get();
       expect(private.data(),
           {'email': 'lover@example.com', 'phoneNumber': '010-1234-5678'});
 
@@ -89,7 +90,7 @@ void main() {
       expect(legacy.docs, isEmpty);
     });
 
-    test('friendLists에 friends/follower/following 빈 배열을 만든다', () async {
+    test('friendLists에 follower/following 빈 배열을 만든다', () async {
       final result = await repository.signUp(params);
 
       final friends = await firestore
@@ -97,7 +98,6 @@ void main() {
           .doc(result.valueOrNull!.uid)
           .get();
       expect(friends.data(), {
-        'friends': <String>[],
         'follower': <String>[],
         'following': <String>[],
       });
@@ -182,7 +182,8 @@ void main() {
       final uid = result.valueOrNull!.uid;
       final userInfo = await firestore.collection('users').doc(uid).get();
       expect(userInfo.data()!['userName'], '뮤직러버');
-      final private = await firestore.collection('privateProfiles').doc(uid).get();
+      final private =
+          await firestore.collection('privateProfiles').doc(uid).get();
       expect(private.data()!['email'], 'lover@example.com');
     });
   });
@@ -260,16 +261,16 @@ void main() {
 
       await firestore.doc('users/me').set({'uid': 'me', 'userName': '나'});
       await firestore.doc('users/me/playlist/t1').set({'name': '곡'});
-      await firestore.doc('privateProfiles/me').set({'email': 'me@example.com'});
+      await firestore
+          .doc('privateProfiles/me')
+          .set({'email': 'me@example.com'});
       await firestore.doc('usernames/나').set({'uid': 'me'});
       await firestore.doc('friendLists/me').set({
         'friends': ['bob'],
         'follower': ['bob'],
         'following': ['bob', 'gone'],
       });
-      await firestore
-          .doc('users/bob')
-          .set({'uid': 'bob', 'userName': 'bob'});
+      await firestore.doc('users/bob').set({'uid': 'bob', 'userName': 'bob'});
       await firestore.doc('friendLists/bob').set({
         'friends': <String>[],
         'follower': ['me', 'eve'],

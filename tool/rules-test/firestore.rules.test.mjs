@@ -31,8 +31,8 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'users', ALICE), { uid: ALICE, userName: 'alice', userProfileInfo: '', storyCount: 1, firstStoryAt: Timestamp.fromDate(new Date(2026, 0, 1)) });
     await setDoc(doc(db, 'users', BOB), { uid: BOB, userName: 'bob', userProfileInfo: '' });
-    await setDoc(doc(db, 'friendLists', ALICE), { friends: [], follower: [], following: [] });
-    await setDoc(doc(db, 'friendLists', BOB), { friends: [], follower: [], following: [] });
+    await setDoc(doc(db, 'friendLists', ALICE), { follower: [], following: [] });
+    await setDoc(doc(db, 'friendLists', BOB), { follower: [], following: [] });
     await setDoc(doc(db, 'stories', 'post1'), { authorUid: ALICE, name: 'alice', title: '글', likedMember: [], likeCount: 0, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
     await setDoc(doc(db, 'usernames', 'alice'), { uid: ALICE });
     await setDoc(doc(db, 'chatRooms', 'chat1'), { member: [ALICE, BOB], memberNames: {}, likedMember: [], chatName: '방' });
@@ -59,7 +59,7 @@ describe('users', () => {
     const db = as(EVE);
     const batch = writeBatch(db);
     batch.set(doc(db, 'users', EVE), { uid: EVE, userName: 'eve' });
-    batch.set(doc(db, 'friendLists', EVE), { friends: [], follower: [], following: [] });
+    batch.set(doc(db, 'friendLists', EVE), { follower: [], following: [] });
     batch.set(doc(db, 'privateProfiles', EVE), { email: 'eve@example.com', phoneNumber: '010-0000-0000' });
     await assertSucceeds(batch.commit());
   });
@@ -129,8 +129,8 @@ describe('회원 탈퇴', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'stories', 'bobpost'), { authorUid: BOB, name: 'bob', title: '글', likedMember: [ALICE], likeCount: 1, storyNumber: 1, time: Timestamp.fromDate(new Date(2026, 0, 1)) });
-      await setDoc(doc(db, 'friendLists', ALICE), { friends: [], follower: [], following: [BOB] });
-      await setDoc(doc(db, 'friendLists', BOB), { friends: [], follower: [ALICE], following: [] });
+      await setDoc(doc(db, 'friendLists', ALICE), { follower: [], following: [BOB] });
+      await setDoc(doc(db, 'friendLists', BOB), { follower: [ALICE], following: [] });
       await setDoc(doc(db, 'users', ALICE, 'playlist', 't1'), { name: '곡' });
       await setDoc(doc(db, 'privateProfiles', ALICE), { email: 'a@example.com' });
     });
@@ -185,13 +185,8 @@ describe('friendLists', () => {
     await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { follower: [] }));
   });
 
-  test('남의 friends/following은 바꿀 수 없다', async () => {
-    await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { friends: arrayUnion(BOB) }));
+  test('남의 following은 바꿀 수 없다', async () => {
     await assertFails(updateDoc(doc(as(BOB), 'friendLists', ALICE), { following: arrayUnion(BOB) }));
-  });
-
-  test('친구 추가: 내 friends에 상대 uid 추가', async () => {
-    await assertSucceeds(updateDoc(doc(as(ALICE), 'friendLists', ALICE), { friends: arrayUnion(BOB) }));
   });
 });
 
@@ -406,10 +401,10 @@ describe('usernames', () => {
 
 describe('레코드 공개 범위', () => {
   test('내 레코드 공개 범위를 정해진 값으로만 바꿀 수 있다', async () => {
-    for (const v of ['followers', 'onlyMe', 'everyone']) {
+    for (const v of ['followers', 'friends', 'onlyMe', 'everyone']) {
       await assertSucceeds(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVisibility: v }));
     }
-    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVisibility: 'friends' }));
+    await assertFails(updateDoc(doc(as(ALICE), 'users', ALICE), { recordVisibility: 'secret' }));
     await assertFails(updateDoc(doc(as(BOB), 'users', ALICE), { recordVisibility: 'onlyMe' }));
   });
 });

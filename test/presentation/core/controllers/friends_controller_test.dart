@@ -16,20 +16,16 @@ class _FakeFriendsRepository implements FriendsRepository {
   Stream<FriendRelations> watchRelations(String uid) => relations.stream;
 
   @override
-  Future<Result<void>> follow({required String me, required String target}) async {
+  Future<Result<void>> follow(
+      {required String me, required String target}) async {
     calls.add('follow:$me->$target');
     return const Success(null);
   }
 
   @override
-  Future<Result<void>> unfollow({required String me, required String target}) async {
+  Future<Result<void>> unfollow(
+      {required String me, required String target}) async {
     calls.add('unfollow:$me->$target');
-    return const Success(null);
-  }
-
-  @override
-  Future<Result<void>> addFriend({required String me, required String friend}) async {
-    calls.add('add:$me->$friend');
     return const Success(null);
   }
 }
@@ -57,7 +53,9 @@ void main() {
 
   setUp(() {
     repository = _FakeFriendsRepository();
-    controller = FriendsController(repository, _FakeProfileRepository(), uid: 'me')..onInit();
+    controller =
+        FriendsController(repository, _FakeProfileRepository(), uid: 'me')
+          ..onInit();
   });
 
   tearDown(() => controller.onClose());
@@ -67,11 +65,12 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   }
 
-  test('관계가 바뀌면 팔로워·팔로잉·친구 프로필 목록을 다시 불러온다', () async {
-    await emit(const FriendRelations(friends: ['a'], followers: ['b', 'c'], following: ['a']));
+  test('관계가 바뀌면 팔로워·팔로잉·친구(서로 팔로우) 프로필 목록을 다시 불러온다', () async {
+    await emit(
+        const FriendRelations(followers: ['a', 'b', 'c'], following: ['a']));
 
     expect(controller.friendProfiles.map((p) => p.uid), ['a']);
-    expect(controller.followerProfiles.map((p) => p.uid), ['b', 'c']);
+    expect(controller.followerProfiles.map((p) => p.uid), ['a', 'b', 'c']);
     expect(controller.followingProfiles.map((p) => p.userName), ['뮤직러버']);
   });
 
@@ -84,12 +83,22 @@ void main() {
     expect(repository.calls, ['unfollow:me->a', 'follow:me->b']);
   });
 
-  test('추천 친구에서는 나와 이미 친구인 사용자를 뺀다', () async {
-    await emit(const FriendRelations(friends: ['a']));
+  test('추천 친구에서는 이미 팔로우하는 사용자를 빼고, 나를 팔로우하는 사람을 앞에 둔다', () async {
+    await emit(const FriendRelations(followers: ['c'], following: ['a']));
 
     await controller.loadRecommendations();
 
-    expect(controller.recommendations.map((p) => p.uid), ['b', 'c']);
+    expect(controller.recommendations.map((p) => p.uid), ['c', 'b']);
+  });
+
+  test('팔로우 버튼 글자: 친구 · 팔로잉 · 맞팔로우 · 팔로우', () async {
+    await emit(
+        const FriendRelations(followers: ['a', 'c'], following: ['a', 'b']));
+
+    expect(controller.followLabelOf('a'), '친구');
+    expect(controller.followLabelOf('b'), '팔로잉');
+    expect(controller.followLabelOf('c'), '맞팔로우');
+    expect(controller.followLabelOf('d'), '팔로우');
   });
 
   test('검색은 이름(userName)으로 찾고 나는 빼며, 빈 검색어면 결과를 비운다', () async {

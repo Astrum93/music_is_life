@@ -17,29 +17,34 @@ void main() {
     repository = FirebaseFriendsRepository(firestore);
     for (final uid in ['me', 'you']) {
       await firestore.collection('friendLists').doc(uid).set({
-        'friends': <String>[],
         'follower': <String>[],
         'following': <String>[],
       });
     }
   });
 
-  test('watchRelations는 follower/following 필드를 followers/following으로 읽는다', () async {
+  test('watchRelations는 follower/following 필드를 읽고, 예전 friends 필드는 무시한다',
+      () async {
     await firestore.collection('friendLists').doc('me').set({
       'friends': ['a'],
-      'follower': ['b'],
+      'follower': ['b', 'c'],
       'following': ['c'],
     });
 
     final relations = await repository.watchRelations('me').first;
 
-    expect(relations, const FriendRelations(friends: ['a'], followers: ['b'], following: ['c']));
+    expect(relations,
+        const FriendRelations(followers: ['b', 'c'], following: ['c']));
+    expect(relations.friends, ['c']);
   });
 
   test('watchRelations는 문서·필드가 없어도 빈 관계를 내보낸다', () async {
-    await firestore.collection('friendLists').doc('old').set({'friends': ['a']});
+    await firestore.collection('friendLists').doc('old').set({
+      'friends': ['a']
+    });
 
-    expect(await repository.watchRelations('nobody').first, FriendRelations.empty);
+    expect(
+        await repository.watchRelations('nobody').first, FriendRelations.empty);
     expect((await repository.watchRelations('old').first).followers, isEmpty);
   });
 
@@ -63,25 +68,5 @@ void main() {
     final result = await repository.follow(me: 'me', target: 'me');
 
     expect((result as Failed).failure, isA<InvalidRequestFailure>());
-  });
-
-  test('addFriend는 friends에만 추가하고 follower/following을 지우지 않는다', () async {
-    await repository.follow(me: 'you', target: 'me'); // me의 follower에 you
-
-    await repository.addFriend(me: 'me', friend: 'you');
-
-    final me = (await doc('me'))!;
-    expect(me['friends'], ['you']);
-    expect(me['follower'], ['you']); // 예전에는 set으로 덮어써서 지워졌다
-  });
-
-  test('이미 친구거나 나 자신이면 InvalidRequestFailure를 돌려준다', () async {
-    await repository.addFriend(me: 'me', friend: 'you');
-
-    final again = await repository.addFriend(me: 'me', friend: 'you');
-    final self = await repository.addFriend(me: 'me', friend: 'me');
-
-    expect(((again as Failed).failure as InvalidRequestFailure).code, 'already-friend');
-    expect(((self as Failed).failure as InvalidRequestFailure).code, 'self');
   });
 }

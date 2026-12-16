@@ -22,7 +22,6 @@ class FirebaseFriendsRepository implements FriendsRepository {
             ? (data[key] as List).whereType<String>().toList()
             : const <String>[];
         return FriendRelations(
-          friends: list('friends'),
           followers: list('follower'),
           following: list('following'),
         );
@@ -62,33 +61,6 @@ class FirebaseFriendsRepository implements FriendsRepository {
       ));
     } catch (e) {
       return Failed(UnknownFailure('팔로우 상태를 바꾸지 못했습니다.', e));
-    }
-  }
-
-  @override
-  Future<Result<void>> addFriend(
-      {required String me, required String friend}) async {
-    if (me == friend) {
-      return const Failed(
-          InvalidRequestFailure('나 자신은 친구로 추가할 수 없습니다.', code: 'self'));
-    }
-    try {
-      final snap = await _doc(me).get();
-      final friends =
-          (snap.data()?['friends'] as List?)?.whereType<String>() ?? [];
-      if (friends.contains(friend)) {
-        return const Failed(
-            InvalidRequestFailure('이미 등록된 사용자입니다.', code: 'already-friend'));
-      }
-      // 예전에는 set으로 문서를 통째로 덮어써서 follower/following이 지워졌다.
-      await _doc(me).update({
-        'friends': FieldValue.arrayUnion([friend])
-      });
-      return const Success(null);
-    } on FirebaseException catch (e) {
-      return Failed(ServerFailure('친구를 추가하지 못했습니다.', code: e.code));
-    } catch (e) {
-      return Failed(UnknownFailure('친구를 추가하지 못했습니다.', e));
     }
   }
 }

@@ -7,7 +7,7 @@ import 'package:music_is_life/domain/repositories/friends_repository.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 
-/// 내 친구·팔로우 관계와 친구 찾기 상태
+/// 내 팔로우 관계(서로 팔로우하면 친구)와 친구 찾기 상태
 class FriendsController extends GetxController {
   FriendsController(this._friendsRepository, this._profileRepository,
       {required this.uid});
@@ -21,6 +21,7 @@ class FriendsController extends GetxController {
   final relations = FriendRelations.empty.obs;
 
   /// 화면에 보여줄 프로필 목록 (relations가 바뀌면 다시 불러온다)
+  /// 서로 팔로우하는 친구 (채팅방 초대 대상)
   final friendProfiles = <UserProfile>[].obs;
   final followerProfiles = <UserProfile>[].obs;
   final followingProfiles = <UserProfile>[].obs;
@@ -60,23 +61,35 @@ class FriendsController extends GetxController {
 
   bool isFollowing(String target) => relations.value.isFollowing(target);
 
+  /// [target]과 나의 관계를 팔로우 버튼에 쓸 말로: 친구 · 팔로잉 · 맞팔로우 · 팔로우
+  String followLabelOf(String target) {
+    final r = relations.value;
+    return switch ((r.isFollowing(target), r.isFollowedBy(target))) {
+      (true, true) => '친구',
+      (true, false) => '팔로잉',
+      (false, true) => '맞팔로우',
+      (false, false) => '팔로우',
+    };
+  }
+
   Future<Result<void>> toggleFollow(String target) => isFollowing(target)
       ? _friendsRepository.unfollow(me: uid, target: target)
       : _friendsRepository.follow(me: uid, target: target);
 
-  Future<Result<void>> addFriend(String friend) =>
-      _friendsRepository.addFriend(me: uid, friend: friend);
-
-  /// 친구 추천: 나와 이미 친구인 사용자를 뺀 모든 사용자
+  /// 친구 추천: 내가 이미 팔로우하는 사용자를 뺀 모든 사용자 (나를 팔로우하는 사람이 앞에)
   Future<void> loadRecommendations() async {
     final result = await _profileRepository.fetchAllProfiles();
     if (result case Success(:final value)) {
       _allProfiles
         ..clear()
         ..addAll(value);
-      recommendations.assignAll(
-        value.where((p) => p.uid != uid && !relations.value.isFriend(p.uid)),
-      );
+      final r = relations.value;
+      final candidates =
+          value.where((p) => p.uid != uid && !r.isFollowing(p.uid)).toList();
+      recommendations.assignAll([
+        ...candidates.where((p) => r.isFollowedBy(p.uid)),
+        ...candidates.where((p) => !r.isFollowedBy(p.uid)),
+      ]);
     }
   }
 

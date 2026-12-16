@@ -147,10 +147,11 @@ class _MyScreenState extends State<MyScreen> {
     final recordVolume = currentRecordVolume(mine, now);
     final volumes = discographyOf(mine);
     final track = profile.track;
-    // 다른 사람의 레코드는 공개 범위를 따른다. (내가 그 사람의 팔로워인지는 그 사람의 팔로워 목록으로 본다)
+    // 다른 사람의 레코드는 공개 범위를 따른다. (나와의 관계는 그 사람의 팔로워·팔로잉 목록으로 본다)
     final hidden = !isMine &&
         !profile.recordVisibleTo(_contents.uid,
-            following: relations.followers.contains(_contents.uid));
+            following: relations.isFollowedBy(_contents.uid),
+            followedBack: relations.isFollowing(_contents.uid));
 
     // 뒤로 가기·설정 버튼은 스크롤해도 위에 남는다. 제목은 두지 않는다. (앨범 위 이름이 대신한다)
     // 맨 위에서는 앨범 위에 투명하게 겹치고, 앨범을 지나면 밝은 바탕과 그림자가 생긴다.
@@ -172,8 +173,8 @@ class _MyScreenState extends State<MyScreen> {
                         ? RecordHiddenNotice(
                             visibility: profile.recordVisibility,
                             userName: profile.userName,
-                            follow: profile.recordVisibility ==
-                                    RecordVisibility.followers
+                            follow: profile.recordVisibility !=
+                                    RecordVisibility.onlyMe
                                 ? FollowButton(uid: profile.uid, onImage: true)
                                 : null,
                           )
