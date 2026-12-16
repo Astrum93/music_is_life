@@ -19,9 +19,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('설정'), findsOneWidget);
     expect(find.text('계정'), findsOneWidget);
-    // 아직 기능이 없는 자리는 "준비 중"으로 표시한다.
     expect(find.text('닉네임 변경'), findsOneWidget);
-    expect(find.text('준비 중'), findsWidgets);
+    // 기능이 없는 푸시 알림 자리는 출시 전까지 숨긴다.
+    expect(find.text('푸시 알림'), findsNothing);
+    expect(find.text('준비 중'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('회원 탈퇴'), 200);
     expect(find.text('로그아웃'), findsOneWidget);
@@ -30,8 +31,7 @@ void main() {
         greaterThan(tester.getTopLeft(find.text('앱 버전')).dy));
   });
 
-  testWidgets('Spotify 연결 관리는 없고, 오픈소스 라이선스를 누르면 라이선스 화면이 열린다',
-      (tester) async {
+  testWidgets('Spotify 연결 관리는 없고, 오픈소스 라이선스를 누르면 라이선스 화면이 열린다', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
 
     expect(find.text('Spotify 연결 관리'), findsNothing);
