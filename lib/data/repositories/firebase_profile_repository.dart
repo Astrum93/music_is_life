@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/data/models/user_profile_mapper.dart';
@@ -14,10 +15,12 @@ class FirebaseProfileRepository implements ProfileRepository {
       _firestore.collection('users').doc(uid);
 
   @override
-  Stream<UserProfile?> watchProfile(String uid) => _doc(uid).snapshots().map(
-        (snap) =>
-            snap.exists ? userProfileFromFirestore(uid, snap.data()!) : null,
-      );
+  Stream<UserProfile?> watchProfile(String uid) =>
+      _doc(uid).snapshots().logErrors('users 프로필').map(
+            (snap) => snap.exists
+                ? userProfileFromFirestore(uid, snap.data()!)
+                : null,
+          );
 
   @override
   Future<Result<List<UserProfile>>> fetchProfiles(List<String> uids) async {

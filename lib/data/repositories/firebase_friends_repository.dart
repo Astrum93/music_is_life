@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
@@ -14,7 +15,7 @@ class FirebaseFriendsRepository implements FriendsRepository {
 
   @override
   Stream<FriendRelations> watchRelations(String uid) =>
-      _doc(uid).snapshots().map((snap) {
+      _doc(uid).snapshots().logErrors('friendLists').map((snap) {
         final data = snap.data();
         if (data == null) return FriendRelations.empty;
         List<String> list(String key) => data[key] is List

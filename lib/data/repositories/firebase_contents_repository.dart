@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/domain/models/record_progress.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
@@ -62,7 +63,11 @@ class FirebaseContentsRepository implements ContentsRepository {
     final queries = _queries(authorUids);
     if (queries.isEmpty) return Stream.value(const []);
     if (queries.length == 1) {
-      return queries.first.limit(limit).snapshots().map(_toContents);
+      return queries.first
+          .limit(limit)
+          .snapshots()
+          .logErrors('stories 최신 목록')
+          .map(_toContents);
     }
     // 팔로우가 30명을 넘으면 쿼리를 나눠 지켜보고, 모두 한 번씩 온 뒤부터 합쳐서 내보낸다.
     final latest = List<List<Content>?>.filled(queries.length, null);
@@ -74,6 +79,7 @@ class FirebaseContentsRepository implements ContentsRepository {
           subscriptions.add(queries[i]
               .limit(limit)
               .snapshots()
+              .logErrors('stories 최신 목록 (${i + 1}/${queries.length})')
               .map(_toContents)
               .listen((contents) {
             latest[i] = contents;
@@ -113,6 +119,7 @@ class FirebaseContentsRepository implements ContentsRepository {
       .orderBy(ContentFields.likeCount, descending: true)
       .limit(limit)
       .snapshots()
+      .logErrors('stories 울림 많은 순')
       .map(_toContents);
 
   @override
@@ -122,7 +129,7 @@ class FirebaseContentsRepository implements ContentsRepository {
         .where(ContentFields.authorUid, isEqualTo: authorUid)
         .orderBy(ContentFields.createdAt, descending: true);
     if (limit != null) query = query.limit(limit);
-    return query.snapshots().map(_toContents);
+    return query.snapshots().logErrors('stories 작성자별').map(_toContents);
   }
 
   @override

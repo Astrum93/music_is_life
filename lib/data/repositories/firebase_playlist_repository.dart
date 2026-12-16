@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:music_is_life/common/stream_logging.dart';
 import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/track.dart';
@@ -14,7 +15,7 @@ class FirebasePlaylistRepository implements PlaylistRepository {
 
   @override
   Stream<List<PlaylistEntry>> watch(String uid) =>
-      _playlist(uid).snapshots().map((snap) {
+      _playlist(uid).snapshots().logErrors('playlist').map((snap) {
         final entries = [
           for (final d in snap.docs) _entryFromFirestore(d.id, d.data()),
         ]..sort((a, b) => b.addedAt.compareTo(a.addedAt));
