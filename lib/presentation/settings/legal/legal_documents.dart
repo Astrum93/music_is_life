@@ -1,7 +1,9 @@
 /// 이용약관 · 개인정보처리방침 본문
 ///
 /// 앱 안 설정 > 정보에서 [LegalDocumentScreen]으로 보여 준다.
-/// 스토어에 넣을 공개 주소는 아직 정하지 않았다. (노션 할 일 참고)
+/// 같은 내용을 Firebase Hosting 공개 주소로도 올린다. (스토어 입력용)
+///   https://musicislife-naspace.web.app/privacy · /terms
+///   tool/legal/build_legal_pages.dart가 이 파일로 웹 페이지를 만들고, hosting 배포 때 자동으로 돈다.
 /// 연락처 메일을 바꾸면 [legalContactEmail]만 고치면 된다. (도메인을 사면 도메인 메일로 바꿀 수 있다)
 library;
 
