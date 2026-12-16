@@ -15,10 +15,9 @@ import 'package:music_is_life/presentation/settings/widgets/contact_sheet.dart';
 import 'package:music_is_life/presentation/settings/widgets/delete_account_screen.dart';
 import 'package:music_is_life/presentation/settings/widgets/legal_document_screen.dart';
 
-/// 설정: 계정 · 알림 · 개인정보 · 지원 · 정보
+/// 설정: 계정 · 개인정보 · 지원 · 정보 (알림은 기능을 만들 때까지 숨김)
 ///
 /// 홈 오른쪽 위와 내 레코드 제목 줄의 설정(⚙) 버튼으로 연다.
-/// 아직 기능이 없는 항목은 자리만 잡아 두었다. (누르면 "준비 중" 안내)
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -50,12 +49,13 @@ class SettingsScreen extends StatelessWidget {
                             _open(context, const ChangePasswordScreen()),
                       ),
                     ]),
-                    const _SectionLabel('알림'),
-                    const _Section(children: [
-                      _SettingsTile.soon(
-                          icon: Icons.notifications_none_rounded,
-                          label: '푸시 알림'),
-                    ]),
+                    // 푸시 알림 설정은 기능을 만들 때까지 숨긴다. (스토어 출시 전 "준비 중" 자리 정리)
+                    // const _SectionLabel('알림'),
+                    // const _Section(children: [
+                    //   _SettingsTile.soon(
+                    //       icon: Icons.notifications_none_rounded,
+                    //       label: '푸시 알림'),
+                    // ]),
                     const _SectionLabel('개인정보'),
                     _Section(children: [
                       _SettingsTile(
@@ -194,6 +194,8 @@ class _SettingsTile extends StatelessWidget {
   }) : comingSoon = false;
 
   /// 아직 기능이 없는 자리: 누르면 "준비 중" 안내만 띄운다.
+  /// 지금은 쓰는 곳이 없다. (푸시 알림 자리를 숨김, 다시 열 때 쓴다)
+  // ignore: unused_element
   const _SettingsTile.soon({required this.icon, required this.label})
       : onTap = null,
         trailing = null,
