@@ -116,7 +116,7 @@
 | 분야 | 사용 기술 |
 |---|---|
 | 앱 | Flutter 3.44 · Dart 3.12 · GetX |
-| 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging · Cloud Functions (Apple Music 토큰) |
+| 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging · Cloud Functions (Apple Music 토큰) · Hosting (약관 페이지) |
 | 음악 | Apple Music API (곡·아티스트 검색, 30초 미리 듣기) · just_audio · YouTube Music (전곡 듣기 연결) |
 | 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
 | 테스트 | flutter_test · fake_cloud_firestore |
@@ -143,7 +143,7 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
-| 2026-12-16 | 팔로우·친구 관계를 하나로: 서로 팔로우하면 친구 |
+| 2026-12-16 | 팔로우·친구 관계를 하나로, 약관 공개 주소 |
 | 2026-12-16 | 🚩 v2.4.0: Apple Music 검색과 30초 미리 듣기, 미니 플레이어 |
 | 2026-12-13 | 🚩 v2.3.0: 설정 화면, 차단·신고, 레코드 공개 범위 |
 | 2026-12-10 | 레코드 탭 개편, 음악 검색 API 한계 확인 |
