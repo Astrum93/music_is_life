@@ -9,7 +9,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart&logoColor=white)
-![Version](https://img.shields.io/badge/version-v2.3.0-6C47FF)
+![Version](https://img.shields.io/badge/version-v2.4.0-6C47FF)
 ![Platform](https://img.shields.io/badge/platform-Android%20·%20iOS-3FB950)
 ![Firebase](https://img.shields.io/badge/backend-Firebase-F57C00?logo=firebase&logoColor=white)
 
@@ -53,6 +53,7 @@
 - **누르면 뒤집혀요**: 카드 앞면(SIDE A)은 이야기, 뒷면(SIDE B)은 그 이야기에 어울리는 노래예요.
 - **쌓이는 음악 레코드**: 한 해에 한 장씩, 한 곡씩 쌓인 기록이 인생 스펙트럼, 칭호, 디스코그래피로 보여요.
 - **앨범으로 보여 주는 나**: 프로필 사진도 인생곡이나 내 이야기의 앨범 중에서 골라요. 좋아하는 아티스트·장르·분위기·듣는 시간으로 취향을 남겨요.
+- **듣고 바로 남기기**: 곡을 누르면 Apple Music의 30초 미리 듣기가 아래 미니 플레이어로 흘러요. 다른 화면으로 옮겨 가도 계속 들리고, 전곡은 YouTube Music에서 이어 들어요.
 - **내 기록은 내가 정한 만큼만**: 레코드를 전체 공개·팔로워만·나만 보기 중에서 골라 보여 줘요. 불편한 사람은 차단하고, 이야기·채팅·사람을 신고할 수 있어요.
 
 ## 화면
@@ -87,7 +88,7 @@
   </tr>
 </table>
 
-<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·비밀번호 찾기·곡 고르기·채팅방 만들기·친구 찾기·친구 목록·YouTube에서 찾기 화면과, 설정(닉네임·비밀번호 변경, 레코드 공개 범위, 차단한 사용자, 문의하기, 이용약관·개인정보처리방침, 회원 탈퇴)이 있어요.</sub>
+<sub>* 화면 이미지는 실제 앱 화면을 예시 데이터로 그린 것이에요. 이 밖에 회원가입·비밀번호 찾기·곡 고르기·채팅방 만들기·친구 찾기·친구 목록 화면, 미리 듣기 미니 플레이어와, 설정(닉네임·비밀번호 변경, 레코드 공개 범위, 차단한 사용자, 문의하기, 이용약관·개인정보처리방침, 회원 탈퇴)이 있어요.</sub>
 
 ## 기록이 쌓이면
 
@@ -114,8 +115,8 @@
 | 분야 | 사용 기술 |
 |---|---|
 | 앱 | Flutter 3.44 · Dart 3.12 · GetX |
-| 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging |
-| 음악 | Spotify Web API (PKCE 로그인, 곡 검색) · Deezer API (아티스트 검색·사진) · YouTube 영상 재생 |
+| 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging · Cloud Functions (Apple Music 토큰) |
+| 음악 | Apple Music API (곡·아티스트 검색, 30초 미리 듣기) · just_audio · YouTube Music (전곡 듣기 연결) |
 | 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
 | 테스트 | flutter_test · fake_cloud_firestore |
 
@@ -127,7 +128,7 @@ lib/
 ├── config/         # 전역 의존성 등록
 ├── routing/        # 라우트·로그인 미들웨어
 ├── domain/         # Entity, Repository 인터페이스
-├── data/           # Repository 구현 (Firebase·Spotify·Deezer·YouTube), 매퍼
+├── data/           # Repository 구현 (Firebase·Apple Music·미리 듣기 플레이어), 매퍼
 └── presentation/
     ├── core/       # 테마·디자인 토큰, 공용 컴포넌트, 공유 Controller
     └── auth/ · main/ · home/ · search/ · lounge/ · messenger/
@@ -141,11 +142,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-16 | 🚩 v2.4.0: Apple Music 검색과 30초 미리 듣기, 미니 플레이어 |
 | 2026-12-13 | 🚩 v2.3.0: 설정 화면, 차단·신고, 레코드 공개 범위 |
 | 2026-12-10 | 레코드 탭 개편, 음악 검색 API 한계 확인 |
 | 2026-12-09 | 아티스트 검색을 Deezer로, 취향 저장 확인 |
 | 2026-12-08 | 프로필 사진은 앨범으로만, 나의 취향 추가 |
-| 2026-12-07 | 프로필 수정 전체 화면, README 이미지를 3배로·별도 브랜치로 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->

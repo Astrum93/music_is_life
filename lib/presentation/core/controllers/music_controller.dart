@@ -186,7 +186,7 @@ class MusicController extends GetxController {
     }
   }
 
-  /// 미니 플레이어의 ×: 멈추고 미니 플레이어를 내린다.
+  /// 미니 플레이어를 밀어서 닫거나 로그아웃할 때: 멈추고 미니 플레이어를 내린다.
   Future<void> closePreview() async {
     _previewRequest++;
     nowPlaying.value = null;
