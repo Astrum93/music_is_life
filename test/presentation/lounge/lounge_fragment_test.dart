@@ -8,6 +8,7 @@ import 'package:music_is_life/domain/repositories/contents_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
@@ -192,6 +193,80 @@ void main() {
 
   testWidgets('세로가 짧은 화면에서도 카드가 넘치지 않는다', (tester) async {
     await _pumpLounge(tester, const Size(375, 560), all: all);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// 들어보기 줄의 아래 끝
+  double listenBottom(WidgetTester tester, String id) =>
+      tester.getRect(find.text('곡 $id — 가수 $id')).bottom;
+
+  testWidgets('미니 플레이어가 떠도 카드·앨범은 그대로이고, 버튼 줄만 그 위로 올라간다', (tester) async {
+    await _pumpLounge(tester, const Size(386, 700), all: all);
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byKey(const ValueKey('d3')));
+    final album = tester.getRect(find.byType(AlbumWithRecord).first);
+    final before = listenBottom(tester, 'd3');
+
+    await tester.pumpWidget(const MaterialApp(
+        home: MiniPlayerInset(height: 74, child: LoungeFragment())));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('d3'))), card);
+    expect(tester.getRect(find.byType(AlbumWithRecord).first), album);
+    expect(listenBottom(tester, 'd3'), lessThan(before));
+    expect(listenBottom(tester, 'd3'), lessThan(700 - 74));
+
+    await tester.pumpWidget(const MaterialApp(
+        home: MiniPlayerInset(height: 0, child: LoungeFragment())));
+    await tester.pumpAndSettle();
+    expect(listenBottom(tester, 'd3'), before);
+  });
+
+  for (final size in const [
+    Size(320, 500), // 작은 폰
+    Size(375, 560),
+    Size(466, 590), // iPhone Duo 바깥 화면에서 탭 바를 뺀 크기
+    Size(386, 740),
+    Size(669, 860), // iPhone Duo 펼친 화면
+  ]) {
+    testWidgets(
+        '미니 플레이어가 떠도 ${size.width.toInt()}x${size.height.toInt()}에서 카드가 넘치지 않는다',
+        (tester) async {
+      await _pumpLounge(tester, size, all: all);
+      for (final height in [74.0, 0.0]) {
+        await tester.pumpWidget(MaterialApp(
+            home: MiniPlayerInset(
+                height: height, child: const LoungeFragment())));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+          expect(tester.takeException(), isNull);
+        }
+        if (height > 0) {
+          expect(listenBottom(tester, 'd3'), lessThan(size.height - height));
+        }
+      }
+    });
+  }
+
+  testWidgets('미니 플레이어가 떴다 사라지거나 이야기를 빠르게 넘겨도 오른쪽 눈금이 넘치지 않는다', (tester) async {
+    // 눈금이 자리 전체를 채우는 개수(8개 이상)
+    final many = [for (var i = 20; i > 0; i--) _story('s$i', 'night_neon')];
+    await _pumpLounge(tester, const Size(390, 760), all: many);
+    for (final height in [74.0, 0.0, 74.0]) {
+      await tester.pumpWidget(MaterialApp(
+          home:
+              MiniPlayerInset(height: height, child: const LoungeFragment())));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    }
+    for (var i = 0; i < 4; i++) {
+      await tester.fling(
+          find.byType(PageView).hitTestable(), const Offset(0, -400), 3000);
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 

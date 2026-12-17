@@ -10,6 +10,7 @@ import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 링크를 여는 함수. 테스트에서 바꿔 끼운다.
@@ -384,10 +385,13 @@ class MiniPlayer extends StatelessWidget {
         child: Dismissible(
           key: ValueKey('v:$key'),
           direction: DismissDirection.vertical,
+          // 다 밀린 뒤 빈자리를 0.3초 동안 남기는 기본 동작을 끄고 바로 닫는다.
+          resizeDuration: null,
           onDismissed: (_) => music.closePreview(),
           child: Dismissible(
             key: ValueKey('h:$key'),
             direction: DismissDirection.horizontal,
+            resizeDuration: null,
             onDismissed: (_) => music.closePreview(),
             child: card,
           ),
@@ -399,32 +403,30 @@ class MiniPlayer extends StatelessWidget {
 
 /// 앱 전체 화면 위에 미니 플레이어를 띄운다. (GetMaterialApp.builder에서 Navigator를 감싼다)
 ///
-/// - 하단 탭이 있는 홈(/home)에서는 탭 바 바로 위, 다른 화면에서는 맨 아래에 뜬다.
+/// - 맨 위 화면에 하단 탭 바가 있으면 탭 바 바로 위, 없으면 화면 맨 아래에 뜬다.
 /// - 바텀시트·대화상자가 열려 있으면 가리지 않도록 숨긴다.
 /// - 맨 아래에 뜰 때는 화면 아래 여백(MediaQuery)을 늘려 마지막 내용이 가려지지 않게 한다.
 class NowPlayingOverlay extends StatelessWidget {
   const NowPlayingOverlay({
     super.key,
     required this.child,
-    required this.homeRouteName,
   });
 
   final Widget child;
-  final String homeRouteName;
 
-  /// 하단 탭 바 높이 (AppTabBar의 SizedBox 높이 + 위 테두리)
-  static const tabBarHeight = 61.0;
   static const _height = 66.0;
   static const _gap = 8.0;
 
-  /// 하단 탭 화면에서 미니 플레이어가 차지하는 높이. 탭 목록의 마지막 내용이 가려지지 않게 이만큼 비운다.
+  /// 하단 탭 화면에서 미니 플레이어가 덮는 높이 (탭 바 위 간격 포함)
   static const tabReservedHeight = _height + _gap;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Route<Object?>?>(
-      valueListenable: NowPlayingRouteObserver.instance.top,
-      builder: (context, route, _) {
+    final top = NowPlayingRouteObserver.instance.top;
+    return ListenableBuilder(
+      listenable: Listenable.merge([top, AppTabBar.route]),
+      builder: (context, _) {
+        final route = top.value;
         final music = Get.isRegistered<MusicController>()
             ? Get.find<MusicController>()
             : null;
@@ -437,9 +439,9 @@ class NowPlayingOverlay extends StatelessWidget {
   Widget _layout(
       BuildContext context, NowPlayingTrack? track, Route<Object?>? route) {
     final media = MediaQuery.of(context);
-    final onHome = route?.settings.name == homeRouteName;
+    final hasTabBar = route != null && route == AppTabBar.route.value;
     final visible = track != null && route is! PopupRoute;
-    final extra = visible && !onHome ? _height + _gap * 2 : 0.0;
+    final extra = visible && !hasTabBar ? _height + _gap * 2 : 0.0;
     return Stack(
       children: [
         MediaQuery(
@@ -455,7 +457,9 @@ class NowPlayingOverlay extends StatelessWidget {
           Positioned(
             left: AppSpacing.m,
             right: AppSpacing.m,
-            bottom: media.padding.bottom + _gap + (onHome ? tabBarHeight : 0),
+            bottom: media.padding.bottom +
+                _gap +
+                (hasTabBar ? AppTabBar.height : 0),
             height: _height,
             // Navigator 바깥이라 툴팁·잉크가 쓸 Overlay를 따로 둔다.
             child: Overlay(
@@ -479,6 +483,29 @@ class NowPlayingOverlay extends StatelessWidget {
   }
 }
 
+/// 하단 탭 화면에서 미니 플레이어에 가려지는 아래쪽 높이. 안 떠 있으면 0.
+///
+/// 탭 화면을 이만큼 자르지 않고, 목록이 맨 끝에 이만큼 여백을 더한다. (라운지는 카드의 버튼 줄만 올린다)
+/// 그래야 미니 플레이어 뒤로 내용이 이어져 보이고, 밀어서 닫을 때 빈 바탕이 드러나지 않는다.
+/// 새 화면으로 열렸을 때(탭 밖)는 [NowPlayingOverlay]가 늘린 MediaQuery 여백을 쓰므로 0이다.
+class MiniPlayerInset extends InheritedWidget {
+  const MiniPlayerInset({
+    super.key,
+    required this.height,
+    required super.child,
+  });
+
+  final double height;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MiniPlayerInset>()?.height ??
+      0;
+
+  @override
+  bool updateShouldNotify(MiniPlayerInset oldWidget) =>
+      height != oldWidget.height;
+}
+
 /// 맨 위 화면(라우트)을 알려 준다. 미니 플레이어 자리를 정하는 데 쓴다.
 class NowPlayingRouteObserver extends NavigatorObserver {
   NowPlayingRouteObserver._();
@@ -486,6 +513,12 @@ class NowPlayingRouteObserver extends NavigatorObserver {
   static final instance = NowPlayingRouteObserver._();
 
   final top = ValueNotifier<Route<Object?>?>(null);
+
+  /// 지금 맨 위 화면. [top]은 다음 프레임에야 바뀌므로 비교는 이 값으로 한다.
+  ///
+  /// 로그인하면 홈을 올린 직후 같은 프레임에 로그인 화면을 치우는데, 아직 안 바뀐 [top]과
+  /// 비교하면 맨 위가 치워진 줄 알고 홈 대신 그 아래 화면을 맨 위로 잘못 기억한다.
+  Route<Object?>? _current;
 
   @override
   void didPush(Route<Object?> route, Route<Object?>? previousRoute) =>
@@ -497,17 +530,19 @@ class NowPlayingRouteObserver extends NavigatorObserver {
 
   @override
   void didRemove(Route<Object?> route, Route<Object?>? previousRoute) {
-    if (top.value == route) _set(previousRoute);
+    if (_current == route) _set(previousRoute);
   }
 
   @override
   void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
-    if (top.value == oldRoute) _set(newRoute);
+    if (_current == oldRoute) _set(newRoute);
   }
 
   // 화면 전환 도중(build 중)에 불릴 수 있어 다음 프레임에 바꾼다.
-  void _set(Route<Object?>? route) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) => top.value = route);
+  void _set(Route<Object?>? route) {
+    _current = route;
+    WidgetsBinding.instance.addPostFrameCallback((_) => top.value = _current);
+  }
 }
 
 class _PlayableArt extends StatelessWidget {

@@ -9,6 +9,7 @@ import 'package:music_is_life/domain/repositories/music_repositories.dart';
 import 'package:music_is_life/domain/repositories/profile_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
+import 'package:music_is_life/presentation/main/widgets/app_tab_bar.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 
 class _FakeMusic
@@ -250,8 +251,7 @@ void main() {
       theme: AppTheme.light,
       navigatorKey: Get.key, // GetMaterialApp처럼
       navigatorObservers: [NowPlayingRouteObserver.instance],
-      builder: (context, child) =>
-          NowPlayingOverlay(homeRouteName: '/home', child: child!),
+      builder: (context, child) => NowPlayingOverlay(child: child!),
       home: const Scaffold(body: Text('본문')),
     ));
     await music.playPreview(_bam);
@@ -265,6 +265,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NowPlayingSheet), findsOneWidget);
     expect(find.byType(MiniPlayer), findsNothing);
+  });
+
+  testWidgets('화면 이름과 상관없이 탭 바가 있으면 그 위, 새 화면을 열면 맨 아래, 돌아오면 다시 탭 바 위',
+      (tester) async {
+    final (music, _) = _register();
+    await tester.pumpWidget(GetMaterialApp(
+      theme: AppTheme.light,
+      navigatorObservers: [NowPlayingRouteObserver.instance],
+      builder: (context, child) => NowPlayingOverlay(child: child!),
+      home: Scaffold(
+        body: const Text('탭 화면'),
+        bottomNavigationBar: AppTabBar(currentIndex: 0, onTap: (_) {}),
+      ),
+    ));
+    await music.playPreview(_bam);
+    await tester.pumpAndSettle();
+    double bottom() => tester.getBottomLeft(find.byType(MiniPlayer)).dy;
+    final screen = tester.getSize(find.byType(GetMaterialApp)).height;
+    final tabTop = screen - AppTabBar.height;
+    expect(bottom(), tabTop - 8);
+
+    unawaited(Get.to<void>(() => const Scaffold(body: Text('상세'))));
+    await tester.pumpAndSettle();
+    expect(bottom(), screen - 8);
+
+    Get.back<void>();
+    await tester.pumpAndSettle();
+    expect(bottom(), tabTop - 8);
+  });
+
+  testWidgets('밀어서 닫으면 빈자리를 남기지 않고 밀리자마자 사라진다', (tester) async {
+    final (music, _) = _register();
+    await _pumpApp(tester, MiniPlayer(onOpen: () {}));
+    await music.playPreview(_bam);
+    await tester.pump();
+
+    await tester.fling(find.text('밤양갱'), const Offset(0, 300), 2000);
+    await tester.pump();
+    // 미는 움직임(0.2초)만 지나면 닫혀 있어야 한다.
+    await tester.pump(const Duration(milliseconds: 210));
+    expect(music.nowPlaying.value, isNull);
+  });
+
+  testWidgets('로그인하고 홈으로 가도(이전 화면을 모두 치움) 하단 탭 바 바로 위에 뜬다', (tester) async {
+    final (music, _) = _register();
+    Widget page(String text) => Scaffold(
+          body: Text(text),
+          bottomNavigationBar: AppTabBar(currentIndex: 0, onTap: (_) {}),
+        );
+    await tester.pumpWidget(GetMaterialApp(
+      theme: AppTheme.light,
+      initialRoute: '/welcome',
+      getPages: [
+        GetPage(name: '/welcome', page: () => page('시작')),
+        GetPage(name: '/login', page: () => page('로그인')),
+        GetPage(name: '/home', page: () => page('홈 화면')),
+      ],
+      navigatorObservers: [NowPlayingRouteObserver.instance],
+      builder: (context, child) => NowPlayingOverlay(child: child!),
+    ));
+    unawaited(Get.toNamed<void>('/login'));
+    await tester.pumpAndSettle();
+    unawaited(Get.offAllNamed<void>('/home'));
+    await tester.pumpAndSettle();
+    await music.playPreview(_bam);
+    await tester.pumpAndSettle();
+
+    expect(find.text('홈 화면'), findsOneWidget);
+    // 실제 탭 바 바로 위에 8만큼 띄운다.
+    expect(tester.getBottomLeft(find.byType(MiniPlayer)).dy,
+        tester.getTopLeft(find.byType(AppTabBar)).dy - 8);
   });
 
   for (final (name, offset) in [

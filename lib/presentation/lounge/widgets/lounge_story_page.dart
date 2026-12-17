@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -21,10 +22,14 @@ class LoungeStoryPage extends StatelessWidget {
     super.key,
     required this.content,
     required this.now,
+    this.coveredBottom = 0,
   });
 
   final Content content;
   final DateTime now;
+
+  /// 카드 아래쪽이 미니 플레이어에 가려지는 높이. 울림·들어보기 줄을 그 위로 올린다.
+  final double coveredBottom;
 
   ContentsController get _contents => Get.find<ContentsController>();
 
@@ -72,109 +77,134 @@ class LoungeStoryPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // 작성자 줄·제목·본문·B면 듣기·반응 줄이 쓰는 높이를 빼고 남는 만큼
-                // 앨범을 키운다. 세로가 짧은 화면에서도 카드가 넘치지 않게 하기 위해서다.
-                // 본문은 실제 줄 수(최대 [_bodyMaxLines])만큼만 자리를 잡아서, 짧은 글은 앨범이 줄지 않는다.
-                // 본문이 잘릴 때 "더보기" 한 줄(20)도 들어갈 수 있게 남겨 둔다.
-                final bodyStyle = t.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.88),
-                );
-                final bodyHeight = _bodyHeight(
-                    context, content.body, bodyStyle, constraints.maxWidth);
-                final reserved = _reservedWithoutBody + bodyHeight;
-                final albumSize = (constraints.maxHeight - reserved)
-                    .clamp(96.0, 236.0)
-                    .floorToDouble();
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    StreamBuilder<UserProfile?>(
-                      stream: _contents.watchAuthor(content.authorUid),
-                      builder: (context, snapshot) => AuthorHeader(
-                        name: content.authorName,
-                        avatar:
-                            networkImageOrNull(snapshot.data?.avatarTrack?.imageUrl),
-                        storyIndex: storyIndexOf(content),
-                        dayCount: snapshot.data.dayCount(now),
-                        // 칭호는 이름 옆 배지 대신 앨범 옆 레코드판으로 보여 준다.
-                        onImage: true,
-                        trailing: isMine
-                            ? null
-                            : FollowButton(
-                                uid: content.authorUid, onImage: true),
-                        // 프로필 사진·이름을 누르면 미니 프로필 시트를 연다.
-                        onTap: snapshot.data == null
-                            ? null
-                            : () => showMiniProfile(context, snapshot.data!),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.l),
-                    StreamBuilder<UserProfile?>(
-                      stream: _contents.watchAuthor(content.authorUid),
-                      builder: (context, snapshot) => AlbumWithRecord(
-                        cover: cover,
-                        size: albumSize,
-                        title: snapshot.data.recordTitle(now),
-                        semanticLabel: '${track.name} 앨범 커버',
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      content.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.headlineSmall?.copyWith(color: Colors.white),
-                    ),
-                    const SizedBox(height: AppSpacing.s),
-                    Text(
-                      content.body,
-                      maxLines: _bodyMaxLines,
-                      overflow: TextOverflow.ellipsis,
-                      style: bodyStyle,
-                    ),
-                    // 본문이 잘릴 때만 원문 전체가 있는 게시물 상세로 가는 "더보기"를 띄운다.
-                    if (textExceedsLines(
-                      context,
-                      text: content.body,
-                      style: bodyStyle,
-                      maxLines: _bodyMaxLines,
-                      maxWidth: constraints.maxWidth,
-                    ))
-                      ReadMoreButton(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ContentDetailScreen(content: content),
-                          ),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, _paddingBottom),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                  end: coveredBottom == 0
+                      ? 0
+                      : max(0, coveredBottom - _paddingBottom + AppSpacing.s)),
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              builder: (context, lift, _) => LayoutBuilder(
+                builder: (context, constraints) {
+                  // 작성자 줄·제목·본문·B면 듣기·반응 줄이 쓰는 높이를 빼고 남는 만큼
+                  // 앨범을 키운다. 세로가 짧은 화면에서도 카드가 넘치지 않게 하기 위해서다.
+                  // 본문은 실제 줄 수(최대 [_bodyMaxLines])만큼만 자리를 잡아서, 짧은 글은 앨범이 줄지 않는다.
+                  // 본문이 잘릴 때 "더보기" 한 줄(20)도 들어갈 수 있게 남겨 둔다.
+                  final bodyStyle = t.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  );
+                  final bodyHeight = _bodyHeight(
+                      context, content.body, bodyStyle, constraints.maxWidth);
+                  final reserved = _reservedWithoutBody + bodyHeight;
+                  final fullSize = (constraints.maxHeight - reserved)
+                      .clamp(96.0, 236.0)
+                      .floorToDouble();
+                  final hasMore = textExceedsLines(
+                    context,
+                    text: content.body,
+                    style: bodyStyle,
+                    maxLines: _bodyMaxLines,
+                    maxWidth: constraints.maxWidth,
+                  );
+                  // 버튼 줄을 올릴 때는 제목 둘째 줄·"더보기"처럼 비어 있는 자리부터 쓴다.
+                  // 그래도 모자랄 때(글이 길거나 세로가 짧은 폰)만 앨범을 줄인다.
+                  final titleStyle =
+                      t.headlineSmall?.copyWith(color: Colors.white);
+                  final spare = (hasMore ? 0.0 : _readMoreHeight) +
+                      _textHeight(context, '가\n가', titleStyle,
+                          constraints.maxWidth, 2) -
+                      _textHeight(context, content.title, titleStyle,
+                          constraints.maxWidth, 2);
+                  final albumSize = lift == 0
+                      ? fullSize
+                      : min(
+                          fullSize,
+                          max(64.0,
+                              constraints.maxHeight - reserved + spare - lift));
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StreamBuilder<UserProfile?>(
+                        stream: _contents.watchAuthor(content.authorUid),
+                        builder: (context, snapshot) => AuthorHeader(
+                          name: content.authorName,
+                          avatar: networkImageOrNull(
+                              snapshot.data?.avatarTrack?.imageUrl),
+                          storyIndex: storyIndexOf(content),
+                          dayCount: snapshot.data.dayCount(now),
+                          // 칭호는 이름 옆 배지 대신 앨범 옆 레코드판으로 보여 준다.
+                          onImage: true,
+                          trailing: isMine
+                              ? null
+                              : FollowButton(
+                                  uid: content.authorUid, onImage: true),
+                          // 프로필 사진·이름을 누르면 미니 프로필 시트를 연다.
+                          onTap: snapshot.data == null
+                              ? null
+                              : () => showMiniProfile(context, snapshot.data!),
                         ),
                       ),
-                    const Spacer(),
-                    // 울림(왼쪽) · 해시태그(오른쪽)를 듣기 줄 위에 둔다.
-                    ReactionBar(
-                      hashTags: content.hashTags,
-                      resonanceCount: content.likeCount,
-                      resonated: _contents.isLikedByMe(content),
-                      onResonance: () => _toggleResonance(context),
-                      onImage: true,
-                      resonanceFirst: true,
-                    ),
-                    const SizedBox(height: AppSpacing.s),
-                    _ListenBar(
-                      trackName: track.name,
-                      artistName: track.artistsName,
-                      onTap: () => playTrackPreview(
-                        context,
-                        title: track.name,
-                        artist: track.artistsName,
-                        cover: cover,
+                      const SizedBox(height: AppSpacing.l),
+                      StreamBuilder<UserProfile?>(
+                        stream: _contents.watchAuthor(content.authorUid),
+                        builder: (context, snapshot) => AlbumWithRecord(
+                          cover: cover,
+                          size: albumSize,
+                          title: snapshot.data.recordTitle(now),
+                          semanticLabel: '${track.name} 앨범 커버',
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: 18),
+                      Text(
+                        content.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
+                      const SizedBox(height: AppSpacing.s),
+                      Text(
+                        content.body,
+                        maxLines: _bodyMaxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: bodyStyle,
+                      ),
+                      // 본문이 잘릴 때만 원문 전체가 있는 게시물 상세로 가는 "더보기"를 띄운다.
+                      if (hasMore)
+                        ReadMoreButton(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ContentDetailScreen(content: content),
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      // 울림(왼쪽) · 해시태그(오른쪽)를 듣기 줄 위에 둔다.
+                      ReactionBar(
+                        hashTags: content.hashTags,
+                        resonanceCount: content.likeCount,
+                        resonated: _contents.isLikedByMe(content),
+                        onResonance: () => _toggleResonance(context),
+                        onImage: true,
+                        resonanceFirst: true,
+                      ),
+                      const SizedBox(height: AppSpacing.s),
+                      _ListenBar(
+                        trackName: track.name,
+                        artistName: track.artistsName,
+                        onTap: () => playTrackPreview(
+                          context,
+                          title: track.name,
+                          artist: track.artistsName,
+                          cover: cover,
+                        ),
+                      ),
+                      SizedBox(height: lift),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -374,13 +404,24 @@ const _bodyMaxLines = 5;
 /// (작성자 줄·간격·제목 두 줄·B면 듣기·반응 줄·"더보기" 한 줄)
 const _reservedWithoutBody = 272.0;
 
+/// [_reservedWithoutBody]에 든 "더보기" 한 줄
+const _readMoreHeight = 20.0;
+
+/// 카드 안쪽 아래 여백
+const _paddingBottom = 12.0;
+
 /// 본문이 카드에서 실제로 차지하는 높이 (최대 [_bodyMaxLines]줄)
 double _bodyHeight(
     BuildContext context, String body, TextStyle? style, double maxWidth) {
   if (body.trim().isEmpty) return 0;
+  return _textHeight(context, body, style, maxWidth, _bodyMaxLines);
+}
+
+double _textHeight(BuildContext context, String text, TextStyle? style,
+    double maxWidth, int maxLines) {
   final painter = TextPainter(
-    text: TextSpan(text: body, style: style),
-    maxLines: _bodyMaxLines,
+    text: TextSpan(text: text, style: style),
+    maxLines: maxLines,
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout(maxWidth: maxWidth);

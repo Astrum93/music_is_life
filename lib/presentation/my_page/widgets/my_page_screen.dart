@@ -247,6 +247,8 @@ class _MyScreenState extends State<MyScreen> {
                 ],
               ] else
                 const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              SliverToBoxAdapter(
+                  child: SizedBox(height: MiniPlayerInset.of(context))),
             ],
           ),
         ),
