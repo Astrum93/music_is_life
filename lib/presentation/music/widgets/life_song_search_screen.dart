@@ -20,7 +20,7 @@ class LifeSongSearchScreen extends StatelessWidget {
 
     return TrackSearchPage(
       title: '인생곡 고르기',
-      resultNote: '고른 곡의 앨범이 프로필 사진이 돼요',
+      resultNote: '고른 곡의 앨범이 인생곡 사진이 돼요.',
       onTapTrack: pick,
       trailingOf: (track) =>
           SmallPillButton(label: '고르기', onPressed: () => pick(track)),

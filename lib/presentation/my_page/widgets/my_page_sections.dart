@@ -1193,7 +1193,7 @@ class RecordHiddenNotice extends StatelessWidget {
               RecordVisibility.friends =>
                 '$userName님과 서로 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
               RecordVisibility.onlyMe =>
-                '$userName님이 레코드를 혼자 보고 있어요.\n피드에 올린 이야기는 볼 수 있어요.',
+                '$userName님이 레코드를 혼자 보고 있어요.\n홈과 라운지에 보이는 이야기는 볼 수 있어요.',
               _ => '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
             },
             textAlign: TextAlign.center,

@@ -140,7 +140,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               style: t.headlineMedium
                                   ?.copyWith(fontSize: 26, height: 1.32)),
                           const SizedBox(height: AppSpacing.s),
-                          Text('바꾼 뒤에는 다른 기기에서 다시 로그인해야 해요.',
+                          Text('지금 이 기기는 로그인이 그대로 유지돼요.',
                               style: t.bodyMedium
                                   ?.copyWith(color: c.textSecondary)),
                           const SizedBox(height: AppSpacing.xl),

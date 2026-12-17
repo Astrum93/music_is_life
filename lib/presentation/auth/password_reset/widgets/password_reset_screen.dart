@@ -18,8 +18,8 @@ class PasswordResetScreen extends StatefulWidget {
   /// 보낸 뒤 보여 주는 안내
   static const guide = [
     '메일의 링크를 눌러 새 비밀번호를 정해 주세요.',
-    '메일이 안 보이면 스팸함도 확인해 주세요.',
-    '새 비밀번호로 다시 로그인하면 돼요.',
+    '메일이 안 오면 스팸함과 가입한 메일 주소가 맞는지 확인해 주세요.',
+    '비밀번호를 바꾸면 다시 로그인해야 해요.',
   ];
 
   @override

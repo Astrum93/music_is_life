@@ -312,7 +312,7 @@ class _LifeSongDialog extends StatelessWidget {
             Text('인생곡으로 정할까요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
             const SizedBox(height: AppSpacing.s),
             Text(
-              '「${track.name}」 · ${track.artistsName}\n프로필과 미니 프로필에 이 곡의 앨범이 보여요.',
+              '「${track.name}」 · ${track.artistsName}\n고른 곡의 앨범이 인생곡 사진이 돼요.',
               textAlign: TextAlign.center,
               style:
                   t.bodyMedium?.copyWith(fontSize: 14, color: c.textSecondary),

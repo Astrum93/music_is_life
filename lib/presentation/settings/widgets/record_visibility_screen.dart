@@ -17,7 +17,7 @@ class RecordVisibilityScreen extends StatefulWidget {
   static const hidden = ['인생 스펙트럼', '디스코그래피 (N집)', '타임라인 달력'];
   static const shown = [
     '이름 · 프로필 앨범 · 인생곡 · 소개',
-    '피드와 라운지에 올린 이야기 하나하나',
+    '홈과 라운지에 보이는 이야기',
   ];
 
   @override
