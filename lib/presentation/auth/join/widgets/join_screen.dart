@@ -8,6 +8,7 @@ import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/presentation/auth/join/controllers/join_controller.dart';
 import 'package:music_is_life/presentation/auth/widgets/auth_page.dart';
 import 'package:music_is_life/presentation/auth/widgets/name_field.dart';
+import 'package:music_is_life/presentation/auth/widgets/password_rule.dart';
 import 'package:music_is_life/presentation/auth/join/widgets/phone_number_formatter.dart';
 
 /// 회원가입: 이름 · 이메일 · 비밀번호(+재확인) · 휴대전화 · [가입하기] · 로그인으로 가기
@@ -22,6 +23,7 @@ class _JoinScreenState extends State<JoinScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameKey = GlobalKey<NameFieldState>();
   final _email = TextEditingController();
+  final _password = TextEditingController();
   var _obscure = true;
 
   // 가입하기를 눌렀을 때 이미 가입된 메일로 밝혀진 메일. 메일을 고치면 지운다.
@@ -60,6 +62,7 @@ class _JoinScreenState extends State<JoinScreen> {
   @override
   void dispose() {
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -127,15 +130,17 @@ class _JoinScreenState extends State<JoinScreen> {
                 gap,
                 const AuthFieldLabel('비밀번호'),
                 TextFormField(
+                  controller: _password,
                   obscureText: _obscure,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
                   validator: _controller.validatePassword,
                   // 재확인 검사가 지금 입력한 비밀번호와 비교하도록 입력할 때마다 넘긴다.
                   onChanged: (value) => _controller.password = value,
-                  decoration: InputDecoration(
-                      hintText: '6자리 이상', suffixIcon: visibility),
+                  decoration:
+                      InputDecoration(hintText: '비밀번호', suffixIcon: visibility),
                 ),
+                PasswordRuleHints(controller: _password),
                 const SizedBox(height: AppSpacing.s),
                 TextFormField(
                   obscureText: _obscure,

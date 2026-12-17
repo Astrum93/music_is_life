@@ -77,12 +77,12 @@ void main() {
       expect(result.isFailed, isTrue);
     });
 
-    test('검증: 메일에 @가 없거나 비밀번호가 6자 미만이면 에러 메시지', () {
+    test('검증: 메일에 @가 없거나 비밀번호가 비면 에러. 예전 짧은 비밀번호는 막지 않는다', () {
       final controller = LoginController(repository);
 
       expect(controller.validateEmail('abc'), isNotNull);
       expect(controller.validateEmail('a@b.com'), isNull);
-      expect(controller.validatePassword('12345'), isNotNull);
+      expect(controller.validatePassword(''), isNotNull);
       expect(controller.validatePassword('123456'), isNull);
     });
   });

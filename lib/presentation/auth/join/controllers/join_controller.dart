@@ -5,6 +5,7 @@ import 'package:music_is_life/domain/models/sign_up_params.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/domain/repositories/name_repository.dart';
 import 'package:music_is_life/presentation/auth/widgets/name_field.dart';
+import 'package:music_is_life/presentation/auth/widgets/password_rule.dart';
 
 class JoinController extends GetxController {
   JoinController(this._authRepository, this._nameRepository);
@@ -31,10 +32,8 @@ class JoinController extends GetxController {
     return null;
   }
 
-  String? validatePassword(String? value) {
-    if (value == null || value.length < 6) return '최소 6자리 이상을 입력해주세요.';
-    return null;
-  }
+  /// 비밀번호 검사 (규칙은 [PasswordRule])
+  String? validatePassword(String? value) => validateNewPassword(value);
 
   String? validatePasswordConfirm(String? value) {
     if (value == null || value.isEmpty) return '비밀번호를 한 번 더 입력해 주세요.';
