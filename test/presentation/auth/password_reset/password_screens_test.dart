@@ -107,8 +107,8 @@ void main() {
     testWidgets('새 비밀번호가 짧거나, 지금과 같거나, 확인과 다르면 바꾸지 않는다', (tester) async {
       await pump(tester, const ChangePasswordScreen());
 
-      await tester.enterText(field(0), 'old123');
-      await tester.enterText(field(1), 'old123');
+      await tester.enterText(field(0), 'oldpass123');
+      await tester.enterText(field(1), 'oldpass123');
       await tester.enterText(field(2), 'other1');
       await tester.tap(find.text('비밀번호 바꾸기'));
       await tester.pump();
@@ -119,7 +119,7 @@ void main() {
 
       await tester.enterText(field(1), '123');
       await tester.pump();
-      expect(find.text('최소 6자리 이상을 입력해주세요.'), findsOneWidget);
+      expect(find.text('비밀번호를 8자리 이상 입력해 주세요.'), findsOneWidget);
     });
 
     testWidgets('맞게 입력하면 바꾸고 이전 화면으로 돌아간다', (tester) async {
@@ -139,12 +139,12 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(field(0), 'old123');
-      await tester.enterText(field(1), 'new123');
-      await tester.enterText(field(2), 'new123');
+      await tester.enterText(field(1), 'newpass123');
+      await tester.enterText(field(2), 'newpass123');
       await tester.tap(find.text('비밀번호 바꾸기'));
       await tester.pumpAndSettle();
 
-      expect(repository.changed, (current: 'old123', next: 'new123'));
+      expect(repository.changed, (current: 'old123', next: 'newpass123'));
       expect(find.text('비밀번호를 바꿨어요.'), findsOneWidget);
       expect(find.byType(ChangePasswordScreen), findsNothing);
     });
@@ -155,8 +155,8 @@ void main() {
       await pump(tester, const ChangePasswordScreen());
 
       await tester.enterText(field(0), 'wrong1');
-      await tester.enterText(field(1), 'new123');
-      await tester.enterText(field(2), 'new123');
+      await tester.enterText(field(1), 'newpass123');
+      await tester.enterText(field(2), 'newpass123');
       await tester.tap(find.text('비밀번호 바꾸기'));
       await tester.pumpAndSettle();
 

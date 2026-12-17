@@ -59,13 +59,26 @@ void main() {
     final repository = await _pump(tester);
 
     await tester.enterText(_field(0), 'not-mail');
-    await tester.enterText(_field(1), '123');
     await tester.tap(find.text('로그인'));
     await tester.pump();
 
     expect(repository.lastSignIn, isNull);
     expect(find.text('올바른 메일을 입력해 주세요.'), findsOneWidget);
-    expect(find.text('최소 6자리 이상을 입력해주세요.'), findsOneWidget);
+    expect(find.text('비밀번호를 입력해 주세요.'), findsOneWidget);
+  });
+
+  testWidgets('새 비밀번호 규칙에 안 맞는 예전 비밀번호로도 로그인한다', (tester) async {
+    final repository = await _pump(tester);
+
+    await tester.enterText(_field(0), 'me@example.com');
+    await tester.enterText(_field(1), '123456');
+    await tester.tap(find.text('로그인'));
+    await tester.pump();
+
+    expect(
+        repository.lastSignIn, (email: 'me@example.com', password: '123456'));
+    repository.pending!.complete(const Success(AuthUser(uid: 'u1')));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('로그인 중에는 버튼이 로딩으로 바뀌고, 성공하면 홈으로 간다', (tester) async {

@@ -89,7 +89,7 @@ class _LogInScreenState extends State<LogInScreen> {
                 onSaved: (value) => _controller.password = value!,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  hintText: '6자리 이상',
+                  hintText: '비밀번호',
                   suffixIcon: PasswordVisibilityButton(
                     obscured: _obscure,
                     onPressed: () => setState(() => _obscure = !_obscure),

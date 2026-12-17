@@ -160,7 +160,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '채팅방 사진은 따로 없어요. 함께하는 친구의 인생곡 앨범이 보여요.',
+                              '채팅방 사진은 따로 없어요. 함께하는 친구의 프로필 앨범이 보여요.',
                               style:
                                   t.bodySmall?.copyWith(color: c.textTertiary),
                             ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/auth/widgets/auth_page.dart';
+import 'package:music_is_life/presentation/auth/widgets/password_rule.dart';
 import 'package:music_is_life/presentation/core/controllers/session_controller.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -39,7 +40,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       (v ?? '').isEmpty ? '현재 비밀번호를 입력해 주세요.' : null;
 
   String? _validateNext(String? v) {
-    if ((v ?? '').length < 6) return '최소 6자리 이상을 입력해주세요.';
+    final error = validateNewPassword(v);
+    if (error != null) return error;
     if (v == _current.text) return '지금 쓰는 비밀번호와 다르게 정해 주세요.';
     return null;
   }
@@ -140,7 +142,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               style: t.headlineMedium
                                   ?.copyWith(fontSize: 26, height: 1.32)),
                           const SizedBox(height: AppSpacing.s),
-                          Text('바꾼 뒤에는 다른 기기에서 다시 로그인해야 해요.',
+                          Text('지금 이 기기는 로그인이 그대로 유지돼요.',
                               style: t.bodyMedium
                                   ?.copyWith(color: c.textSecondary)),
                           const SizedBox(height: AppSpacing.xl),
@@ -158,7 +160,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           const SizedBox(height: AppSpacing.l),
                           _passwordField(
                             label: '새 비밀번호',
-                            hint: '6자리 이상',
+                            hint: '새로 쓸 비밀번호',
                             controller: _next,
                             focusNode: _nextFocus,
                             obscured: _obscureNext,
@@ -167,6 +169,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             validator: _validateNext,
                             onSubmitted: (_) => _confirmFocus.requestFocus(),
                           ),
+                          PasswordRuleHints(controller: _next),
                           const SizedBox(height: AppSpacing.l),
                           _passwordField(
                             label: '새 비밀번호 확인',

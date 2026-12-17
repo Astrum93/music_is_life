@@ -358,8 +358,9 @@ class FirebaseAuthRepository implements AuthRepository {
       'invalid-credential' =>
         AuthFailure('메일 또는 비밀번호가 올바르지 않습니다.', code: e.code),
       'email-already-in-use' => AuthFailure('이미 가입된 메일입니다.', code: e.code),
-      'weak-password' =>
-        AuthFailure('비밀번호가 너무 약합니다. 6자리 이상 입력해 주세요.', code: e.code),
+      'weak-password' || 'password-does-not-meet-requirements' => AuthFailure(
+          '비밀번호가 너무 약합니다. 영문 소문자와 숫자를 넣어 8자리 이상 입력해 주세요.',
+          code: e.code),
       'requires-recent-login' =>
         AuthFailure('보안을 위해 다시 로그인한 뒤 시도해 주세요.', code: e.code),
       'too-many-requests' =>

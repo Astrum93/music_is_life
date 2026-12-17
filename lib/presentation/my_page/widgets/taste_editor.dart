@@ -708,7 +708,7 @@ class _TimeTile extends StatelessWidget {
 ///
 /// 위: 고른 아티스트 가로 목록 (길게 눌러 끌면 순서 바꾸기, ⓧ로 빼기)
 /// 가운데: 아티스트 검색 (Apple Music)
-/// 아래: 검색하지 않을 때는 [내 이야기]·[내 플레이리스트]에 자주 나온 아티스트를 바로 고르게 보여 준다.
+/// 아래: 검색하지 않을 때는 [내 이야기]·[음악 컬렉션]에 자주 나온 아티스트를 바로 고르게 보여 준다.
 class _ArtistSheet extends StatefulWidget {
   const _ArtistSheet({required this.initial});
 
@@ -1029,7 +1029,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
               ),
               const SizedBox(width: 6),
               TasteChip(
-                label: '내 플레이리스트',
+                label: '음악 컬렉션',
                 small: true,
                 selected: _source == _Source.playlist,
                 onTap: () => setState(() => _source = _Source.playlist),
@@ -1094,7 +1094,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
           child: Text(
             _source == _Source.stories
                 ? '이야기를 남기면 그 곡의 아티스트가 여기 보여요'
-                : '플레이리스트에 곡을 담으면 그 아티스트가 여기 보여요',
+                : '음악 컬렉션에 곡을 담으면 그 아티스트가 여기 보여요',
             textAlign: TextAlign.center,
             style: t.bodyMedium?.copyWith(color: c.textTertiary),
           ),

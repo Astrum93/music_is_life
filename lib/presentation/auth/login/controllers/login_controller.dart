@@ -19,8 +19,9 @@ class LoginController extends GetxController {
     return null;
   }
 
+  /// 새 비밀번호 규칙은 검사하지 않는다. 예전 짧은 비밀번호로 가입한 사람도 로그인해야 한다.
   String? validatePassword(String? value) {
-    if (value == null || value.length < 6) return '최소 6자리 이상을 입력해주세요.';
+    if (value == null || value.isEmpty) return '비밀번호를 입력해 주세요.';
     return null;
   }
 

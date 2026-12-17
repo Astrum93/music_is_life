@@ -88,6 +88,16 @@ void main() {
     expect(find.text('비밀번호가 일치하지 않습니다.'), findsOneWidget);
   });
 
+  testWidgets('비밀번호가 규칙에 안 맞으면 가입하지 않고 이유를 알려준다', (tester) async {
+    final repository = await _pump(tester);
+
+    await _fill(tester, password: '12345678', confirm: '12345678');
+    await _tapJoin(tester);
+
+    expect(repository.lastSignUp, isNull);
+    expect(find.text('영문 소문자와 숫자를 모두 넣어 주세요.'), findsOneWidget);
+  });
+
   testWidgets('제대로 입력하면 공백을 정리해서 가입하고, 성공하면 홈으로 간다', (tester) async {
     final repository = await _pump(tester);
 
