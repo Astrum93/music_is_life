@@ -11,11 +11,15 @@ class PillSegmentedControl extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.onImage = false,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+
+  /// 앨범 사진 위에 올릴 때 true (라운지): 바탕은 반투명 흰색, 안 고른 글자는 흰색
+  final bool onImage;
 
   static const _height = 40.0;
   static const _inset = 4.0;
@@ -52,7 +56,8 @@ class PillSegmentedControl extends StatelessWidget {
       height: _height,
       padding: const EdgeInsets.all(_inset),
       decoration: BoxDecoration(
-          color: c.surfaceMuted, borderRadius: AppRadius.borderFull),
+          color: onImage ? const Color(0x40FFFFFF) : c.surfaceMuted,
+          borderRadius: AppRadius.borderFull),
       child: SizedBox(
         width: widths.fold<double>(0, (a, b) => a + b),
         child: Stack(
@@ -99,7 +104,9 @@ class PillSegmentedControl extends StatelessWidget {
                             style: (style ?? const TextStyle()).copyWith(
                               color: i == selected
                                   ? c.textPrimary
-                                  : c.textSecondary,
+                                  : onImage
+                                      ? Colors.white
+                                      : c.textSecondary,
                             ),
                             child: Text(labels[i], maxLines: 1),
                           ),

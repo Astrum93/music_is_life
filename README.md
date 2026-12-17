@@ -53,7 +53,7 @@
 - **누르면 뒤집혀요**: 카드 앞면(SIDE A)은 이야기, 뒷면(SIDE B)은 그 이야기에 어울리는 노래예요.
 - **쌓이는 음악 레코드**: 한 해에 한 장씩, 한 곡씩 쌓인 기록이 인생 스펙트럼, 칭호, 디스코그래피로 보여요.
 - **앨범으로 보여 주는 나**: 프로필 사진도 인생곡이나 내 이야기의 앨범 중에서 골라요. 좋아하는 아티스트·장르·분위기·듣는 시간으로 취향을 남겨요.
-- **듣고 바로 남기기**: 곡을 누르면 Apple Music의 30초 미리 듣기가 아래 미니 플레이어로 흘러요. 다른 화면으로 옮겨 가도 계속 들리고, 전곡은 YouTube Music에서 이어 들어요.
+- **듣고 바로 남기기**: 곡을 누르면 Apple Music의 30초 미리 듣기가 아래 미니 플레이어로 흘러요. 다른 화면으로 옮겨 가도 계속 들리고, 라운지에서 이야기를 넘기면 위쪽 앱바에 합쳐져 그 앨범 색으로 물들어요. 전곡은 YouTube Music에서 이어 들어요.
 - **서로 팔로우하면 친구**: 팔로우 버튼 하나로 관계를 맺어요. 서로 팔로우한 친구끼리 채팅방을 만들고, 친구들의 인생곡을 모아 들어요.
 - **내 기록은 내가 정한 만큼만**: 레코드를 전체 공개·팔로워만·친구만·나만 보기 중에서 골라 보여 줘요. 불편한 사람은 차단하고, 이야기·채팅·사람을 신고할 수 있어요.
 
@@ -65,21 +65,21 @@
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-welcome.png?v=20261211" width="240" alt="웰컴 화면"><br><b>웰컴</b><br><sub>당신의 인생곡은 무엇인가요?</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-login.png?v=20261211" width="240" alt="로그인 화면"><br><b>로그인</b><br><sub>다시 만나서 반가워요</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-home.png" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-home.png?v=20261218" width="240" alt="홈 화면"><br><b>홈</b><br><sub>오늘의 기록 · 지금 공감받는 이야기 · 하단 탭</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-write.png" width="240" alt="이야기 쓰기 화면"><br><b>이야기 쓰기</b><br><sub>곡 하나 + 짧은 이야기</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-detail.png?v=20261211" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-lounge.png" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>세로로 넘기는 이야기 피드 · 해시태그와 울림</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-detail.png?v=20261218" width="240" alt="이야기 상세 화면"><br><b>이야기 상세</b><br><sub>SIDE B 추천곡 · SIDE A 이야기 · 울림</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-lounge.png?v=20261218" width="240" alt="라운지 화면"><br><b>라운지</b><br><sub>앨범이 꽉 찬 화면을 세로로 넘기는 이야기 피드</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-search.png" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-miniprofile.png?v=20261211" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 레코드와 목록으로 · ⋯ 차단·신고</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-messenger.png" width="240" alt="채팅 화면"><br><b>채팅</b><br><sub>친구들의 인생곡</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-search.png?v=20261218" width="240" alt="검색 화면"><br><b>검색</b><br><sub>홈 오른쪽 위 돋보기 · 칭호와 인생 스펙트럼</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-miniprofile.png?v=20261218" width="240" alt="미니 프로필 화면"><br><b>미니 프로필</b><br><sub>이야기·팔로잉·팔로워를 누르면 그 사람의 레코드와 목록으로 · ⋯ 차단·신고</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-messenger.png?v=20261218" width="240" alt="채팅 화면"><br><b>채팅</b><br><sub>친구들의 인생곡</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png?v=20261211" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png?v=20261210" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>인생곡 앨범 배경 · 취향·기록·디스코그래피 카드 · 타임라인 달력</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-chat.png?v=20261218" width="240" alt="채팅방 화면"><br><b>채팅방</b><br><sub>날짜별 대화 · 인생곡 앨범</sub></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-mypage.png?v=20261218" width="240" alt="레코드 탭 화면"><br><b>레코드</b><br><sub>인생곡 앨범 배경 · 취향·기록·디스코그래피 카드 · 타임라인 달력</sub></td>
     <td align="center"><img src="https://raw.githubusercontent.com/Astrum93/music_is_life/readme-assets/images/screen-collection.png" width="240" alt="음악 컬렉션 화면"><br><b>음악 컬렉션</b><br><sub>나의 인생곡 · 담아 둔 곡</sub></td>
   </tr>
   <tr>
@@ -143,11 +143,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-18 | 라운지를 앨범이 꽉 차는 화면으로, 안내 문구는 위로 |
 | 2026-12-16 | 팔로우·친구 관계를 하나로, 약관 공개 주소 |
 | 2026-12-16 | 🚩 v2.4.0: Apple Music 검색과 30초 미리 듣기, 미니 플레이어 |
 | 2026-12-13 | 🚩 v2.3.0: 설정 화면, 차단·신고, 레코드 공개 범위 |
 | 2026-12-10 | 레코드 탭 개편, 음악 검색 API 한계 확인 |
-| 2026-12-09 | 아티스트 검색을 Deezer로, 취향 저장 확인 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->

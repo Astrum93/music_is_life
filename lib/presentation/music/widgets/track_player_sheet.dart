@@ -404,6 +404,7 @@ class MiniPlayer extends StatelessWidget {
 /// 앱 전체 화면 위에 미니 플레이어를 띄운다. (GetMaterialApp.builder에서 Navigator를 감싼다)
 ///
 /// - 맨 위 화면에 하단 탭 바가 있으면 탭 바 바로 위, 없으면 화면 맨 아래에 뜬다.
+/// - 플레이어를 스스로 그리는 화면(라운지)에서는 띄우지 않는다.
 /// - 바텀시트·대화상자가 열려 있으면 가리지 않도록 숨긴다.
 /// - 맨 아래에 뜰 때는 화면 아래 여백(MediaQuery)을 늘려 마지막 내용이 가려지지 않게 한다.
 class NowPlayingOverlay extends StatelessWidget {
@@ -413,6 +414,9 @@ class NowPlayingOverlay extends StatelessWidget {
   });
 
   final Widget child;
+
+  /// 플레이어를 스스로 그리는 화면. 라운지가 떠 있는 동안 자기 화면을 알린다.
+  static final inlineRoute = ValueNotifier<Route<Object?>?>(null);
 
   static const _height = 66.0;
   static const _gap = 8.0;
@@ -424,7 +428,7 @@ class NowPlayingOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = NowPlayingRouteObserver.instance.top;
     return ListenableBuilder(
-      listenable: Listenable.merge([top, AppTabBar.route]),
+      listenable: Listenable.merge([top, AppTabBar.route, inlineRoute]),
       builder: (context, _) {
         final route = top.value;
         final music = Get.isRegistered<MusicController>()
@@ -440,7 +444,8 @@ class NowPlayingOverlay extends StatelessWidget {
       BuildContext context, NowPlayingTrack? track, Route<Object?>? route) {
     final media = MediaQuery.of(context);
     final hasTabBar = route != null && route == AppTabBar.route.value;
-    final visible = track != null && route is! PopupRoute;
+    final inline = route != null && route == inlineRoute.value;
+    final visible = track != null && route is! PopupRoute && !inline;
     final extra = visible && !hasTabBar ? _height + _gap * 2 : 0.0;
     return Stack(
       children: [
@@ -485,7 +490,7 @@ class NowPlayingOverlay extends StatelessWidget {
 
 /// 하단 탭 화면에서 미니 플레이어에 가려지는 아래쪽 높이. 안 떠 있으면 0.
 ///
-/// 탭 화면을 이만큼 자르지 않고, 목록이 맨 끝에 이만큼 여백을 더한다. (라운지는 카드의 버튼 줄만 올린다)
+/// 탭 화면을 이만큼 자르지 않고, 목록이 맨 끝에 이만큼 여백을 더한다.
 /// 그래야 미니 플레이어 뒤로 내용이 이어져 보이고, 밀어서 닫을 때 빈 바탕이 드러나지 않는다.
 /// 새 화면으로 열렸을 때(탭 밖)는 [NowPlayingOverlay]가 늘린 MediaQuery 여백을 쓰므로 0이다.
 class MiniPlayerInset extends InheritedWidget {
