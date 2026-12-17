@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,10 @@ import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/presentation/core/controllers/contents_controller.dart';
 import 'package:music_is_life/presentation/core/controllers/friends_controller.dart';
 import 'package:music_is_life/presentation/core/controllers/paged_feed.dart';
+import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/presentation/core/controllers/music_controller.dart';
+import 'package:music_is_life/presentation/core/widgets/route_marker.dart';
+import 'package:music_is_life/presentation/lounge/widgets/lounge_player.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
@@ -30,6 +35,21 @@ class LoungeFragment extends StatefulWidget {
 
 class _LoungeFragmentState extends State<LoungeFragment> {
   int _tab = 0;
+
+  /// 라운지에서 ▶를 누른 이야기. 같은 곡의 이야기가 여럿일 때 어느 것에서 틀었는지 구분한다.
+  String? _playingId;
+
+  void _play(BuildContext context, Content content) {
+    final track = content.track!;
+    setState(() => _playingId = content.id);
+    playTrackPreview(
+      context,
+      title: track.name,
+      artist: track.artistsName,
+      cover: networkImageOrNull(track.imageUrl),
+    );
+  }
+
   late final Worker _relationsWorker;
 
   @override
@@ -56,45 +76,68 @@ class _LoungeFragmentState extends State<LoungeFragment> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: AppTheme.light,
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: StickyHeader(
-              // 탭마다 보던 위치가 달라서, 지금 탭이 스크롤됐는지로 그림자를 켜고 끈다.
-              section: _tab,
-              header: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child:
-                          Text('라운지', style: context.textStyles.headlineMedium),
-                    ),
-                    PillSegmentedControl(
-                      labels: const ['전체', '팔로잉', '팔로워'],
-                      selectedIndex: _tab,
-                      onChanged: (i) => setState(() => _tab = i),
-                    ),
-                  ],
-                ),
-              ),
-              // 세 탭을 모두 한 번 만들어 겹쳐 두고, 보이는 것만 바로 바꾼다.
-              // - 탭을 바꿀 때마다 새로 만들면 앨범 이미지·작성자 정보를 다시 읽는 동안 빈 카드가 보인다.
-              // - 겹친 두 탭을 서로 엇갈려 흐리게(크로스페이드) 바꾸면, 중간에 둘 다 반투명해져
-              //   뒤 배경이 비쳐 번쩍인다. 그래서 애니메이션 없이 바로 바꾼다.
-              // 탭마다 보던 위치도 남는다. 숨은 탭은 그리지 않고 애니메이션도 멈춘다.
-              child: IndexedStack(
-                index: _tab,
-                sizing: StackFit.expand,
+    return RouteMarker(
+      // 라운지는 플레이어를 이야기 안과 앱바에 스스로 그리므로 아래 미니 플레이어는 띄우지 않는다.
+      notifier: NowPlayingOverlay.inlineRoute,
+      child: Theme(
+        data: AppTheme.light,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Builder(
+            builder: (context) => Scaffold(
+              backgroundColor: const Color(0xFF161618),
+              body: Stack(
                 children: [
-                  for (final tab in _LoungeTab.values)
-                    TickerMode(
-                      enabled: tab.index == _tab,
-                      child: _LoungeFeed(tab: tab),
+                  // 세 탭을 모두 한 번 만들어 겹쳐 두고, 보이는 것만 바로 바꾼다.
+                  // - 탭을 바꿀 때마다 새로 만들면 앨범 이미지·작성자 정보를 다시 읽는 동안 빈 화면이 보인다.
+                  // - 겹친 두 탭을 서로 엇갈려 흐리게(크로스페이드) 바꾸면, 중간에 둘 다 반투명해져
+                  //   뒤 배경이 비쳐 번쩍인다. 그래서 애니메이션 없이 바로 바꾼다.
+                  // 탭마다 보던 위치도 남는다. 숨은 탭은 그리지 않고 애니메이션도 멈춘다.
+                  Positioned.fill(
+                    child: IndexedStack(
+                      index: _tab,
+                      sizing: StackFit.expand,
+                      children: [
+                        for (final tab in _LoungeTab.values)
+                          TickerMode(
+                            enabled: tab.index == _tab,
+                            child: _LoungeFeed(
+                              tab: tab,
+                              playingId: _playingId,
+                              onPlay: _play,
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    top: MediaQuery.paddingOf(context).top,
+                    height: _headerHeight,
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '라운지',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textStyles.headlineMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                          PillSegmentedControl(
+                            labels: const ['전체', '팔로잉', '팔로워'],
+                            selectedIndex: _tab,
+                            onChanged: (i) => setState(() => _tab = i),
+                            onImage: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -105,23 +148,31 @@ class _LoungeFragmentState extends State<LoungeFragment> {
   }
 }
 
+/// 앱바 높이 (상태 표시줄 제외)
+const _headerHeight = 64.0;
+
 enum _LoungeTab { all, following, followers }
 
-/// 이야기 피드: 한 장씩 멈추며 넘어가고, 이전·다음 이야기가 위아래로 살짝 비친다.
+/// 이야기 피드: 한 화면에 이야기 하나씩, 한 장씩 멈추며 넘어간다.
+///
+/// 곡을 튼 이야기에서 다른 이야기로 넘기면 플레이어가 앱바에 합쳐지고, 앱바가 그 앨범 색으로 물든다.
 class _LoungeFeed extends StatefulWidget {
-  const _LoungeFeed({required this.tab});
+  const _LoungeFeed({
+    required this.tab,
+    required this.playingId,
+    required this.onPlay,
+  });
 
   final _LoungeTab tab;
+  final String? playingId;
+  final void Function(BuildContext context, Content content) onPlay;
 
   @override
   State<_LoungeFeed> createState() => _LoungeFeedState();
 }
 
 class _LoungeFeedState extends State<_LoungeFeed> {
-  // 한 장이 화면의 88%를 차지하고, 가운데 두어서 위아래로 이전·다음 카드가 조금씩 보이게 한다.
-  static const _cardFraction = 0.88;
-  static const _cardGap = 5.0;
-  final _pages = PageController(viewportFraction: _cardFraction);
+  final _pages = PageController();
   int _current = 0;
 
   ContentsController get _contents => Get.find<ContentsController>();
@@ -180,7 +231,8 @@ class _LoungeFeedState extends State<_LoungeFeed> {
 
   @override
   Widget build(BuildContext context) {
-    final miniPlayer = MiniPlayerInset.of(context);
+    final padding = MediaQuery.paddingOf(context);
+    final headerBottom = padding.top + _headerHeight;
     return Obx(() {
       final feed = _feed;
       final stories = Get.find<SafetyController>()
@@ -189,67 +241,236 @@ class _LoungeFeedState extends State<_LoungeFeed> {
           .toList();
       final now = DateTime.now();
 
+      final nowPlaying = Get.isRegistered<MusicController>()
+          ? Get.find<MusicController>().nowPlaying.value
+          : null;
+
       if (stories.isEmpty) {
         // 첫 묶음이 오기 전에는 "이야기가 없어요"를 띄우지 않는다. (잠깐 보였다 사라지는 깜빡임 방지)
-        return feed.loaded.value
+        final message = feed.loaded.value
             ? _empty
             : const Center(
                 child: SizedBox.square(
                   dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.4),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2.4, color: Colors.white),
                 ),
               );
+        // 이야기가 없는 탭에서도 듣던 곡의 플레이어는 앱바에 남는다.
+        return LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            fit: StackFit.expand,
+            children: [
+              message,
+              if (nowPlaying != null)
+                _MergingPlayer(
+                  track: nowPlaying,
+                  story: null,
+                  now: now,
+                  scroll: _pages,
+                  scrolled: () => null,
+                  size: constraints.biggest,
+                  headerBottom: headerBottom,
+                  bottomInset: padding.bottom,
+                ),
+            ],
+          ),
+        );
       }
       final current = _current.clamp(0, stories.length - 1);
 
-      return Stack(
-        children: [
-          // 미니 플레이어가 떠도 카드 크기는 그대로 두고, 카드 안의 버튼 줄만 그 위로 올린다.
-          LayoutBuilder(
-            builder: (context, constraints) {
-              // 카드 아래 끝에서 화면(탭 바 위) 아래 끝까지의 거리
-              final below =
-                  constraints.maxHeight * (1 - _cardFraction) / 2 + _cardGap;
-              return PageView.builder(
-                controller: _pages,
-                scrollDirection: Axis.vertical,
-                padEnds: true,
-                itemCount: stories.length,
-                onPageChanged: (i) {
-                  setState(() => _current = i);
-                  // 끝에서 세 번째 카드에 오면 다음 게시물을 미리 불러온다.
-                  if (i >= stories.length - 3) feed.loadMore();
-                },
-                itemBuilder: (context, index) => Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(12, _cardGap, 16, _cardGap),
-                  child: LoungeStoryPage(
-                    key: ValueKey(stories[index].id),
-                    content: stories[index],
-                    now: now,
-                    coveredBottom: max(0, miniPlayer - below),
+      final playing = _playingIndex(stories, nowPlaying);
+
+      return LayoutBuilder(builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _pages,
+              scrollDirection: Axis.vertical,
+              // 앞뒤 이야기를 미리 만들어, 넘길 때 앨범이 늦게 나타나지 않게 한다.
+              allowImplicitScrolling: true,
+              itemCount: stories.length,
+              onPageChanged: (i) {
+                setState(() => _current = i);
+                // 끝에서 세 번째 이야기에 오면 다음 게시물을 미리 불러온다.
+                if (i >= stories.length - 3) feed.loadMore();
+              },
+              itemBuilder: (context, index) => LoungeStoryPage(
+                key: ValueKey(stories[index].id),
+                content: stories[index],
+                now: now,
+                playing: index == playing,
+                onPlay: () => widget.onPlay(context, stories[index]),
+                onOpenPlayer: () => showNowPlayingSheet(context),
+                topInset: headerBottom,
+                bottomInset: padding.bottom,
+                scroll: _pages,
+                scrolled: () => (_page - index) * height,
+              ),
+            ),
+            if (nowPlaying != null)
+              _MergingPlayer(
+                track: nowPlaying,
+                story: playing < 0 ? null : stories[playing],
+                now: now,
+                scroll: _pages,
+                // 이 목록에 없는 곡이면(다른 화면에서 틀었거나 탭을 바꿨거나) 늘 앱바에 합쳐 둔다.
+                scrolled: () => playing < 0 ? null : (_page - playing) * height,
+                size: constraints.biggest,
+                headerBottom: headerBottom,
+                bottomInset: padding.bottom,
+              ),
+            // 앱바에 번지는 앨범 색에 가리지 않게 맨 위에 그린다.
+            Positioned(
+              right: 5,
+              // 전체·팔로잉·팔로워 버튼 살짝 아래부터 하단 탭 바로 위까지를 눈금 자리로 쓴다.
+              // (앱바에 합쳐진 플레이어의 버튼은 오른쪽 16 안쪽이라 겹치지 않는다)
+              top: headerBottom,
+              bottom: padding.bottom + LoungeStoryPage.playerGap,
+              child: IgnorePointer(
+                child: _PositionTicks(stories: stories, current: current),
+              ),
+            ),
+          ],
+        );
+      });
+    });
+  }
+
+  /// 지금 위치 (넘기는 중이면 1.4처럼 소수)
+  double get _page => _pages.hasClients && _pages.position.haveDimensions
+      ? _pages.page ?? _current.toDouble()
+      : _current.toDouble();
+
+  /// 듣는 곡의 이야기가 몇 번째인지. 라운지에서 튼 이야기를 먼저 찾고, 없으면 같은 곡의 첫 이야기.
+  int _playingIndex(List<Content> stories, NowPlayingTrack? track) {
+    if (track == null) return -1;
+    bool same(Content c) =>
+        c.track!.name == track.title && c.track!.artistsName == track.artist;
+    final tapped =
+        stories.indexWhere((c) => c.id == widget.playingId && same(c));
+    return tapped >= 0 ? tapped : stories.indexWhere(same);
+  }
+}
+
+/// 튼 이야기에서 벗어날 때 앱바로 가서 합쳐지는 플레이어와, 앱바에 번지는 앨범 색
+///
+/// - 다음 이야기로 넘기면: 이야기 안의 플레이어가 함께 올라가다가 앱바에 닿으면 멈추고 한 줄로 합쳐진다.
+/// - 앞 이야기로 넘기면: 플레이어는 이야기와 함께 내려가고, 앱바에 한 줄이 서서히 나타난다.
+///   (아래에 붙이면 그 이야기의 플레이어를 가린다)
+/// - 합쳐진 줄을 옆으로 밀면 멈추고 닫힌다.
+class _MergingPlayer extends StatelessWidget {
+  const _MergingPlayer({
+    required this.track,
+    required this.story,
+    required this.now,
+    required this.scroll,
+    required this.scrolled,
+    required this.size,
+    required this.headerBottom,
+    required this.bottomInset,
+  });
+
+  final NowPlayingTrack track;
+  final Content? story;
+  final DateTime now;
+  final Listenable scroll;
+
+  /// 튼 이야기가 제자리에서 위로 올라간 거리. 이 목록에 없으면 null.
+  final double? Function() scrolled;
+  final Size size;
+  final double headerBottom;
+  final double bottomInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final music = Get.find<MusicController>();
+    final tint = LoungeTint(
+      cover: track.cover,
+      solidHeight: headerBottom + LoungePlayer.mergedHeight,
+    );
+    final record = story == null
+        ? LoungeRecord(cover: track.cover)
+        : StreamBuilder<UserProfile?>(
+            stream:
+                Get.find<ContentsController>().watchAuthor(story!.authorUid),
+            builder: (context, snapshot) => LoungeRecord(
+              cover: track.cover,
+              title: snapshot.data.recordTitle(now),
+            ),
+          );
+    return AnimatedBuilder(
+      animation: scroll,
+      builder: (context, _) {
+        final up = scrolled();
+        // 이야기 안에 있을 때의 위치와, 앱바에 닿기까지의 거리
+        final rest = size.height -
+            bottomInset -
+            LoungeStoryPage.playerGap -
+            LoungePlayer.height;
+        final reach = rest - headerBottom;
+        final double merge; // 모양: 0 이야기 안 ~ 1 앱바 한 줄
+        final double opacity;
+        if (up == null) {
+          merge = opacity = 1;
+        } else if (up > 0) {
+          merge = ((up - reach) / min(130, size.height - reach)).clamp(0, 1);
+          opacity = 1;
+        } else {
+          merge = 1;
+          opacity = ((-up / size.height - 0.6) / 0.35).clamp(0, 1);
+        }
+        if (opacity == 0) return const SizedBox.shrink();
+        final left = ui.lerpDouble(LoungeStoryPage.left, 0, merge)!;
+        final right = ui.lerpDouble(LoungeStoryPage.right, 0, merge)!;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Opacity(
+                opacity: up == null || up <= 0 ? opacity : merge, child: tint),
+            Positioned(
+              left: left,
+              right: right,
+              top: up == null || up <= 0
+                  ? headerBottom - 4
+                  : max(rest - up, headerBottom - 4 * merge),
+              child: IgnorePointer(
+                ignoring: opacity < 0.5,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Dismissible(
+                    key: ValueKey('${track.title}|${track.artist}'),
+                    direction: merge == 1
+                        ? DismissDirection.horizontal
+                        : DismissDirection.none,
+                    resizeDuration: null,
+                    onDismissed: (_) => music.closePreview(),
+                    child: LoungePlayer(
+                      title: track.title,
+                      artist: track.artist,
+                      active: true,
+                      merge: merge,
+                      record: record,
+                      onPlay: music.togglePreview,
+                      onOpen: () => showNowPlayingSheet(context),
+                    ),
                   ),
                 ),
-              );
-            },
-          ),
-          // 카드 위쪽에서 조금 내려온 곳(24)부터 하단 탭 바로 위까지를 눈금 자리로 쓴다.
-          Positioned(
-            right: 5,
-            top: 24,
-            bottom: 0,
-            child: _PositionTicks(stories: stories, current: current),
-          ),
-        ],
-      );
-    });
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
 /// 오른쪽 가장자리의 앨범 색 눈금
 ///
 /// 이야기마다 앨범 색 눈금 하나. 지금 보는 이야기는 두 배 길고 굵고 진하게.
-/// 이야기가 [_fillFrom]개 이상이면 눈금이 자리 전체(하단 탭 바로 위까지)를 채우고,
+/// 이야기가 [_fillFrom]개 이상이면 눈금이 자리 전체를 채우고,
 /// 그보다 적으면 눈금 하나가 [_maxUnit]보다 길어지지 않게 해서 막대처럼 뭉툭해 보이지 않게 한다.
 class _PositionTicks extends StatelessWidget {
   const _PositionTicks({required this.stories, required this.current});
@@ -337,11 +558,17 @@ class _EmptyMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: context.colors.textTertiary),
+            Icon(icon, size: 36, color: Colors.white54),
             const SizedBox(height: AppSpacing.s),
-            Text(title, style: context.textStyles.titleMedium),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: context.textStyles.titleMedium
+                    ?.copyWith(color: Colors.white)),
             const SizedBox(height: 2),
-            Text(subtitle, style: context.textStyles.bodySmall),
+            Text(subtitle,
+                textAlign: TextAlign.center,
+                style: context.textStyles.bodySmall
+                    ?.copyWith(color: Colors.white70)),
           ],
         ),
       ),

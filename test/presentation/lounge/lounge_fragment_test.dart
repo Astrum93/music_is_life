@@ -1,3 +1,4 @@
+import '../helpers/fake_music.dart';
 import '../helpers/fake_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,8 @@ import 'package:music_is_life/presentation/core/controllers/contents_controller.
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_fragment.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
+import 'package:music_is_life/presentation/lounge/widgets/album_backdrop.dart';
+import 'package:music_is_life/presentation/lounge/widgets/lounge_player.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
 import 'package:music_is_life/domain/models/friend_relations.dart';
 import 'package:music_is_life/domain/repositories/friends_repository.dart';
@@ -156,8 +159,39 @@ Future<void> _pumpLounge(WidgetTester tester, Size size,
       _FakeFriendsRepository(relations), _FakeProfileRepository(),
       uid: 'me'));
 
-  await tester.pumpWidget(const MaterialApp(home: LoungeFragment()));
+  await tester.pumpWidget(_app);
   await tester.pump();
+}
+
+const _statusBar = 37.0;
+const _tabBar = 56.0;
+
+/// 실제 홈 틀처럼 상태 표시줄과 탭 바가 화면 위아래를 덮는다.
+final _app = MaterialApp(
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+        padding: const EdgeInsets.only(top: _statusBar, bottom: _tabBar)),
+    child: child!,
+  ),
+  home: const LoungeFragment(),
+);
+
+/// 앱바 아래 끝
+const _headerBottom = _statusBar + 64;
+
+/// 제목이 [title]인 곡의 플레이어
+Finder _player(String title) =>
+    find.byWidgetPredicate((w) => w is LoungePlayer && w.title == title);
+
+/// 앱바에 합쳐지는 플레이어 (이야기 안의 것은 빼고)
+Finder _merged() =>
+    find.byWidgetPredicate((w) => w is LoungePlayer && w.record != null);
+
+Future<void> _settle(WidgetTester tester) async {
+  // 레코드판이 계속 돌아서 pumpAndSettle을 쓸 수 없다.
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 60));
+  }
 }
 
 /// 위쪽 탭 버튼 (카드의 팔로잉 버튼과 구분한다)
@@ -182,84 +216,231 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('이야기 d3'), findsOneWidget);
-    expect(find.text('곡 d3 — 가수 d3'), findsOneWidget);
+    expect(find.text('곡 d3'), findsOneWidget);
     // 곡이 없는 이야기는 라운지에 나오지 않는다.
     expect(find.text('이야기 d4'), findsNothing);
 
     await tester.fling(find.text('이야기 d3'), const Offset(0, -500), 1500);
     await tester.pumpAndSettle();
-    expect(find.text('곡 d2 — 가수 d2'), findsOneWidget);
+    expect(find.text('곡 d2'), findsOneWidget);
   });
 
-  testWidgets('세로가 짧은 화면에서도 카드가 넘치지 않는다', (tester) async {
-    await _pumpLounge(tester, const Size(375, 560), all: all);
-    expect(tester.takeException(), isNull);
+  testWidgets('이야기 하나가 여백 없이 화면 전체를 채운다', (tester) async {
+    await _pumpLounge(tester, const Size(386, 779), all: all);
+    expect(tester.getRect(find.byKey(const ValueKey('d3'))),
+        const Rect.fromLTWH(0, 0, 386, 779));
   });
 
-  /// 들어보기 줄의 아래 끝
-  double listenBottom(WidgetTester tester, String id) =>
-      tester.getRect(find.text('곡 $id — 가수 $id')).bottom;
-
-  testWidgets('미니 플레이어가 떠도 카드·앨범은 그대로이고, 버튼 줄만 그 위로 올라간다', (tester) async {
-    await _pumpLounge(tester, const Size(386, 700), all: all);
-    await tester.pumpAndSettle();
-    final card = tester.getRect(find.byKey(const ValueKey('d3')));
-    final album = tester.getRect(find.byType(AlbumWithRecord).first);
-    final before = listenBottom(tester, 'd3');
-
-    await tester.pumpWidget(const MaterialApp(
-        home: MiniPlayerInset(height: 74, child: LoungeFragment())));
-    await tester.pumpAndSettle();
-    expect(tester.getRect(find.byKey(const ValueKey('d3'))), card);
-    expect(tester.getRect(find.byType(AlbumWithRecord).first), album);
-    expect(listenBottom(tester, 'd3'), lessThan(before));
-    expect(listenBottom(tester, 'd3'), lessThan(700 - 74));
-
-    await tester.pumpWidget(const MaterialApp(
-        home: MiniPlayerInset(height: 0, child: LoungeFragment())));
-    await tester.pumpAndSettle();
-    expect(listenBottom(tester, 'd3'), before);
-  });
+  final long = Content(
+    id: 'd9',
+    authorUid: 'night_neon',
+    authorName: '아주아주긴닉네임을쓰는사람입니다정말로',
+    title: '제목도 두 줄을 꽉 채울 만큼 길게 적은 이야기입니다 정말로 길어요 그렇죠',
+    body: '본문이 아주 길어요. ' * 40,
+    imageUrl: '',
+    createdAt: DateTime(2026, 11, 9),
+    track: const ContentTrack(
+        name: '제목이 아주 길어서 한 줄에 다 들어가지 않는 노래 제목',
+        artistsName: '이름이 긴 가수와 함께 부른 여러 사람들',
+        imageUrl: 'https://example.com/a.jpg'),
+  );
 
   for (final size in const [
-    Size(320, 500), // 작은 폰
-    Size(375, 560),
-    Size(466, 590), // iPhone Duo 바깥 화면에서 탭 바를 뺀 크기
-    Size(386, 740),
-    Size(669, 860), // iPhone Duo 펼친 화면
+    Size(320, 568), // 작은 폰
+    Size(375, 667),
+    Size(466, 678), // iPhone Duo 바깥 화면
+    Size(386, 827),
+    Size(669, 951), // iPhone Duo 펼친 화면
+    Size(827, 386), // 가로
   ]) {
-    testWidgets(
-        '미니 플레이어가 떠도 ${size.width.toInt()}x${size.height.toInt()}에서 카드가 넘치지 않는다',
-        (tester) async {
-      await _pumpLounge(tester, size, all: all);
-      for (final height in [74.0, 0.0]) {
-        await tester.pumpWidget(MaterialApp(
-            home: MiniPlayerInset(
-                height: height, child: const LoungeFragment())));
-        for (var i = 0; i < 6; i++) {
-          await tester.pump(const Duration(milliseconds: 60));
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets(
+          '${size.width.toInt()}x${size.height.toInt()} 글자 $scale배: 긴 글이어도 넘치지 않는다',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        registerFakeMusic(previews: {long.track!.name: 'https://a/l.m4a'});
+        await _pumpLounge(tester, size, all: [long, ...all]);
+        expect(tester.takeException(), isNull);
+        // 플레이어는 늘 탭 바 위에 온전히 보인다.
+        expect(tester.getRect(_player(long.track!.name)).bottom,
+            size.height - _tabBar - 12);
+        await tester.tap(_player(long.track!.name));
+        await _settle(tester);
+        // 손가락을 대고 한 장을 끝까지 민다.
+        final gesture =
+            await tester.startGesture(Offset(8, size.height - _tabBar - 4));
+        await gesture.moveBy(const Offset(0, -20));
+        for (var i = 0; i < 10; i++) {
+          await gesture.moveBy(Offset(0, -size.height / 10));
+          await tester.pump(const Duration(milliseconds: 40));
           expect(tester.takeException(), isNull);
         }
-        if (height > 0) {
-          expect(listenBottom(tester, 'd3'), lessThan(size.height - height));
-        }
-      }
-    });
+        await gesture.up();
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(_merged()).height, LoungePlayer.mergedHeight);
+      });
+    }
   }
 
-  testWidgets('미니 플레이어가 떴다 사라지거나 이야기를 빠르게 넘겨도 오른쪽 눈금이 넘치지 않는다', (tester) async {
+  testWidgets('보통 폰에서는 긴 글도 앱바에 합쳐진 플레이어에 가리지 않는다', (tester) async {
+    await _pumpLounge(tester, const Size(386, 779), all: [long]);
+    final top = tester.getRect(find.byType(AuthorHeader)).top;
+    expect(top, greaterThan(_headerBottom + LoungePlayer.mergedHeight));
+  });
+
+  group('튼 채로 넘기기', () {
+    const size = Size(386, 779);
+    const previews = {
+      '곡 d3': 'https://a/3.m4a',
+      '곡 d2': 'https://a/2.m4a',
+    };
+    const inPage = 779 - _tabBar - 12 - LoungePlayer.height;
+
+    Future<void> go(WidgetTester tester, double dy) async {
+      await tester.fling(
+          find.byType(PageView).hitTestable(), Offset(0, dy), 2500);
+      await _settle(tester);
+    }
+
+    testWidgets('튼 이야기에서는 이야기 안에 있고 앱바에는 아무것도 없다', (tester) async {
+      final (music, _) = registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      final before = tester.getRect(_player('곡 d3'));
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      expect(music.isPlayingTrack('곡 d3', '가수 d3'), isTrue);
+      expect(tester.getRect(_player('곡 d3')), before);
+      expect(before.top, inPage);
+      expect(_merged(), findsNothing);
+      expect(find.byType(LoungeTint), findsNothing);
+    });
+
+    testWidgets('다음 이야기로 넘기면 함께 올라가다가 앱바에 합쳐지고, 돌아오면 제자리로 간다', (tester) async {
+      registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+
+      // 손으로 조금 올리는 중: 이야기와 같은 속도로 올라가고 모양은 그대로
+      final gesture = await tester.startGesture(const Offset(150, 400));
+      await gesture.moveBy(const Offset(0, -30));
+      await gesture.moveBy(const Offset(0, -200));
+      await tester.pump();
+      final page = tester.getRect(find.byKey(const ValueKey('d3')));
+      expect(page.top, lessThan(-100));
+      expect(tester.getRect(_merged()).top, closeTo(inPage + page.top, 0.5));
+      expect(tester.getSize(_merged()).height, LoungePlayer.height);
+      await gesture.up();
+      await _settle(tester);
+
+      await go(tester, -500);
+      expect(_shown('이야기 d2'), findsOneWidget);
+      final merged = tester.getRect(_merged());
+      expect(merged.height, LoungePlayer.mergedHeight);
+      expect(merged.top, closeTo(_headerBottom, 5));
+      expect(merged.width, size.width);
+      expect(find.byType(LoungeTint), findsOneWidget);
+
+      await go(tester, 500);
+      expect(_shown('이야기 d3'), findsOneWidget);
+      expect(_merged(), findsNothing);
+    });
+
+    testWidgets('앞 이야기로 넘겨도 아래가 아니라 앱바에 합쳐진다', (tester) async {
+      registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await go(tester, -500);
+      await tester.tap(_player('곡 d2').hitTestable());
+      await _settle(tester);
+      await go(tester, 500);
+      expect(_shown('이야기 d3'), findsOneWidget);
+      expect(tester.getRect(_merged()).top, closeTo(_headerBottom, 5));
+    });
+
+    testWidgets('다른 이야기의 곡을 틀면 앱바의 것은 사라지고 그 이야기에서 나온다', (tester) async {
+      final (music, _) = registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      await go(tester, -500);
+      await tester.tap(_player('곡 d2').hitTestable());
+      await _settle(tester);
+      expect(music.isPlayingTrack('곡 d2', '가수 d2'), isTrue);
+      expect(_merged(), findsNothing);
+    });
+
+    testWidgets('합쳐진 줄을 옆으로 밀면 멈추고 앱바 색도 돌아온다', (tester) async {
+      final (music, player) = registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      await go(tester, -500);
+      await tester.fling(_merged(), const Offset(300, 0), 2000);
+      await _settle(tester);
+      expect(music.nowPlaying.value, isNull);
+      expect(player.calls.last, 'stop');
+      expect(_merged(), findsNothing);
+      expect(find.byType(LoungeTint), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('이 목록에 없는 곡을 듣고 있으면 처음부터 앱바에 합쳐져 있다', (tester) async {
+      final (music, _) = registerFakeMusic();
+      await music.playPreview((title: '밤양갱', artist: '비비', cover: null));
+      await _pumpLounge(tester, size, all: all);
+      await _settle(tester);
+      expect(tester.getRect(_merged()).top, closeTo(_headerBottom, 5));
+      expect(find.byType(LoungeTint), findsOneWidget);
+    });
+
+    testWidgets('이야기가 없는 탭에서도 듣던 곡은 앱바에 남는다', (tester) async {
+      registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      await tester.tap(_segment('팔로워'));
+      await _settle(tester);
+      expect(_shown('아직 나를 팔로우한 사람이 없어요.'), findsOneWidget);
+      expect(tester.getRect(_merged().hitTestable()).top,
+          closeTo(_headerBottom, 5));
+    });
+
+    testWidgets('미리 듣기가 없는 곡은 안내를 보여 준다', (tester) async {
+      registerFakeMusic();
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      expect(find.text('미리 듣기가 없어요 · 눌러서 전곡 듣기'), findsOneWidget);
+    });
+
+    testWidgets('합쳐진 줄을 누르면 재생 시트가 열린다', (tester) async {
+      registerFakeMusic(previews: previews);
+      await _pumpLounge(tester, size, all: all);
+      await tester.tap(_player('곡 d3'));
+      await _settle(tester);
+      await go(tester, -500);
+      await tester
+          .tapAt(tester.getRect(_merged()).centerLeft + const Offset(120, 0));
+      await _settle(tester);
+      expect(find.byType(NowPlayingSheet), findsOneWidget);
+    });
+  });
+
+  test('큰 앨범 사진 주소: Apple Music 것만 크기를 바꾼다', () {
+    expect(
+        largeArtworkUrl('https://is1-ssl.mzstatic.com/image/a/600x600bb.jpg'),
+        'https://is1-ssl.mzstatic.com/image/a/1200x1200bb.jpg');
+    const deezer = 'https://cdn-images.dzcdn.net/images/cover/a/500x500.jpg';
+    expect(largeArtworkUrl(deezer), deezer);
+    expect(largeArtworkUrl(''), '');
+  });
+
+  testWidgets('이야기를 빠르게 넘겨도 오른쪽 눈금이 넘치지 않는다', (tester) async {
     // 눈금이 자리 전체를 채우는 개수(8개 이상)
     final many = [for (var i = 20; i > 0; i--) _story('s$i', 'night_neon')];
     await _pumpLounge(tester, const Size(390, 760), all: many);
-    for (final height in [74.0, 0.0, 74.0]) {
-      await tester.pumpWidget(MaterialApp(
-          home:
-              MiniPlayerInset(height: height, child: const LoungeFragment())));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.takeException(), isNull);
-    }
     for (var i = 0; i < 4; i++) {
       await tester.fling(
           find.byType(PageView).hitTestable(), const Offset(0, -400), 3000);

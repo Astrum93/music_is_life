@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:music_is_life/data/services/fcm_manager.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/auth/widgets/logout_dialog.dart';
@@ -33,6 +34,9 @@ class _HomeFragmentState extends State<HomeFragment> {
 
   final List<AppTabItem> _tabBarItems = homeTabBarItems();
 
+  /// [_tabItems]에서 라운지 탭 자리
+  static const _loungeTab = 1;
+
   /// [_tabItems]에서 레코드 탭 자리
   static const _recordTab = 3;
 
@@ -63,25 +67,37 @@ class _HomeFragmentState extends State<HomeFragment> {
       // 탭 4개를 모두 리디자인 라이트 테마로 옮겼으므로 탭 틀(배경·하단 탭)도 라이트로 그린다.
       child: Theme(
         data: AppTheme.light,
-        child: Scaffold(
-          // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
-          // 레코드 탭은 맨 위 앨범을 상태 표시줄 밑까지 깔아서, 위쪽 여백을 스스로 챙긴다.
-          // 미리 듣기 중이면 탭 바 위에 미니 플레이어가 뜬다. 그 높이를 각 탭에 알려 주어 목록 끝에 여백을 두게 한다.
-          body: Obx(() => MiniPlayerInset(
-                height: _miniPlayerSpace,
-                child: SafeArea(
-                  top: _home.tabIndex.value != _recordTab,
-                  child: _tabItems.elementAt(_home.tabIndex.value),
+        // 라운지는 앨범이 상태 표시줄부터 탭 바 뒤까지 화면을 꽉 채운다. 다른 탭은 탭 바 위까지만 쓴다.
+        child: Obx(() {
+          final lounge = _home.tabIndex.value == _loungeTab;
+          // 상태 표시줄 글자는 기본이 검정. 라운지·레코드는 안에서 흰색으로 바꾼다.
+          // (여기서 정하지 않으면 라운지에서 홈으로 왔을 때 흰색이 남아 안 보인다)
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: Scaffold(
+              extendBody: lounge,
+              // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
+              // 레코드 탭은 맨 위 앨범을 상태 표시줄 밑까지 깔아서, 위쪽 여백을 스스로 챙긴다.
+              // 미리 듣기 중이면 탭 바 위에 미니 플레이어가 뜬다. 그 높이를 각 탭에 알려 주어 목록 끝에 여백을 두게 한다.
+              body: Obx(() => MiniPlayerInset(
+                    height: _miniPlayerSpace,
+                    child: SafeArea(
+                      top: !lounge && _home.tabIndex.value != _recordTab,
+                      bottom: !lounge,
+                      child: _tabItems.elementAt(_home.tabIndex.value),
+                    ),
+                  )),
+              bottomNavigationBar: Obx(
+                () => AppTabBar(
+                  items: _tabBarItems,
+                  currentIndex: _home.tabIndex.value,
+                  onTap: _home.selectTab,
+                  onImage: lounge,
                 ),
-              )),
-          bottomNavigationBar: Obx(
-            () => AppTabBar(
-              items: _tabBarItems,
-              currentIndex: _home.tabIndex.value,
-              onTap: _home.selectTab,
+              ),
             ),
-          ),
-        ),
+          );
+        }),
       ),
     );
   }

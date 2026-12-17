@@ -1,5 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/widgets/route_marker.dart';
 
 class AppTabItem {
   const AppTabItem({
@@ -38,12 +42,13 @@ class AppTabItem {
 }
 
 /// 하단 탭: 아이콘과 글자를 함께 보여주고, 현재 탭은 채운 아이콘으로 표시한다.
-class AppTabBar extends StatefulWidget {
+class AppTabBar extends StatelessWidget {
   const AppTabBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
     this.items = AppTabItem.defaults,
+    this.onImage = false,
   });
 
   /// 탭 바 높이(폰 아래쪽 시스템 영역 제외). Flutter 기본 탭 바와 같은 56.
@@ -58,95 +63,88 @@ class AppTabBar extends StatefulWidget {
   final ValueChanged<int> onTap;
   final List<AppTabItem> items;
 
+  /// 앨범 사진 위에 올릴 때 true (라운지). 뒤가 흐리게 비치는 어두운 바탕에 흰 아이콘으로 그린다.
+  final bool onImage;
+
   /// 지금 탭 바가 들어 있는 화면. 미니 플레이어가 탭 바 위에 뜰지 맨 아래에 뜰지 정하는 데 쓴다.
   /// 화면 이름이 아니라 탭 바가 스스로 알리므로, 탭 바를 다른 화면에 넣거나 빼도 맞는다.
   static final route = ValueNotifier<Route<Object?>?>(null);
 
   @override
-  State<AppTabBar> createState() => _AppTabBarState();
-}
-
-class _AppTabBarState extends State<AppTabBar> {
-  Route<Object?>? _route;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == _route) return;
-    _route = route;
-    // build 중이라 다음 프레임에 알린다.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) AppTabBar.route.value = route;
-    });
-  }
-
-  @override
-  void dispose() {
-    final route = _route;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (AppTabBar.route.value == route) AppTabBar.route.value = null;
-    });
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final items = widget.items;
-    final currentIndex = widget.currentIndex;
-    final c = context.colors;
-    final labelStyle = context.textStyles.labelSmall;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
+    if (!onImage) return RouteMarker(notifier: route, child: _bar(context));
+    return RouteMarker(
+      notifier: route,
+      child: Theme(
+        data: AppTheme.dark,
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Builder(builder: _bar),
+          ),
+        ),
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: AppTabBar.height,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == currentIndex,
-                    child: InkResponse(
-                      onTap: () => widget.onTap(i),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          items[i]
-                                  .iconBuilder
-                                  ?.call(context, i == currentIndex) ??
-                              Icon(
-                                i == currentIndex
-                                    ? items[i].selectedIcon
-                                    : items[i].icon,
-                                size: 24,
-                                color: i == currentIndex
-                                    ? c.textPrimary
-                                    : c.textTertiary,
-                              ),
-                          const SizedBox(height: 3),
-                          MediaQuery.withClampedTextScaling(
-                            maxScaleFactor: AppTabBar._maxLabelScale,
-                            child: Text(
-                              items[i].label,
-                              style: labelStyle?.copyWith(
-                                color: i == currentIndex
-                                    ? c.textPrimary
-                                    : c.textTertiary,
+    );
+  }
+
+  Widget _bar(BuildContext context) {
+    final c = context.colors;
+    final idle = onImage ? Colors.white70 : c.textTertiary;
+    final labelStyle = context.textStyles.labelSmall;
+    return Material(
+      type: MaterialType.transparency,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: onImage ? const Color(0x990E0E10) : c.surface,
+          border: Border(
+              top: BorderSide(
+                  color: onImage ? const Color(0x1FFFFFFF) : c.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: height,
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == currentIndex,
+                      child: InkResponse(
+                        onTap: () => onTap(i),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            items[i]
+                                    .iconBuilder
+                                    ?.call(context, i == currentIndex) ??
+                                Icon(
+                                  i == currentIndex
+                                      ? items[i].selectedIcon
+                                      : items[i].icon,
+                                  size: 24,
+                                  color:
+                                      i == currentIndex ? c.textPrimary : idle,
+                                ),
+                            const SizedBox(height: 3),
+                            MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: _maxLabelScale,
+                              child: Text(
+                                items[i].label,
+                                style: labelStyle?.copyWith(
+                                  color:
+                                      i == currentIndex ? c.textPrimary : idle,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
