@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +14,7 @@ import 'package:music_is_life/presentation/core/controllers/friends_controller.d
 import 'package:music_is_life/presentation/core/controllers/paged_feed.dart';
 import 'package:music_is_life/presentation/lounge/widgets/lounge_story_page.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 
 /// 라운지: 세로로 넘기는 몰입형 이야기 피드
 ///
@@ -116,7 +119,9 @@ class _LoungeFeed extends StatefulWidget {
 
 class _LoungeFeedState extends State<_LoungeFeed> {
   // 한 장이 화면의 88%를 차지하고, 가운데 두어서 위아래로 이전·다음 카드가 조금씩 보이게 한다.
-  final _pages = PageController(viewportFraction: 0.88);
+  static const _cardFraction = 0.88;
+  static const _cardGap = 5.0;
+  final _pages = PageController(viewportFraction: _cardFraction);
   int _current = 0;
 
   ContentsController get _contents => Get.find<ContentsController>();
@@ -175,6 +180,7 @@ class _LoungeFeedState extends State<_LoungeFeed> {
 
   @override
   Widget build(BuildContext context) {
+    final miniPlayer = MiniPlayerInset.of(context);
     return Obx(() {
       final feed = _feed;
       final stories = Get.find<SafetyController>()
@@ -198,24 +204,34 @@ class _LoungeFeedState extends State<_LoungeFeed> {
 
       return Stack(
         children: [
-          PageView.builder(
-            controller: _pages,
-            scrollDirection: Axis.vertical,
-            padEnds: true,
-            itemCount: stories.length,
-            onPageChanged: (i) {
-              setState(() => _current = i);
-              // 끝에서 세 번째 카드에 오면 다음 게시물을 미리 불러온다.
-              if (i >= stories.length - 3) feed.loadMore();
+          // 미니 플레이어가 떠도 카드 크기는 그대로 두고, 카드 안의 버튼 줄만 그 위로 올린다.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // 카드 아래 끝에서 화면(탭 바 위) 아래 끝까지의 거리
+              final below =
+                  constraints.maxHeight * (1 - _cardFraction) / 2 + _cardGap;
+              return PageView.builder(
+                controller: _pages,
+                scrollDirection: Axis.vertical,
+                padEnds: true,
+                itemCount: stories.length,
+                onPageChanged: (i) {
+                  setState(() => _current = i);
+                  // 끝에서 세 번째 카드에 오면 다음 게시물을 미리 불러온다.
+                  if (i >= stories.length - 3) feed.loadMore();
+                },
+                itemBuilder: (context, index) => Padding(
+                  padding:
+                      const EdgeInsets.fromLTRB(12, _cardGap, 16, _cardGap),
+                  child: LoungeStoryPage(
+                    key: ValueKey(stories[index].id),
+                    content: stories[index],
+                    now: now,
+                    coveredBottom: max(0, miniPlayer - below),
+                  ),
+                ),
+              );
             },
-            itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.fromLTRB(12, 5, 16, 5),
-              child: LoungeStoryPage(
-                key: ValueKey(stories[index].id),
-                content: stories[index],
-                now: now,
-              ),
-            ),
           ),
           // 카드 위쪽에서 조금 내려온 곳(24)부터 하단 탭 바로 위까지를 눈금 자리로 쓴다.
           Positioned(
@@ -246,6 +262,7 @@ class _PositionTicks extends StatelessWidget {
   static const _fillFrom = 8;
   static const _gap = 4.0;
   static const _maxUnit = 28.0;
+  static const _duration = Duration(milliseconds: 250);
 
   @override
   Widget build(BuildContext context) {
@@ -262,22 +279,38 @@ class _PositionTicks extends StatelessWidget {
           final fill =
               (constraints.maxHeight - _gap * (count - 1)) / (count + 1);
           final unit = count >= _fillFrom ? fill : fill.clamp(6.0, _maxUnit);
-          return Column(
-            children: [
-              for (var i = start; i < end; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  width: i == current ? 5 : 4,
-                  height: i == current ? unit * 2 : unit,
-                  margin: EdgeInsets.only(bottom: i == end - 1 ? 0 : _gap),
-                  decoration: BoxDecoration(
-                    color: spectrumColorOf(stories[i])
-                        .withValues(alpha: i == current ? 1 : 0.6),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-            ],
+          final total = unit * (count + 1) + _gap * (count - 1);
+          return Align(
+            alignment: Alignment.topCenter,
+            widthFactor: 1,
+            child: SizedBox(
+              height: total.clamp(0.0, constraints.maxHeight),
+              // 눈금마다 길이를 정하지 않고 비율(지금 이야기 2 : 나머지 1)로 나눠 갖게 한다.
+              // 자리 크기가 갑자기 바뀌어도 바로 맞춰져 넘치지 않는다.
+              child: Column(
+                spacing: _gap,
+                children: [
+                  for (var i = start; i < end; i++)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: i == current ? 2 : 1),
+                      duration: _duration,
+                      curve: Curves.easeOutCubic,
+                      builder: (context, share, child) =>
+                          Expanded(flex: (share * 1000).round(), child: child!),
+                      child: AnimatedContainer(
+                        duration: _duration,
+                        curve: Curves.easeOutCubic,
+                        width: i == current ? 5 : 4,
+                        decoration: BoxDecoration(
+                          color: spectrumColorOf(stories[i])
+                              .withValues(alpha: i == current ? 1 : 0.6),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           );
         },
       ),

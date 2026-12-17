@@ -252,6 +252,43 @@ void main() {
     expect(picked, 1);
   });
 
+  for (final scale in [1.0, 1.3, 2.0, 3.0]) {
+    testWidgets('AppTabBar는 기본 높이이고, 좁은 폰에서 글자를 $scale배로 키워도 넘치지 않는다',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          bottomNavigationBar: AppTabBar(
+            currentIndex: 0,
+            onTap: (_) {},
+            items: [
+              ...AppTabItem.defaults.take(3),
+              // 실제 레코드 탭처럼 다른 아이콘보다 큰 앨범(32)
+              AppTabItem(
+                label: '레코드',
+                icon: Icons.circle,
+                selectedIcon: Icons.circle,
+                iconBuilder: (_, __) => const SizedBox.square(dimension: 32),
+              ),
+            ],
+          ),
+        ),
+      ));
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(AppTabBar)).height,
+          kBottomNavigationBarHeight);
+    });
+  }
+
   testWidgets('AppTabBar는 탭 4개를 보여주고 누른 탭 번호를 알린다', (tester) async {
     int? picked;
     await tester.pumpWidget(MaterialApp(

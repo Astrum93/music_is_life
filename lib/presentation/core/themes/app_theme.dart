@@ -112,13 +112,6 @@ abstract final class AppTheme {
               BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
         ),
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: c.inverseSurface,
-        contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: c.onInverseSurface),
-        behavior: SnackBarBehavior.floating,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderM),
-      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface,

@@ -257,6 +257,7 @@ class _RoomList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final messenger = Get.find<MessengerController>();
+    final miniPlayer = MiniPlayerInset.of(context);
     return Obx(() {
       // 차단한 사람과의 1:1 대화방은 목록에서 뺀다.
       final rooms = Get.find<SafetyController>()
@@ -264,13 +265,16 @@ class _RoomList extends StatelessWidget {
       if (rooms.isEmpty) {
         return SliverFillRemaining(
           hasScrollBody: false,
-          child: messenger.unreadOnly.value && messenger.rooms.isNotEmpty
-              ? const _NoUnreadRooms()
-              : const _EmptyRooms(),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: miniPlayer),
+            child: messenger.unreadOnly.value && messenger.rooms.isNotEmpty
+                ? const _NoUnreadRooms()
+                : const _EmptyRooms(),
+          ),
         );
       }
       return SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 24 + miniPlayer),
         sliver: DecoratedSliver(
           decoration: BoxDecoration(
             color: context.colors.surface,

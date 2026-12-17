@@ -10,6 +10,7 @@ import 'package:music_is_life/presentation/content/widgets/create_content_screen
 import 'package:music_is_life/presentation/home/widgets/home_cards.dart';
 import 'package:music_is_life/presentation/core/utils/story_stats.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
 import 'package:music_is_life/presentation/search/widgets/search_fragment.dart';
 import 'package:music_is_life/presentation/settings/widgets/settings_screen.dart';
 
@@ -56,6 +57,7 @@ class _HomeBodyState extends State<_HomeBody> {
 
   @override
   Widget build(BuildContext context) {
+    final miniPlayer = MiniPlayerInset.of(context);
     return Obx(() {
       // 내가 차단한 사람의 이야기는 피드·공감받는 이야기에서 뺀다.
       final safety = Get.find<SafetyController>();
@@ -85,8 +87,9 @@ class _HomeBodyState extends State<_HomeBody> {
                 return false;
               },
               child: ListView(
-                padding: const EdgeInsets.only(
-                    top: _HomeHeader.height, bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(
+                    top: _HomeHeader.height,
+                    bottom: AppSpacing.xxl + miniPlayer),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

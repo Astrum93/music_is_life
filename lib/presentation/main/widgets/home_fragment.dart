@@ -66,9 +66,9 @@ class _HomeFragmentState extends State<HomeFragment> {
         child: Scaffold(
           // 탭 번호는 HomeController에 둔다. 미니 프로필의 "이야기"처럼 다른 화면에서도 레코드 탭으로 보낼 수 있게.
           // 레코드 탭은 맨 위 앨범을 상태 표시줄 밑까지 깔아서, 위쪽 여백을 스스로 챙긴다.
-          // 미리 듣기 중이면 탭 바 위에 미니 플레이어가 떠서, 탭 화면 아래를 그만큼 비워 마지막 내용이 가려지지 않게 한다.
-          body: Obx(() => Padding(
-                padding: EdgeInsets.only(bottom: _miniPlayerSpace),
+          // 미리 듣기 중이면 탭 바 위에 미니 플레이어가 뜬다. 그 높이를 각 탭에 알려 주어 목록 끝에 여백을 두게 한다.
+          body: Obx(() => MiniPlayerInset(
+                height: _miniPlayerSpace,
                 child: SafeArea(
                   top: _home.tabIndex.value != _recordTab,
                   child: _tabItems.elementAt(_home.tabIndex.value),
