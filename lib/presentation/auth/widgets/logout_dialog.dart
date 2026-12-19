@@ -48,7 +48,7 @@ class LogoutDialog extends StatelessWidget {
             Text('로그아웃할까요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
             const SizedBox(height: AppSpacing.s),
             Text(
-              '다시 로그인하면 기록한 이야기와\n스펙트럼은 그대로 있어요.',
+              '다시 로그인하면 기록한 이야기와\n스펙트럼은 그대로 있어요',
               textAlign: TextAlign.center,
               style:
                   t.bodyMedium?.copyWith(fontSize: 14, color: c.textSecondary),

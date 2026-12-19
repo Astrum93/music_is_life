@@ -50,8 +50,8 @@ class MyDiaryCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   first
-                      ? '첫 번째 이야기를 남겨볼까요?'
-                      : '오늘은 ${formatCount(storyCount + 1)}번째 이야기를 남겨볼까요?',
+                      ? '첫 번째 이야기를 남겨 볼까요?'
+                      : '오늘은 ${formatCount(storyCount + 1)}번째 이야기를 남겨 볼까요?',
                   style: context.textStyles.titleMedium,
                 ),
               ],
@@ -343,9 +343,9 @@ class EmptyStoriesCard extends StatelessWidget {
           Icon(Icons.library_music_outlined,
               size: 32, color: context.colors.textTertiary),
           const SizedBox(height: AppSpacing.s),
-          Text('아직 공감받은 이야기가 없어요.', style: context.textStyles.titleMedium),
+          Text('아직 공감받은 이야기가 없어요', style: context.textStyles.titleMedium),
           const SizedBox(height: 2),
-          Text('인생곡과 함께 첫 이야기를 남겨보세요.', style: context.textStyles.bodySmall),
+          Text('인생곡과 함께 첫 이야기를 남겨 보세요', style: context.textStyles.bodySmall),
         ],
       ),
     );

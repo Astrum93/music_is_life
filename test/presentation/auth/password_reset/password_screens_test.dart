@@ -94,7 +94,7 @@ void main() {
       await tester.pump();
 
       expect(repository.sentTo, isEmpty);
-      expect(find.text('올바른 메일을 입력해 주세요.'), findsOneWidget);
+      expect(find.text('메일 주소를 확인해 주세요'), findsOneWidget);
     });
   });
 
@@ -114,12 +114,12 @@ void main() {
       await tester.pump();
 
       expect(repository.changed, isNull);
-      expect(find.text('지금 쓰는 비밀번호와 다르게 정해 주세요.'), findsOneWidget);
-      expect(find.text('새 비밀번호가 서로 달라요.'), findsOneWidget);
+      expect(find.text('지금 쓰는 비밀번호와 다르게 정해 주세요'), findsOneWidget);
+      expect(find.text('새 비밀번호가 서로 달라요'), findsOneWidget);
 
       await tester.enterText(field(1), '123');
       await tester.pump();
-      expect(find.text('비밀번호를 8자리 이상 입력해 주세요.'), findsOneWidget);
+      expect(find.text('비밀번호를 8자리 이상 입력해 주세요'), findsOneWidget);
     });
 
     testWidgets('맞게 입력하면 바꾸고 이전 화면으로 돌아간다', (tester) async {
@@ -145,13 +145,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.changed, (current: 'old123', next: 'newpass123'));
-      expect(find.text('비밀번호를 바꿨어요.'), findsOneWidget);
+      expect(find.text('비밀번호를 바꿨어요'), findsOneWidget);
       expect(find.byType(ChangePasswordScreen), findsNothing);
     });
 
     testWidgets('현재 비밀번호가 틀리면 알려 주고 화면에 남는다', (tester) async {
-      repository.changeResult =
-          const Failed(AuthFailure('현재 비밀번호가 올바르지 않습니다.'));
+      repository.changeResult = const Failed(AuthFailure('현재 비밀번호가 맞지 않아요'));
       await pump(tester, const ChangePasswordScreen());
 
       await tester.enterText(field(0), 'wrong1');
@@ -160,7 +159,7 @@ void main() {
       await tester.tap(find.text('비밀번호 바꾸기'));
       await tester.pumpAndSettle();
 
-      expect(find.text('현재 비밀번호가 올바르지 않습니다.'), findsOneWidget);
+      expect(find.text('현재 비밀번호가 맞지 않아요'), findsOneWidget);
       expect(find.byType(ChangePasswordScreen), findsOneWidget);
     });
 

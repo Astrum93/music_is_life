@@ -244,7 +244,7 @@ class _NoUnreadRooms extends StatelessWidget {
           Icon(Icons.mark_chat_read_outlined,
               size: 36, color: context.colors.textTertiary),
           const SizedBox(height: AppSpacing.s),
-          Text('안 읽은 메시지가 없어요.', style: context.textStyles.titleMedium),
+          Text('안 읽은 메시지가 없어요', style: context.textStyles.titleMedium),
         ],
       ),
     );
@@ -519,9 +519,9 @@ class _EmptyRooms extends StatelessWidget {
           Icon(Icons.forum_outlined,
               size: 36, color: context.colors.textTertiary),
           const SizedBox(height: AppSpacing.s),
-          Text('아직 채팅방이 없어요.', style: context.textStyles.titleMedium),
+          Text('아직 채팅방이 없어요', style: context.textStyles.titleMedium),
           const SizedBox(height: 2),
-          Text('오른쪽 위 + 버튼으로 친구와 대화를 시작해 보세요.',
+          Text('오른쪽 위 + 버튼으로 친구와 대화를 시작해 보세요',
               textAlign: TextAlign.center, style: context.textStyles.bodySmall),
         ],
       ),
@@ -542,7 +542,7 @@ Future<bool> confirmHideRoom(BuildContext context) async {
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
         title: Text('채팅방을 삭제할까요?', style: t.titleLarge),
         content: Text(
-          '내 목록과 지금까지의 대화가 나에게서만 사라져요.\n새 메시지가 오면 다시 나타나요.',
+          '지금까지의 대화가 나에게서만 사라져요\n새 메시지가 오면 다시 나타나요',
           style: t.bodyMedium?.copyWith(color: c.textSecondary),
         ),
         actions: [

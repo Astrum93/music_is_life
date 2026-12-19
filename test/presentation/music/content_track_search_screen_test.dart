@@ -72,13 +72,13 @@ void main() {
     await _pump(tester);
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Apple Music에서 찾아요.'), findsOneWidget);
+    expect(find.text('Apple Music에서 찾아요'), findsOneWidget);
   });
 
   testWidgets('검색하면 결과를 보여주고, 고르면 곡을 정하고 돌아간다', (tester) async {
     final (music, search) = await _pump(tester);
 
-    expect(find.text('곡을 찾아보세요.'), findsOneWidget);
+    expect(find.text('곡을 찾아 보세요'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '  city lights ');
     await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -104,7 +104,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(find.text('찾는 곡이 없어요.'), findsOneWidget);
-    expect(find.text('곡 이름과 아티스트를 함께 넣어 보세요.'), findsOneWidget);
+    expect(find.text('찾는 곡이 없어요'), findsOneWidget);
+    expect(find.text('곡 이름과 아티스트를 함께 넣어 보세요'), findsOneWidget);
   });
 }

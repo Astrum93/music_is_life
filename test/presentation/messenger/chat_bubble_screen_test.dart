@@ -102,7 +102,7 @@ void main() {
 
     expect(find.text('새벽 드라이브'), findsOneWidget);
     expect(find.text('2명 · 나, 너'), findsOneWidget);
-    expect(find.text('아직 나눈 이야기가 없어요.'), findsOneWidget);
+    expect(find.text('아직 나눈 대화가 없어요'), findsOneWidget);
   });
 
   testWidgets('같은 사람의 연속 메시지는 이름 한 번, 같은 분의 시각 한 번, 날짜는 바뀔 때마다',

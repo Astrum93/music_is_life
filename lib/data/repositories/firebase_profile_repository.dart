@@ -43,9 +43,10 @@ class FirebaseProfileRepository implements ProfileRepository {
           if (byUid[uid] case final profile?) profile,
       ]);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('사용자 정보를 불러오지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('프로필을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('사용자 정보를 불러오지 못했습니다.', e));
+      return Failed(UnknownFailure('프로필을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -57,39 +58,40 @@ class FirebaseProfileRepository implements ProfileRepository {
         for (final d in snap.docs) userProfileFromFirestore(d.id, d.data()),
       ]);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('사용자 목록을 불러오지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('사용자 목록을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('사용자 목록을 불러오지 못했습니다.', e));
+      return Failed(UnknownFailure('사용자 목록을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
   @override
   Future<Result<void>> updateIntroduction(String uid, String introduction) =>
       _guard(
-          '프로필 소개를 저장하지 못했습니다.',
+          '소개를 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요',
           () => _doc(uid)
               .update({UserInfoFields.introduction: introduction.trim()}));
 
   @override
   Future<Result<void>> updateTrack(String uid, ProfileTrack track) => _guard(
-      '대표곡을 저장하지 못했습니다.',
+      '인생곡을 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요',
       () => _doc(uid).update(profileTrackToFirestore(track)));
 
   @override
   Future<Result<void>> updateAvatar(String uid, ProfileTrack? avatar) => _guard(
-      '프로필 사진을 저장하지 못했습니다.',
+      '프로필 사진을 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요',
       () => _doc(uid).update(profileAvatarToFirestore(avatar)));
 
   @override
   Future<Result<void>> updateTaste(String uid, ProfileTaste taste) => _guard(
-      '나의 취향을 저장하지 못했습니다.',
+      '나의 취향을 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요',
       () => _doc(uid).update(profileTasteToFirestore(taste)));
 
   @override
   Future<Result<void>> updateRecordVisibility(
           String uid, RecordVisibility visibility) =>
       _guard(
-          '공개 범위를 저장하지 못했습니다.',
+          '공개 범위를 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요',
           () => _doc(uid)
               .update({UserInfoFields.recordVisibility: visibility.code}));
 

@@ -30,7 +30,7 @@ class SessionController extends GetxController {
 
   /// 로그인이 필요한 화면(홈 등)의 Binding에서 쓴다. AuthMiddleware가 먼저 막으므로 보통 null이 아니다.
   AuthUser get requireUser =>
-      currentUser ?? (throw StateError('로그인한 사용자가 없습니다.'));
+      currentUser ?? (throw StateError('로그인 정보가 없어요\n다시 로그인해 주세요'));
 
   bool get isLoggedIn => currentUser != null;
 

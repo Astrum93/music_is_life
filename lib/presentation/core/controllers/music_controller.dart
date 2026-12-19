@@ -119,14 +119,13 @@ class MusicController extends GetxController {
   Result<void> pickForContent(Track track) {
     if (pickedTrack.value != null) {
       return const Failed(
-          InvalidRequestFailure('게시물당 한 곡만 가능합니다.', code: 'already-picked'));
+          InvalidRequestFailure('이야기에는 한 곡만 고를 수 있어요', code: 'already-picked'));
     }
     pickedTrack.value = track;
     return const Success(null);
   }
 
   void clearPickedTrack() => pickedTrack.value = null;
-
 
   /// 곡 제목·가수로 30초 미리 듣기 주소를 찾는다. 없으면 `Success(null)`.
   Future<Result<String?>> findPreviewUrl(

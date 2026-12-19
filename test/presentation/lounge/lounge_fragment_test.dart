@@ -402,7 +402,7 @@ void main() {
       await _settle(tester);
       await tester.tap(_segment('팔로워'));
       await _settle(tester);
-      expect(_shown('아직 나를 팔로우한 사람이 없어요.'), findsOneWidget);
+      expect(_shown('아직 나를 팔로우한 사람이 없어요'), findsOneWidget);
       expect(tester.getRect(_merged().hitTestable()).top,
           closeTo(_headerBottom, 5));
     });
@@ -471,15 +471,15 @@ void main() {
 
   testWidgets('이야기가 없으면 안내 문구를 보여준다', (tester) async {
     await _pumpLounge(tester, const Size(390, 760), all: const []);
-    expect(_shown('아직 라운지에 이야기가 없어요.'), findsOneWidget);
+    expect(_shown('아직 라운지에 이야기가 없어요'), findsOneWidget);
 
     await tester.tap(_segment('팔로잉'));
     await tester.pump();
-    expect(_shown('아직 팔로우한 사람이 없어요.'), findsOneWidget);
+    expect(_shown('아직 팔로우한 사람이 없어요'), findsOneWidget);
 
     await tester.tap(_segment('팔로워'));
     await tester.pump();
-    expect(_shown('아직 나를 팔로우한 사람이 없어요.'), findsOneWidget);
+    expect(_shown('아직 나를 팔로우한 사람이 없어요'), findsOneWidget);
   });
 
   testWidgets('앨범 옆 레코드판: 작성자 칭호가 있으면 그 칭호의 판, 없으면 기본 판', (tester) async {

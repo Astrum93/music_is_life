@@ -133,7 +133,7 @@ class ContentsController extends GetxController {
   /// 게시물을 올린다. 올리는 중에 다시 누르면 무시해서 중복 게시를 막는다.
   Future<Result<Content>> post(NewContent content) async {
     if (isPosting.value) {
-      return const Failed(UnknownFailure('이미 게시물을 올리는 중입니다.'));
+      return const Failed(UnknownFailure('이야기를 올리는 중이에요'));
     }
     isPosting.value = true;
     try {

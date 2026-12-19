@@ -174,11 +174,12 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('1번째 이야기'), findsOneWidget);
-    expect(find.text('이 이야기에 어울리는 곡을 골라주세요'), findsOneWidget);
+    expect(find.text('이 이야기에 어울리는 곡을 골라 주세요'), findsOneWidget);
 
     await tester.tap(find.text('올리기'));
     await tester.pump();
-    expect(find.text('이 이야기에 어울리는 곡을 골라주세요.'), findsOneWidget);
+    // 곡 고르는 칸 제목과 같은 문구로 알림이 하나 더 뜬다
+    expect(find.text('이 이야기에 어울리는 곡을 골라 주세요'), findsNWidgets(2));
     expect(r.contents.created, isEmpty);
   });
 

@@ -364,7 +364,7 @@ void main() {
     await tester.fling(find.byType(PageView).last, const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('2026년 10월 · 0곡'), findsOneWidget);
-    expect(find.text('이 달에는 남긴 이야기가 없어요.'), findsOneWidget);
+    expect(find.text('이 달에는 남긴 이야기가 없어요'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -391,7 +391,7 @@ void main() {
     expect(find.text('나의 인생곡 정하기'), findsOneWidget);
     expect(find.text('디스코그래피'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('아직 남긴 이야기가 없어요.'), 300,
+    await tester.scrollUntilVisible(find.text('아직 남긴 이야기가 없어요'), 300,
         scrollable: _vertical);
     expect(tester.takeException(), isNull);
   });

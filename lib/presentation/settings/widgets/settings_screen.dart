@@ -226,7 +226,7 @@ class _SettingsTile extends StatelessWidget {
               style: context.textStyles.labelMedium
                   ?.copyWith(color: c.textTertiary))
           : null,
-      onTap: comingSoon ? () => showDoneSnackBar(context, '준비 중이에요.') : onTap,
+      onTap: comingSoon ? () => showDoneSnackBar(context, '준비 중이에요') : onTap,
     );
   }
 }

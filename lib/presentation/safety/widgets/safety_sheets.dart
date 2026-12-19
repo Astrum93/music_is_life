@@ -109,7 +109,7 @@ Future<bool> confirmBlock(BuildContext context,
   if (!context.mounted) return result is Success;
   switch (result) {
     case Success():
-      showDoneSnackBar(context, '$name님을 차단했어요.');
+      showDoneSnackBar(context, '$name님을 차단했어요');
       return true;
     case Failed(:final failure):
       showErrorSnackBar(context, failure.message);
@@ -257,8 +257,8 @@ class _ReportSheetState extends State<ReportSheet> {
     showDoneSnackBar(
         context,
         outcome == SafetyOutcome.blocked
-            ? '신고하고 ${target.ownerName}님을 차단했어요.'
-            : '신고했어요. 운영자가 확인할게요.');
+            ? '신고하고 ${target.ownerName}님을 차단했어요'
+            : '신고했어요\n운영자가 확인할게요');
     Navigator.of(context).pop(outcome);
   }
 
@@ -276,7 +276,7 @@ class _ReportSheetState extends State<ReportSheet> {
     return _SheetFrame(children: [
       Text('왜 신고하시나요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
       const SizedBox(height: 4),
-      Text('신고한 내용은 운영자가 확인하고, 상대에게는 누가 신고했는지 알리지 않아요.',
+      Text('운영자가 확인하고, 누가 신고했는지는 상대에게 알리지 않아요',
           style: t.bodySmall?.copyWith(color: c.textSecondary, height: 1.5)),
       const SizedBox(height: 8),
       for (final reason in ReportReason.values)
@@ -355,10 +355,10 @@ class BlockDialog extends StatelessWidget {
   final String name;
 
   static const lines = [
-    '이 사람의 이야기·레코드·채팅이 내게 보이지 않아요.',
-    '내가 이 사람을 팔로우하고 있었다면 팔로우가 끊어져요.',
-    '상대에게 차단했다고 알리지 않아요.',
-    '설정 > 차단한 사용자에서 언제든 풀 수 있어요.',
+    '이 사람의 이야기·레코드·채팅이 내게 보이지 않아요',
+    '팔로우하고 있었다면 팔로우가 끊어져요',
+    '상대에게 차단했다고 알리지 않아요',
+    '설정 > 차단한 사용자에서 언제든 풀 수 있어요',
   ];
 
   @override

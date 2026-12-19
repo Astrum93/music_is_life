@@ -45,15 +45,14 @@ class CreateChatController extends GetxController {
   Future<Result<ChatRoom>> create() async {
     if (name.value.trim().isEmpty) {
       return const Failed(
-          InvalidRequestFailure('채팅방 이름을 입력해 주세요.', code: 'no-name'));
+          InvalidRequestFailure('채팅방 이름을 입력해 주세요', code: 'no-name'));
     }
     if (members.length < 2) {
       return const Failed(
-          InvalidRequestFailure('함께할 친구를 한 명 이상 골라주세요.', code: 'no-member'));
+          InvalidRequestFailure('함께할 친구를 한 명 이상 골라 주세요', code: 'no-member'));
     }
     if (isCreating.value) {
-      return const Failed(
-          InvalidRequestFailure('채팅방을 만드는 중입니다.', code: 'busy'));
+      return const Failed(InvalidRequestFailure('채팅방을 만드는 중이에요', code: 'busy'));
     }
     isCreating.value = true;
     try {

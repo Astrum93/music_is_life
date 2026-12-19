@@ -17,13 +17,13 @@ class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
 
   static const guide = [
-    '링크를 누르고 앱으로 돌아오면 자동으로 확인해요.',
-    '메일이 안 오면 스팸함을 확인하거나 메일을 다시 보내 주세요.',
-    '메일 인증을 마쳐야 Music is Life를 쓸 수 있어요.',
+    '링크를 누르고 앱으로 돌아오면 자동으로 확인해요',
+    '메일이 안 오면 스팸함을 확인하거나 메일을 다시 보내 주세요',
+    '메일 인증을 마쳐야 Music is Life를 사용할 수 있어요',
   ];
 
-  static const notYetMessage = '아직 인증되지 않았어요. 메일의 링크를 먼저 눌러 주세요.';
-  static const doneMessage = '메일 인증이 끝났어요. 반가워요!';
+  static const notYetMessage = '아직 인증 전이에요\n메일의 링크를 먼저 눌러 주세요';
+  static const doneMessage = '인증이 끝났어요, 반가워요!';
 
   /// 인증을 확인한 뒤 완료 안내를 보여 주고 홈으로 가기까지 기다리는 시간
   static const homeDelay = Duration(seconds: 2);
@@ -75,7 +75,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        showDoneSnackBar(context, '인증 메일을 다시 보냈어요.');
+        showDoneSnackBar(context, '인증 메일을 다시 보냈어요');
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }
@@ -102,7 +102,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         onPressed: _leave,
       ),
       title: '메일을\n확인해 주세요',
-      subtitle: '${_controller.email} 으로 인증 메일을 보냈어요.',
+      subtitle: '${_controller.email} 으로 인증 메일을 보냈어요',
       children: [
         const AuthGuideList(VerifyEmailScreen.guide),
         const SizedBox(height: AppSpacing.xl),
@@ -142,8 +142,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 class LeaveVerificationDialog extends StatelessWidget {
   const LeaveVerificationDialog({super.key});
 
-  static const message = '같은 메일로 로그인하면 인증을 이어서 할 수 있어요.\n'
-      '메일이 틀렸다면 다른 닉네임으로 새로 가입해 주세요.';
+  static const message = '같은 메일로 로그인하면 인증을 이어서 할 수 있어요\n'
+      '메일이 틀렸다면 다른 닉네임으로 새로 가입해 주세요';
 
   @override
   Widget build(BuildContext context) {

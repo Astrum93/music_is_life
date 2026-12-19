@@ -93,7 +93,7 @@ void main() {
     expect(repository.reports.single.targetUid, 'bob');
     expect(repository.blocked, isEmpty);
     expect(outcomes, [SafetyOutcome.reported]);
-    expect(find.text('신고했어요. 운영자가 확인할게요.'), findsOneWidget);
+    expect(find.text('신고했어요\n운영자가 확인할게요'), findsOneWidget);
   });
 
   testWidgets('기타는 내용을 적어야 신고되고, 함께 차단하기를 켜면 차단까지 한다', (tester) async {
@@ -131,7 +131,7 @@ void main() {
     expect(repository.blocked.keys, ['bob']);
     expect(friends.unfollowed, ['bob']);
     expect(outcomes, [SafetyOutcome.blocked]);
-    expect(find.text('밤산책님을 차단했어요.'), findsOneWidget);
+    expect(find.text('밤산책님을 차단했어요'), findsOneWidget);
   });
 
   testWidgets('차단 확인에서 취소하면 아무것도 하지 않는다', (tester) async {
@@ -172,7 +172,7 @@ void main() {
 
     expect(repository.blocked.keys, ['gone']);
     expect(find.text('밤산책'), findsNothing);
-    expect(find.text('밤산책님 차단을 풀었어요.'), findsOneWidget);
+    expect(find.text('밤산책님 차단을 풀었어요'), findsOneWidget);
   });
 
   testWidgets('차단한 사용자가 없으면 안내를 보여 준다', (tester) async {

@@ -110,14 +110,15 @@ void main() {
   });
 
   testWidgets('저장에 실패하면 알리고 선택을 되돌린다', (tester) async {
-    profiles.result = const Failed(ServerFailure('공개 범위를 저장하지 못했습니다.'));
+    profiles.result =
+        const Failed(ServerFailure('공개 범위를 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요'));
     await pump(tester);
 
     await tester.tap(find.text('나만 보기'));
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('공개 범위를 저장하지 못했습니다.'), findsOneWidget);
+    expect(find.text('공개 범위를 저장하지 못했어요\n잠시 뒤 다시 시도해 주세요'), findsOneWidget);
     expect(
         find.descendant(
             of: find.ancestor(

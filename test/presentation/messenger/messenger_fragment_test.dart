@@ -306,7 +306,7 @@ void main() {
 
     await tester.tap(find.text('안 읽음'));
     await tester.pumpAndSettle();
-    expect(find.text('안 읽은 메시지가 없어요.'), findsOneWidget);
+    expect(find.text('안 읽은 메시지가 없어요'), findsOneWidget);
   });
 
   testWidgets('목록을 내려도 제목과 새 채팅방 만들기 버튼은 위에 남는다', (tester) async {
@@ -330,7 +330,7 @@ void main() {
 
   testWidgets('채팅방이 없으면 안내 문구, 인생곡 있는 친구가 없으면 그 줄을 숨긴다', (tester) async {
     await _pump(tester, rooms: const []);
-    expect(find.text('아직 채팅방이 없어요.'), findsOneWidget);
+    expect(find.text('아직 채팅방이 없어요'), findsOneWidget);
     expect(find.text('친구들의 인생곡'), findsNothing);
     expect(tester.takeException(), isNull);
   });

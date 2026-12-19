@@ -130,7 +130,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fakes.profile.updated?.id, 't2');
-      expect(find.text('인생곡을 「파도 소리」으로 바꿨어요.'), findsOneWidget);
+      expect(find.text('인생곡을 ‘파도 소리’(으)로 바꿨어요'), findsOneWidget);
     });
 
     testWidgets('왼쪽으로 밀면 지운다', (tester) async {
@@ -147,7 +147,7 @@ void main() {
     testWidgets('담아 둔 곡이 없으면 담으러 가기를 보여준다', (tester) async {
       await _pump(tester, const MusicCollectionScreen());
 
-      expect(find.text('담아 둔 곡이 없어요.'), findsOneWidget);
+      expect(find.text('담아 둔 곡이 없어요'), findsOneWidget);
       expect(find.text('곡 담으러 가기'), findsOneWidget);
     });
   });

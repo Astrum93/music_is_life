@@ -42,7 +42,7 @@ class FirebaseFriendsRepository implements FriendsRepository {
   }) async {
     if (me == target) {
       return const Failed(
-          InvalidRequestFailure('나 자신은 팔로우할 수 없습니다.', code: 'self'));
+          InvalidRequestFailure('나 자신은 팔로우할 수 없어요', code: 'self'));
     }
     FieldValue op(String uid) =>
         follow ? FieldValue.arrayUnion([uid]) : FieldValue.arrayRemove([uid]);
@@ -56,11 +56,13 @@ class FirebaseFriendsRepository implements FriendsRepository {
       return const Success(null);
     } on FirebaseException catch (e) {
       return Failed(ServerFailure(
-        follow ? '팔로우하지 못했습니다.' : '팔로우를 취소하지 못했습니다.',
+        follow
+            ? '팔로우하지 못했어요\n잠시 뒤 다시 시도해 주세요'
+            : '팔로우를 취소하지 못했어요\n잠시 뒤 다시 시도해 주세요',
         code: e.code,
       ));
     } catch (e) {
-      return Failed(UnknownFailure('팔로우 상태를 바꾸지 못했습니다.', e));
+      return Failed(UnknownFailure('팔로우 상태를 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 }

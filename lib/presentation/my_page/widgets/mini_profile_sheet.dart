@@ -113,7 +113,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        showDoneSnackBar(context, '${widget.profile.userName}님 차단을 풀었어요.');
+        showDoneSnackBar(context, '${widget.profile.userName}님 차단을 풀었어요');
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }

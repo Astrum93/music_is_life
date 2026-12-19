@@ -146,18 +146,18 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
                   EmptyNotice(
                     icon: Icons.people_outline_rounded,
                     title: switch (_tab) {
-                      FavoritesFragment.friendsTab => '아직 서로 팔로우한 친구가 없어요.',
-                      FavoritesFragment.followingTab => '아직 팔로우한 사람이 없어요.',
-                      _ => isMine ? '아직 나를 팔로우한 사람이 없어요.' : '아직 팔로워가 없어요.',
+                      FavoritesFragment.friendsTab => '아직 서로 팔로우한 친구가 없어요',
+                      FavoritesFragment.followingTab => '아직 팔로우한 사람이 없어요',
+                      _ => isMine ? '아직 나를 팔로우한 사람이 없어요' : '아직 팔로워가 없어요',
                     },
                     body: !isMine
                         ? ''
                         : switch (_tab) {
                             FavoritesFragment.friendsTab =>
-                              '나를 팔로우한 사람을 맞팔로우하면 친구가 돼요.',
+                              '나를 팔로우한 사람을 맞팔로우하면 친구가 돼요',
                             FavoritesFragment.followingTab =>
-                              '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요.',
-                            _ => '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요.',
+                              '검색이나 친구 찾기에서 마음에 드는 사람을 팔로우해 보세요',
+                            _ => '이야기를 남기면 같은 노래를 좋아하는 사람이 찾아와요',
                           },
                   ),
                 ])

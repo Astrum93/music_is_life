@@ -16,7 +16,7 @@ class RecordVisibilityScreen extends StatefulWidget {
 
   static const hidden = ['인생 스펙트럼', '디스코그래피 (N집)', '타임라인 달력'];
   static const shown = [
-    '이름 · 프로필 앨범 · 인생곡 · 소개',
+    '닉네임 · 프로필 앨범 · 인생곡 · 소개',
     '홈과 라운지에 보이는 이야기',
   ];
 
@@ -72,7 +72,7 @@ class _RecordVisibilityScreenState extends State<RecordVisibilityScreen> {
                                 style: t.headlineMedium
                                     ?.copyWith(fontSize: 26, height: 1.32)),
                             const SizedBox(height: AppSpacing.s),
-                            Text('스펙트럼 · 디스코그래피 · 타임라인을 볼 수 있는 사람이에요.',
+                            Text('스펙트럼 · 디스코그래피 · 타임라인을 볼 수 있는 사람이에요',
                                 style: t.bodyMedium
                                     ?.copyWith(color: c.textSecondary)),
                             const SizedBox(height: AppSpacing.xl),

@@ -50,7 +50,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        showDoneSnackBar(context, '$name님 차단을 풀었어요.');
+        showDoneSnackBar(context, '$name님 차단을 풀었어요');
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }
@@ -81,13 +81,13 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                         child: EmptyNotice(
                           icon: Icons.block_rounded,
                           title: '차단한 사용자가 없어요',
-                          body: '이야기나 프로필의 ⋯에서 차단할 수 있어요.',
+                          body: '이야기나 프로필의 ⋯에서 차단할 수 있어요',
                         ),
                       )
                     else ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                        child: Text('차단한 사람의 이야기·레코드·채팅은 내게 보이지 않아요.',
+                        child: Text('차단한 사람의 이야기·레코드·채팅은 내게 보이지 않아요',
                             style:
                                 t.bodySmall?.copyWith(color: c.textSecondary)),
                       ),

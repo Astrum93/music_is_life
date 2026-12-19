@@ -254,8 +254,9 @@ class RecordTitleSheet extends StatelessWidget {
               Text('레코드 칭호', style: t.headlineSmall?.copyWith(fontSize: 20)),
               const SizedBox(height: 6),
               Text(
-                '한 해 동안 기록한 날 수로 칭호가 올라요.\n'
-                '하루에 여러 곡을 남겨도 하루로 세고, 1월 1일에 새로 시작해요.',
+                '한 해 동안 기록한 날 수로 칭호가 올라요\n'
+                '하루에 여러 곡을 남겨도 하루로 세요\n'
+                '1월 1일에 새로 시작해요',
                 style:
                     t.bodySmall?.copyWith(color: c.textSecondary, height: 1.55),
               ),

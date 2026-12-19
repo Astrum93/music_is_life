@@ -169,9 +169,9 @@ void main() {
     testWidgets('이름으로 찾으면 맞는 사람만 보이고, 없으면 안내한다', (tester) async {
       await _pump(tester, const AddFriendsFragment());
 
-      await tester.tap(find.text('이름으로 찾기'));
+      await tester.tap(find.text('닉네임으로 찾기'));
       await tester.pumpAndSettle();
-      expect(find.text('이름으로 찾아보세요.'), findsOneWidget);
+      expect(find.text('닉네임으로 찾아 보세요'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '바다');
       await tester.pumpAndSettle();
@@ -180,7 +180,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), '없는이름');
       await tester.pumpAndSettle();
-      expect(find.text('「없는이름」와 맞는 사람이 없어요.'), findsOneWidget);
+      expect(find.text('‘없는이름’에 맞는 사람이 없어요'), findsOneWidget);
     });
   });
 
@@ -215,8 +215,8 @@ void main() {
     testWidgets('아무도 없으면 안내를 보여준다', (tester) async {
       await _pump(tester, const FavoritesFragment());
 
-      expect(find.text('아직 서로 팔로우한 친구가 없어요.'), findsOneWidget);
-      expect(find.text('나를 팔로우한 사람을 맞팔로우하면 친구가 돼요.'), findsOneWidget);
+      expect(find.text('아직 서로 팔로우한 친구가 없어요'), findsOneWidget);
+      expect(find.text('나를 팔로우한 사람을 맞팔로우하면 친구가 돼요'), findsOneWidget);
     });
   });
 }

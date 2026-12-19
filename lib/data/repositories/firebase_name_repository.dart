@@ -27,9 +27,10 @@ class FirebaseNameRepository implements NameRepository {
       final doc = await _usernames.doc(name.trim()).get();
       return Success(!doc.exists);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('이름을 확인하지 못했어요.', code: e.code));
+      return Failed(
+          ServerFailure('닉네임을 확인하지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('이름을 확인하지 못했어요.', e));
+      return Failed(UnknownFailure('닉네임을 확인하지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -81,9 +82,10 @@ class FirebaseNameRepository implements NameRepository {
     } on _NameError catch (e) {
       return Failed(AuthFailure(e.message, code: e.code));
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('이름을 바꾸지 못했어요.', code: e.code));
+      return Failed(
+          ServerFailure('닉네임을 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('이름을 바꾸지 못했어요.', e));
+      return Failed(UnknownFailure('닉네임을 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
 
     // 2. 이름은 이미 바뀌었다. 아래는 다른 곳에 복사해 둔 이름을 맞추는 일이라,
@@ -143,8 +145,8 @@ class _NameError implements Exception {
   final String code;
 
   String get message => switch (code) {
-        'same-name' => '지금 쓰는 이름이에요.',
-        'name-change-too-soon' => '이름은 30일에 한 번 바꿀 수 있어요.',
-        _ => '이미 사용 중인 이름이에요.',
+        'same-name' => '지금 쓰는 닉네임이에요',
+        'name-change-too-soon' => '닉네임은 30일에 한 번 바꿀 수 있어요',
+        _ => '이미 사용 중인 닉네임이에요',
       };
 }

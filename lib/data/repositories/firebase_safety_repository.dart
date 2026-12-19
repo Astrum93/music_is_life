@@ -38,8 +38,7 @@ class FirebaseSafetyRepository implements SafetyRepository {
   Future<Result<void>> block(
       {required String me, required String target}) async {
     if (me == target) {
-      return const Failed(
-          InvalidRequestFailure('나 자신은 차단할 수 없습니다.', code: 'self'));
+      return const Failed(InvalidRequestFailure('나는 차단할 수 없어요', code: 'self'));
     }
     try {
       await _private(me).set({
@@ -47,7 +46,7 @@ class FirebaseSafetyRepository implements SafetyRepository {
       }, SetOptions(merge: true));
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('차단하지 못했습니다.', code: e.code));
+      return Failed(ServerFailure('차단하지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 
@@ -58,7 +57,8 @@ class FirebaseSafetyRepository implements SafetyRepository {
       await _private(me).update({'$blockedField.$target': FieldValue.delete()});
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('차단을 풀지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('차단을 풀지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 
@@ -80,7 +80,7 @@ class FirebaseSafetyRepository implements SafetyRepository {
       });
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('신고하지 못했습니다.', code: e.code));
+      return Failed(ServerFailure('신고하지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 }

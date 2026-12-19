@@ -48,7 +48,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     switch (result) {
       case Success():
         // 스낵바는 앱 전체에 하나라서, 화면을 모두 닫은 뒤에도 웰컴 위에 보인다.
-        showDoneSnackBar(context, '탈퇴가 끝났어요. 그동안 함께해 주셔서 고마워요.');
+        showDoneSnackBar(context, '탈퇴가 끝났어요\n그동안 함께해 주셔서 고마워요');
         Get.offAllNamed(Routes.welcome);
       case Failed(:final failure):
         setState(() => _loading = false);
@@ -86,8 +86,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             style: t.headlineMedium?.copyWith(fontSize: 26)),
                         const SizedBox(height: AppSpacing.s),
                         Text(
-                          '탈퇴하면 아래 기록이 바로 지워지고, 되돌릴 수 없어요.\n'
-                          '같은 메일로 다시 가입하면 새 계정으로 시작해요.',
+                          '탈퇴하면 아래 기록이 바로 지워지고 되돌릴 수 없어요\n'
+                          '같은 메일로 다시 가입하면 새 계정으로 시작해요',
                           style: t.bodyMedium
                               ?.copyWith(color: c.textSecondary, height: 1.5),
                         ),
@@ -104,7 +104,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           icon: Icons.chat_bubble_outline_rounded,
                           color: c.textSecondary,
                           lines: const [
-                            '채팅방에 보낸 메시지는 대화 상대의 기록이라 남아요.',
+                            '채팅방에 보낸 메시지는 대화 상대의 기록이라 남아요',
                           ],
                         ),
                         const SizedBox(height: AppSpacing.l),

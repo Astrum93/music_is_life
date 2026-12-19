@@ -83,12 +83,12 @@ class AppleMusicRepository
         response = await _get(uri, await _token(forceRefresh: true));
       }
       if (response.statusCode != 200) {
-        return Failed(ServerFailure('$what 검색하지 못했습니다.',
+        return Failed(ServerFailure('$what 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요',
             code: 'apple-music-${response.statusCode}'));
       }
       return Success(parse(utf8.decode(response.bodyBytes)));
     } catch (e) {
-      return Failed(UnknownFailure('$what 검색하지 못했습니다.', e));
+      return Failed(UnknownFailure('$what 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 

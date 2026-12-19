@@ -28,11 +28,11 @@ enum PasswordRule {
 /// 새 비밀번호 검사 (가입·비밀번호 변경 공통)
 String? validateNewPassword(String? value) {
   final v = value ?? '';
-  if (v.isEmpty) return '비밀번호를 입력해 주세요.';
+  if (v.isEmpty) return '비밀번호를 입력해 주세요';
   if (!PasswordRule.length.isMet(v)) {
-    return '비밀번호를 ${PasswordRule.minLength}자리 이상 입력해 주세요.';
+    return '비밀번호를 ${PasswordRule.minLength}자리 이상 입력해 주세요';
   }
-  if (!PasswordRule.lowercaseAndDigit.isMet(v)) return '영문 소문자와 숫자를 모두 넣어 주세요.';
+  if (!PasswordRule.lowercaseAndDigit.isMet(v)) return '영문 소문자와 숫자를 모두 넣어 주세요';
   return null;
 }
 

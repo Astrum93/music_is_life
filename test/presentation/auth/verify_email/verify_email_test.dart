@@ -318,7 +318,7 @@ void main() {
       await tester.tap(find.text('메일 다시 보내기'));
       await tester.pump();
       expect(auth.sends, 1);
-      expect(find.text('인증 메일을 다시 보냈어요.'), findsOneWidget);
+      expect(find.text('인증 메일을 다시 보냈어요'), findsOneWidget);
       expect(find.text('메일 다시 보내기 · 15초'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 1));

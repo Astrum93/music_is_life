@@ -110,7 +110,8 @@ class FirebaseContentsRepository implements ContentsRepository {
       ]);
       return Success(_newest(snaps.expand(_toContents), limit));
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('게시물을 더 불러오지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('이야기를 더 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 
@@ -140,9 +141,10 @@ class FirebaseContentsRepository implements ContentsRepository {
           .get();
       return Success(_toContents(snap));
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('게시물을 불러오지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('이야기를 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('게시물을 불러오지 못했습니다.', e));
+      return Failed(UnknownFailure('이야기를 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -210,9 +212,10 @@ class FirebaseContentsRepository implements ContentsRepository {
       });
       return Success(created);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('게시물을 올리지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('이야기를 올리지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('게시물을 올리지 못했습니다.', e));
+      return Failed(UnknownFailure('이야기를 올리지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -225,7 +228,7 @@ class FirebaseContentsRepository implements ContentsRepository {
       _react(
         contentId,
         _toggle(ContentFields.likedBy, ContentFields.likeCount, uid, liked),
-        '울림을 반영하지 못했습니다.',
+        '울림을 남기지 못했어요\n잠시 뒤 다시 시도해 주세요',
       );
 
   /// 반응 목록 [list]에 [uid]를 넣거나 빼고, 개수 [count]를 그만큼 바꾸는 필드들
@@ -251,7 +254,7 @@ class FirebaseContentsRepository implements ContentsRepository {
       return const Success(null);
     } on FirebaseException catch (e) {
       return Failed(e.code == 'not-found'
-          ? const ServerFailure('게시물을 찾을 수 없습니다.', code: 'not-found')
+          ? const ServerFailure('이야기를 찾지 못했어요', code: 'not-found')
           : ServerFailure(errorMessage, code: e.code));
     } catch (e) {
       return Failed(UnknownFailure(errorMessage, e));

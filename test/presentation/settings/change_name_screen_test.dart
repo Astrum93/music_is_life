@@ -73,7 +73,7 @@ void main() {
   testWidgets('지금 이름과 안내를 보여 준다', (tester) async {
     await pump(tester);
 
-    expect(find.text('지금 이름: 하루한곡'), findsOneWidget);
+    expect(find.text('지금 닉네임: 하루한곡'), findsOneWidget);
     for (final line in ChangeNameScreen.guide) {
       expect(find.text(line), findsOneWidget);
     }
@@ -83,13 +83,13 @@ void main() {
     await pump(tester);
 
     await type(tester, '밤산책');
-    expect(find.text('사용할 수 있는 이름이에요.'), findsOneWidget);
+    expect(find.text('사용할 수 있는 닉네임이에요'), findsOneWidget);
 
-    await tester.tap(find.text('이름 바꾸기'));
+    await tester.tap(find.text('닉네임 바꾸기'));
     await tester.pumpAndSettle();
 
     expect(names.lastChange, (uid: 'me', newName: '밤산책'));
-    expect(find.text('이름을 바꿨어요.'), findsOneWidget);
+    expect(find.text('닉네임을 바꿨어요'), findsOneWidget);
     expect(find.byType(ChangeNameScreen), findsNothing);
   });
 
@@ -97,9 +97,9 @@ void main() {
     await pump(tester);
 
     await type(tester, '남의이름');
-    expect(find.text('이미 사용 중인 이름이에요.'), findsOneWidget);
+    expect(find.text('이미 사용 중인 닉네임이에요'), findsOneWidget);
 
-    await tester.tap(find.text('이름 바꾸기'));
+    await tester.tap(find.text('닉네임 바꾸기'));
     await tester.pump();
     expect(names.lastChange, isNull);
   });
@@ -108,33 +108,33 @@ void main() {
     await pump(tester);
 
     await type(tester, '하루한곡');
-    await tester.tap(find.text('이름 바꾸기'));
+    await tester.tap(find.text('닉네임 바꾸기'));
     await tester.pump();
 
-    expect(find.text('지금 쓰는 이름이에요.'), findsOneWidget);
+    expect(find.text('지금 쓰는 닉네임이에요'), findsOneWidget);
     expect(names.lastChange, isNull);
   });
 
   testWidgets('바꾸다 누가 먼저 가져갔으면 이름 칸에 알려 준다', (tester) async {
     await pump(tester);
     names.changeResult = const Failed(
-        AuthFailure('이미 사용 중인 이름이에요.', code: 'name-already-in-use'));
+        AuthFailure('이미 사용 중인 닉네임이에요', code: 'name-already-in-use'));
 
     await type(tester, '밤산책');
-    await tester.tap(find.text('이름 바꾸기'));
+    await tester.tap(find.text('닉네임 바꾸기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('이미 사용 중인 이름이에요.'), findsOneWidget);
+    expect(find.text('이미 사용 중인 닉네임이에요'), findsOneWidget);
     expect(find.byType(ChangeNameScreen), findsOneWidget);
   });
 
   testWidgets('바꾼 지 30일이 안 됐으면 입력을 막고 다시 바꿀 수 있는 날을 알려 준다', (tester) async {
     await pump(tester, changedAt: DateTime(2026, 11, 20));
 
-    expect(find.text('12월 20일부터 다시 바꿀 수 있어요.'), findsOneWidget);
+    expect(find.text('12월 20일부터 다시 바꿀 수 있어요'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
 
-    await tester.tap(find.text('이름 바꾸기'));
+    await tester.tap(find.text('닉네임 바꾸기'));
     await tester.pump();
     expect(names.lastChange, isNull);
   });

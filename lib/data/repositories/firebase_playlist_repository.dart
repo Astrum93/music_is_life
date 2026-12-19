@@ -35,9 +35,10 @@ class FirebasePlaylistRepository implements PlaylistRepository {
       });
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('음악 컬렉션에 담지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('음악 컬렉션에 담지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('음악 컬렉션에 담지 못했습니다.', e));
+      return Failed(UnknownFailure('음악 컬렉션에 담지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -47,9 +48,10 @@ class FirebasePlaylistRepository implements PlaylistRepository {
       await _playlist(uid).doc(docId).delete();
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('음악 컬렉션에서 지우지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('음악 컬렉션에서 지우지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('음악 컬렉션에서 지우지 못했습니다.', e));
+      return Failed(UnknownFailure('음악 컬렉션에서 지우지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 }

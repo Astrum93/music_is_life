@@ -66,7 +66,7 @@ class WelcomeScreen extends StatelessWidget {
                                       ?.copyWith(fontSize: 28, height: 1.32)),
                               const SizedBox(height: 10),
                               Text(
-                                '당신의 인생곡을 다른 사람들과 나누고, 한 곡씩 쌓아 나만의 스펙트럼을 만들어보세요.',
+                                '당신의 인생곡을 다른 사람들과 나누고, 한 곡씩 쌓아 나만의 스펙트럼을 만들어보세요',
                                 style: t.bodyMedium
                                     ?.copyWith(color: c.textSecondary),
                               ),
