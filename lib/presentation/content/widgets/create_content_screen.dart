@@ -68,15 +68,15 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
   Future<void> _submit() async {
     final track = _music.pickedTrack.value;
     if (track == null) {
-      showErrorSnackBar(context, '이 이야기에 어울리는 곡을 골라주세요.');
+      showErrorSnackBar(context, '이 이야기에 어울리는 곡을 골라 주세요');
       return;
     }
     if (_title.text.trim().isEmpty) {
-      showErrorSnackBar(context, '제목을 적어주세요.');
+      showErrorSnackBar(context, '제목을 적어 주세요');
       return;
     }
     if (_body.text.trim().isEmpty) {
-      showErrorSnackBar(context, '짧은 이야기를 적어주세요.');
+      showErrorSnackBar(context, '짧은 이야기를 적어 주세요');
       return;
     }
     FocusScope.of(context).unfocus();
@@ -156,7 +156,7 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                               keyboardType: TextInputType.multiline,
                               style: t.bodyMedium,
                               decoration: _plain(
-                                '이 노래와 함께한 순간을 짧게 적어보세요.',
+                                '이 노래와 함께한 순간을 짧게 적어 보세요',
                                 t.bodyMedium?.copyWith(color: c.textTertiary),
                               ),
                             ),
@@ -181,7 +181,7 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  '사진은 올리지 않아요. 고른 곡의 앨범이 이야기의 이미지가 돼요.',
+                                  '사진 대신 고른 곡의 앨범이 이야기의 이미지가 돼요',
                                   style: t.bodySmall
                                       ?.copyWith(color: c.textTertiary),
                                 ),
@@ -287,7 +287,7 @@ class _TrackPicker extends StatelessWidget {
               children: [
                 Icon(Icons.album_outlined, size: 36, color: c.textPrimary),
                 const SizedBox(height: AppSpacing.s),
-                Text('이 이야기에 어울리는 곡을 골라주세요', style: t.titleMedium),
+                Text('이 이야기에 어울리는 곡을 골라 주세요', style: t.titleMedium),
                 const SizedBox(height: 2),
                 Text('곡의 앨범이 이야기 카드의 B면이 돼요', style: t.bodySmall),
               ],

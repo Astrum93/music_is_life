@@ -204,12 +204,12 @@ void main() {
     await tester.pumpWidget(
         _wrap(MyDiaryCard(storyCount: 0, dayCount: 0, onWrite: () {})));
     expect(find.text('DAY 1'), findsOneWidget);
-    expect(find.text('첫 번째 이야기를 남겨볼까요?'), findsOneWidget);
+    expect(find.text('첫 번째 이야기를 남겨 볼까요?'), findsOneWidget);
 
     await tester.pumpWidget(
         _wrap(MyDiaryCard(storyCount: 287, dayCount: 412, onWrite: () {})));
     expect(find.text('D+412'), findsOneWidget);
-    expect(find.text('오늘은 288번째 이야기를 남겨볼까요?'), findsOneWidget);
+    expect(find.text('오늘은 288번째 이야기를 남겨 볼까요?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

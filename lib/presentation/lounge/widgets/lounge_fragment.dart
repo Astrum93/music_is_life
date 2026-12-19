@@ -195,30 +195,30 @@ class _LoungeFeedState extends State<_LoungeFeed> {
     return switch (widget.tab) {
       _LoungeTab.all => const _EmptyMessage(
           icon: Icons.album_outlined,
-          title: '아직 라운지에 이야기가 없어요.',
-          subtitle: '인생곡과 함께 첫 이야기를 남겨보세요.',
+          title: '아직 라운지에 이야기가 없어요',
+          subtitle: '인생곡과 함께 첫 이야기를 남겨 보세요',
         ),
       _LoungeTab.following => relations.following.isEmpty
           ? const _EmptyMessage(
               icon: Icons.person_add_alt_rounded,
-              title: '아직 팔로우한 사람이 없어요.',
-              subtitle: '마음에 드는 이야기의 작성자를 팔로우해 보세요.',
+              title: '아직 팔로우한 사람이 없어요',
+              subtitle: '마음에 드는 이야기의 작성자를 팔로우해 보세요',
             )
           : const _EmptyMessage(
               icon: Icons.album_outlined,
-              title: '팔로우한 사람의 이야기가 아직 없어요.',
-              subtitle: '새 이야기가 올라오면 여기에 모여요.',
+              title: '팔로우한 사람의 이야기가 아직 없어요',
+              subtitle: '새 이야기가 올라오면 여기에 모여요',
             ),
       _LoungeTab.followers => relations.followers.isEmpty
           ? const _EmptyMessage(
               icon: Icons.group_outlined,
-              title: '아직 나를 팔로우한 사람이 없어요.',
-              subtitle: '이야기를 남기면 누군가 찾아올 거예요.',
+              title: '아직 나를 팔로우한 사람이 없어요',
+              subtitle: '이야기를 남기면 누군가 찾아올 거예요',
             )
           : const _EmptyMessage(
               icon: Icons.album_outlined,
-              title: '나를 팔로우한 사람의 이야기가 아직 없어요.',
-              subtitle: '새 이야기가 올라오면 여기에 모여요.',
+              title: '나를 팔로우한 사람의 이야기가 아직 없어요',
+              subtitle: '새 이야기가 올라오면 여기에 모여요',
             ),
     };
   }

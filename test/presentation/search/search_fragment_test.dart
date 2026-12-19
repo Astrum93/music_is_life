@@ -205,10 +205,10 @@ void main() {
     await _pump(tester);
     await tester.enterText(find.byType(TextField), 'zz');
     await tester.pump();
-    expect(find.text('‘zz’에 맞는 결과가 없어요.'), findsOneWidget);
+    expect(find.text('‘zz’에 맞는 결과가 없어요'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump();
-    expect(find.text('‘zzz’에 맞는 결과가 없어요.'), findsOneWidget);
+    expect(find.text('‘zzz’에 맞는 결과가 없어요'), findsOneWidget);
   });
 }

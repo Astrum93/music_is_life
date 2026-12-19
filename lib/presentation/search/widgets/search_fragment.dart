@@ -76,7 +76,7 @@ class _SearchFragmentState extends State<SearchFragment> {
                               textInputAction: TextInputAction.search,
                               style: context.textStyles.bodyLarge,
                               decoration: InputDecoration(
-                                hintText: '사용자 이름이나 이야기 제목',
+                                hintText: '닉네임이나 이야기 제목',
                                 prefixIcon: Icon(Icons.search_rounded,
                                     color: c.textSecondary),
                                 suffixIcon: ValueListenableBuilder(
@@ -143,15 +143,15 @@ class _SearchFragmentState extends State<SearchFragment> {
                             return const _Message(
                               icon: Icons.manage_search_rounded,
                               title: '누구의 인생곡이 궁금한가요?',
-                              subtitle: '사용자 이름이나 이야기 제목으로 찾아보세요.',
+                              subtitle: '닉네임이나 이야기 제목으로 찾아 보세요',
                             );
                           }
                           if ((_tab == 0 ? users.length : contents.length) ==
                               0) {
                             return _Message(
                               icon: Icons.search_off_rounded,
-                              title: '‘$keyword’에 맞는 결과가 없어요.',
-                              subtitle: '다른 단어로 찾아보세요.',
+                              title: '‘$keyword’에 맞는 결과가 없어요',
+                              subtitle: '다른 단어로 찾아 보세요',
                             );
                           }
                           // 검색 화면은 열 때 모든 게시물을 한 번 읽으므로, 그 목록으로 기록을 계산한다.
