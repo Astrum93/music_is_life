@@ -51,7 +51,7 @@ void main() {
       expect(result, isA<Failed>());
       final failure = (result as Failed).failure;
       expect(failure, isA<AuthFailure>());
-      expect(failure.message, '메일 또는 비밀번호가 올바르지 않습니다.');
+      expect(failure.message, '메일 또는 비밀번호가 맞지 않아요');
     });
 
     test('네트워크 오류는 NetworkFailure로 바뀐다', () async {
@@ -167,7 +167,7 @@ void main() {
 
       final result = await repository.signUp(params);
 
-      expect((result as Failed).failure.message, '이미 가입된 메일입니다.');
+      expect((result as Failed).failure.message, '이미 가입된 메일이에요');
       expect(((result as Failed).failure as AuthFailure).code,
           'email-already-in-use');
       final userInfo = await firestore.collection('users').get();
@@ -328,7 +328,7 @@ void main() {
       final result = await repository.deleteAccount(password: 'wrong1');
 
       expect((result as Failed).failure, isA<AuthFailure>());
-      expect(result.failure.message, '메일 또는 비밀번호가 올바르지 않습니다.');
+      expect(result.failure.message, '메일 또는 비밀번호가 맞지 않아요');
       expect((await firestore.doc('users/me').get()).exists, isTrue);
       expect(auth.currentUser, isNotNull);
     });

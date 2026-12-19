@@ -100,7 +100,7 @@ class VerifyEmailController extends GetxController {
   /// 인증 메일을 다시 보낸다. 기다리는 중이거나 보내는 중이면 아무것도 하지 않는다.
   Future<Result<void>> resend() async {
     if (cooldown.value > 0 || sending.value) {
-      return const Failed(AuthFailure('잠시 후 다시 보낼 수 있어요.'));
+      return const Failed(AuthFailure('잠시 뒤 다시 보낼 수 있어요'));
     }
     sending.value = true;
     try {

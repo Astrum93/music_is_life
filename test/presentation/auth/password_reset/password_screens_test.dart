@@ -94,7 +94,7 @@ void main() {
       await tester.pump();
 
       expect(repository.sentTo, isEmpty);
-      expect(find.text('올바른 메일을 입력해 주세요.'), findsOneWidget);
+      expect(find.text('메일 주소를 확인해 주세요'), findsOneWidget);
     });
   });
 
@@ -119,7 +119,7 @@ void main() {
 
       await tester.enterText(field(1), '123');
       await tester.pump();
-      expect(find.text('비밀번호를 8자리 이상 입력해 주세요.'), findsOneWidget);
+      expect(find.text('비밀번호를 8자리 이상 입력해 주세요'), findsOneWidget);
     });
 
     testWidgets('맞게 입력하면 바꾸고 이전 화면으로 돌아간다', (tester) async {

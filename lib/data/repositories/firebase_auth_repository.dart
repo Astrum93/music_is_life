@@ -46,13 +46,13 @@ class FirebaseAuthRepository implements AuthRepository {
       );
       final user = credential.user;
       if (user == null) {
-        return const Failed(AuthFailure('로그인에 실패했습니다.'));
+        return const Failed(AuthFailure('로그인하지 못했어요\n잠시 뒤 다시 시도해 주세요'));
       }
       return Success(user.toEntity());
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('로그인 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(UnknownFailure('로그인하지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -67,7 +67,7 @@ class FirebaseAuthRepository implements AuthRepository {
           await _firestore.collection(_usernamesCollection).doc(name).get();
       if (taken.exists) {
         return const Failed(
-          AuthFailure('이미 사용 중인 이름입니다.', code: 'name-already-in-use'),
+          AuthFailure('이미 사용 중인 닉네임이에요', code: 'name-already-in-use'),
         );
       }
     } catch (_) {}
@@ -82,7 +82,8 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('회원가입 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(
+          UnknownFailure('회원가입 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
 
     // 계정은 만들어졌으므로, 이후 단계가 실패하면 계정을 지워서 되돌린다.
@@ -124,16 +125,17 @@ class FirebaseAuthRepository implements AuthRepository {
     } on _NameAlreadyInUse {
       await _deleteQuietly(user);
       return const Failed(
-        AuthFailure('이미 사용 중인 이름입니다.', code: 'name-already-in-use'),
+        AuthFailure('이미 사용 중인 닉네임이에요', code: 'name-already-in-use'),
       );
     } on FirebaseException catch (e) {
       await _deleteQuietly(user);
       return Failed(
-        ServerFailure('사용자 정보를 저장하지 못했습니다.', code: e.code),
+        ServerFailure('회원가입 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', code: e.code),
       );
     } catch (e) {
       await _deleteQuietly(user);
-      return Failed(UnknownFailure('회원가입 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(
+          UnknownFailure('회원가입 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -143,7 +145,7 @@ class FirebaseAuthRepository implements AuthRepository {
       await _auth.signOut();
       return const Success(null);
     } catch (e) {
-      return Failed(UnknownFailure('로그아웃에 실패했습니다.', e));
+      return Failed(UnknownFailure('로그아웃하지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -158,7 +160,7 @@ class FirebaseAuthRepository implements AuthRepository {
       if (e.code == 'user-not-found') return const Success(null);
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('메일을 보내지 못했습니다.', e));
+      return Failed(UnknownFailure('메일을 보내지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -166,7 +168,7 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<Result<void>> sendEmailVerification() async {
     final user = _auth.currentUser;
     if (user == null) {
-      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+      return const Failed(AuthFailure('로그인 정보가 없어요\n다시 로그인해 주세요'));
     }
     try {
       await _useKoreanEmailTemplate();
@@ -175,7 +177,7 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('인증 메일을 보내지 못했습니다.', e));
+      return Failed(UnknownFailure('인증 메일을 보내지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -183,14 +185,14 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<Result<AuthUser>> reloadCurrentUser() async {
     final before = _auth.currentUser;
     if (before == null) {
-      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+      return const Failed(AuthFailure('로그인 정보가 없어요\n다시 로그인해 주세요'));
     }
     try {
       await before.reload();
       // reload 전에 들고 있던 객체는 예전 값을 가질 수 있어서, 새로 꺼내 읽는다.
       final user = _auth.currentUser;
       if (user == null) {
-        return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+        return const Failed(AuthFailure('로그인 정보가 없어요\n다시 로그인해 주세요'));
       }
       if (user.emailVerified) {
         // 토큰 안의 email_verified도 바뀌게 새로 받는다. 실패해도 인증 결과는 그대로 쓴다.
@@ -202,7 +204,7 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('계정 정보를 확인하지 못했습니다.', e));
+      return Failed(UnknownFailure('인증 여부를 확인하지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -221,7 +223,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+      return const Failed(AuthFailure('로그인 정보가 없어요\n다시 로그인해 주세요'));
     }
     try {
       // 비밀번호 변경도 최근에 로그인한 사람만 할 수 있어서, 현재 비밀번호로 다시 확인한다.
@@ -253,7 +255,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+      return const Failed(AuthFailure('로그인 정보가 없어요\n다시 로그인해 주세요'));
     }
 
     // 계정 삭제는 최근에 로그인한 사람만 할 수 있어서, 비밀번호로 한 번 더 확인한다.
@@ -395,21 +397,21 @@ class FirebaseAuthRepository implements AuthRepository {
   Failure _mapAuthException(FirebaseAuthException e) {
     return switch (e.code) {
       'network-request-failed' => const NetworkFailure(),
-      'invalid-email' => AuthFailure('올바른 메일 형식이 아닙니다.', code: e.code),
-      'user-disabled' => AuthFailure('사용이 중지된 계정입니다.', code: e.code),
+      'invalid-email' => AuthFailure('메일 주소를 확인해 주세요', code: e.code),
+      'user-disabled' => AuthFailure('사용이 중지된 계정이에요', code: e.code),
       'user-not-found' ||
       'wrong-password' ||
       'invalid-credential' =>
-        AuthFailure('메일 또는 비밀번호가 올바르지 않습니다.', code: e.code),
-      'email-already-in-use' => AuthFailure('이미 가입된 메일입니다.', code: e.code),
+        AuthFailure('메일 또는 비밀번호가 맞지 않아요', code: e.code),
+      'email-already-in-use' => AuthFailure('이미 가입된 메일이에요', code: e.code),
       'weak-password' || 'password-does-not-meet-requirements' => AuthFailure(
-          '비밀번호가 너무 약합니다. 영문 소문자와 숫자를 넣어\n8자리 이상 입력해 주세요.',
+          '비밀번호가 너무 약해요\n영문 소문자·숫자를 넣어\n8자리 이상으로 입력해 주세요',
           code: e.code),
       'requires-recent-login' =>
-        AuthFailure('보안을 위해 다시 로그인한 뒤 시도해 주세요.', code: e.code),
+        AuthFailure('보안을 위해 다시 로그인한 뒤 시도해 주세요', code: e.code),
       'too-many-requests' =>
-        AuthFailure('요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', code: e.code),
-      _ => AuthFailure('인증에 실패했습니다. (${e.code})', code: e.code),
+        AuthFailure('요청이 너무 많아요\n잠시 뒤 다시 시도해 주세요', code: e.code),
+      _ => AuthFailure('요청을 처리하지 못했어요 (${e.code})', code: e.code),
     };
   }
 }

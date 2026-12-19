@@ -61,7 +61,7 @@ class _LogInScreenState extends State<LogInScreen> {
   Widget build(BuildContext context) {
     return AuthPage(
       title: '다시 만나서\n반가워요',
-      subtitle: '오늘의 인생곡을 이어서 기록해 보세요.',
+      subtitle: '오늘의 인생곡을 이어서 기록해 보세요',
       children: [
         Form(
           key: _formKey,

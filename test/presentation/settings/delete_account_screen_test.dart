@@ -117,8 +117,7 @@ void main() {
   });
 
   testWidgets('비밀번호가 틀리면 화면에 남아 안내를 띄운다', (tester) async {
-    repository.deleteResult =
-        const Failed(AuthFailure('메일 또는 비밀번호가 올바르지 않습니다.'));
+    repository.deleteResult = const Failed(AuthFailure('메일 또는 비밀번호가 맞지 않아요'));
     await pumpScreen(tester);
 
     await tester.enterText(find.byType(TextField), 'wrong1');
@@ -129,7 +128,7 @@ void main() {
     await tester.tap(submitButton());
     await tester.pumpAndSettle();
 
-    expect(find.text('메일 또는 비밀번호가 올바르지 않습니다.'), findsOneWidget);
+    expect(find.text('메일 또는 비밀번호가 맞지 않아요'), findsOneWidget);
     expect(find.byType(DeleteAccountScreen), findsOneWidget);
   });
 }

@@ -5,14 +5,14 @@ import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 
 void main() {
   test('새 비밀번호: 8자리 이상이고 영문 소문자와 숫자가 모두 있어야 한다', () {
-    expect(validateNewPassword(null), '비밀번호를 입력해 주세요.');
-    expect(validateNewPassword(''), '비밀번호를 입력해 주세요.');
-    expect(validateNewPassword('abc1234'), '비밀번호를 8자리 이상 입력해 주세요.');
-    expect(validateNewPassword('12345678'), '영문 소문자와 숫자를 모두 넣어 주세요.');
-    expect(validateNewPassword('abcdefgh'), '영문 소문자와 숫자를 모두 넣어 주세요.');
-    expect(validateNewPassword('비밀번호1234'), '영문 소문자와 숫자를 모두 넣어 주세요.');
+    expect(validateNewPassword(null), '비밀번호를 입력해 주세요');
+    expect(validateNewPassword(''), '비밀번호를 입력해 주세요');
+    expect(validateNewPassword('abc1234'), '비밀번호를 8자리 이상 입력해 주세요');
+    expect(validateNewPassword('12345678'), '영문 소문자와 숫자를 모두 넣어 주세요');
+    expect(validateNewPassword('abcdefgh'), '영문 소문자와 숫자를 모두 넣어 주세요');
+    expect(validateNewPassword('비밀번호1234'), '영문 소문자와 숫자를 모두 넣어 주세요');
     expect(validateNewPassword('abcd1234'), isNull);
-    expect(validateNewPassword('ABCD1234'), '영문 소문자와 숫자를 모두 넣어 주세요.');
+    expect(validateNewPassword('ABCD1234'), '영문 소문자와 숫자를 모두 넣어 주세요');
     expect(validateNewPassword('Abcd 1234!@'), isNull);
   });
 

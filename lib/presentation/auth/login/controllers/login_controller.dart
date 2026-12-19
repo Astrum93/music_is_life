@@ -15,13 +15,13 @@ class LoginController extends GetxController {
 
   String? validateEmail(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty || !v.contains('@')) return '올바른 메일을 입력해 주세요.';
+    if (v.isEmpty || !v.contains('@')) return '메일 주소를 확인해 주세요';
     return null;
   }
 
   /// 새 비밀번호 규칙은 검사하지 않는다. 예전 짧은 비밀번호로 가입한 사람도 로그인해야 한다.
   String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) return '비밀번호를 입력해 주세요.';
+    if (value == null || value.isEmpty) return '비밀번호를 입력해 주세요';
     return null;
   }
 

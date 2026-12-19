@@ -15,11 +15,11 @@ final namePattern = RegExp(r'^[가-힣a-zA-Z0-9]{2,15}$');
 /// 닉네임 형식 검사 (가입·닉네임 변경 공통)
 String? validateNameFormat(String? value) {
   final v = value?.trim() ?? '';
-  if (v.length < 2) return '이름을 2자 이상 입력해 주세요.';
+  if (v.length < 2) return '닉네임을 2자 이상 입력해 주세요';
   if (v.length > NameField.maxLength) {
-    return '이름은 ${NameField.maxLength}자까지 쓸 수 있어요.';
+    return '닉네임은 ${NameField.maxLength}자까지 쓸 수 있어요';
   }
-  if (!namePattern.hasMatch(v)) return '이름은 한글, 영문, 숫자만 쓸 수 있어요.';
+  if (!namePattern.hasMatch(v)) return '한글, 영문, 숫자만 쓸 수 있어요';
   return null;
 }
 
@@ -62,9 +62,9 @@ class NameField extends StatefulWidget {
   final Duration debounce;
 
   static const maxLength = 15;
-  static const takenMessage = '이미 사용 중인 이름이에요.';
-  static const availableMessage = '사용할 수 있는 이름이에요.';
-  static const sameMessage = '지금 쓰는 이름이에요.';
+  static const takenMessage = '이미 사용 중인 닉네임이에요';
+  static const availableMessage = '사용할 수 있는 닉네임이에요';
+  static const sameMessage = '지금 쓰는 닉네임이에요';
 
   @override
   State<NameField> createState() => NameFieldState();

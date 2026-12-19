@@ -17,9 +17,9 @@ class PasswordResetScreen extends StatefulWidget {
 
   /// 보낸 뒤 보여 주는 안내
   static const guide = [
-    '메일의 링크를 눌러 새 비밀번호를 정해 주세요.',
-    '메일이 안 오면 스팸함과 가입한 메일 주소가 맞는지 확인해 주세요.',
-    '비밀번호를 바꾸면 다시 로그인해야 해요.',
+    '메일의 링크를 눌러 새 비밀번호를 정해 주세요',
+    '메일이 안 오면 스팸함과 메일 주소를 확인해 주세요',
+    '비밀번호를 바꾸면 다시 로그인해야 해요',
   ];
 
   @override
@@ -39,7 +39,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
 
   String? _validateEmail(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty || !v.contains('@')) return '올바른 메일을 입력해 주세요.';
+    if (v.isEmpty || !v.contains('@')) return '메일 주소를 확인해 주세요';
     return null;
   }
 
@@ -57,7 +57,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     setState(() => _loading = false);
     switch (result) {
       case Success():
-        if (again) showDoneSnackBar(context, '메일을 다시 보냈어요.');
+        if (again) showDoneSnackBar(context, '메일을 다시 보냈어요');
         setState(() => _sentTo = email);
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
@@ -76,7 +76,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     if (sentTo != null) return _buildSent(context, sentTo);
     return AuthPage(
       title: '비밀번호를\n잊으셨나요?',
-      subtitle: '가입한 메일을 알려 주시면 새 비밀번호를 만들 수 있는 링크를 보내 드려요.',
+      subtitle: '가입한 메일로 비밀번호를 바꾸는 링크를 보내 드려요',
       children: [
         Form(
           key: _formKey,
@@ -110,7 +110,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     final backLabel = _session.isLoggedIn ? '돌아가기' : '로그인으로 돌아가기';
     return AuthPage(
       title: '메일을\n보냈어요',
-      subtitle: '$sentTo 으로 비밀번호 재설정 링크를 보냈어요.',
+      subtitle: '$sentTo 으로 비밀번호 재설정 링크를 보냈어요',
       children: [
         const AuthGuideList(PasswordResetScreen.guide),
         const SizedBox(height: AppSpacing.xl),

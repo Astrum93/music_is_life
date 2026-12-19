@@ -105,8 +105,7 @@ void main() {
       final controller = JoinController(repository, FakeNameRepository())
         ..password = 'secret123';
 
-      expect(
-          controller.validatePasswordConfirm('secret999'), '비밀번호가 일치하지 않습니다.');
+      expect(controller.validatePasswordConfirm('secret999'), '비밀번호가 서로 달라요');
       expect(controller.validatePasswordConfirm('secret123'), isNull);
     });
 

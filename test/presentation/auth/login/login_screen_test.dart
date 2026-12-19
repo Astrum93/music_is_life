@@ -66,8 +66,8 @@ void main() {
     await tester.pump();
 
     expect(repository.lastSignIn, isNull);
-    expect(find.text('올바른 메일을 입력해 주세요.'), findsOneWidget);
-    expect(find.text('비밀번호를 입력해 주세요.'), findsOneWidget);
+    expect(find.text('메일 주소를 확인해 주세요'), findsOneWidget);
+    expect(find.text('비밀번호를 입력해 주세요'), findsOneWidget);
   });
 
   testWidgets('새 비밀번호 규칙에 안 맞는 예전 비밀번호로도 로그인한다', (tester) async {

@@ -29,7 +29,7 @@ final class ServerFailure extends Failure {
 
 /// 네트워크 연결 실패
 final class NetworkFailure extends Failure {
-  const NetworkFailure([super.message = '네트워크 연결을 확인해 주세요.']);
+  const NetworkFailure([super.message = '인터넷 연결을 확인해 주세요']);
 }
 
 /// 규칙상 할 수 없는 요청 (예: 나 자신을 팔로우)
@@ -41,12 +41,13 @@ final class InvalidRequestFailure extends Failure {
 
 /// 요청한 데이터가 없을 때
 final class NotFoundFailure extends Failure {
-  const NotFoundFailure([super.message = '데이터를 찾을 수 없습니다.']);
+  const NotFoundFailure([super.message = '정보를 찾지 못했어요']);
 }
 
 /// 분류되지 않은 실패
 final class UnknownFailure extends Failure {
-  const UnknownFailure([super.message = '알 수 없는 오류가 발생했습니다.', this.error]);
+  const UnknownFailure(
+      [super.message = '문제가 생겼어요\n잠시 뒤 다시 시도해 주세요', this.error]);
 
   /// 원본 예외 (디버깅용)
   final Object? error;

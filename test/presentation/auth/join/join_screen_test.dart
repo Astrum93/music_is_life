@@ -96,7 +96,7 @@ void main() {
     await _tapJoin(tester);
 
     expect(repository.lastSignUp, isNull);
-    expect(find.text('비밀번호가 일치하지 않습니다.'), findsOneWidget);
+    expect(find.text('비밀번호가 서로 달라요'), findsOneWidget);
   });
 
   testWidgets('비밀번호가 규칙에 안 맞으면 가입하지 않고 이유를 알려준다', (tester) async {
@@ -106,7 +106,7 @@ void main() {
     await _tapJoin(tester);
 
     expect(repository.lastSignUp, isNull);
-    expect(find.text('영문 소문자와 숫자를 모두 넣어 주세요.'), findsOneWidget);
+    expect(find.text('영문 소문자와 숫자를 모두 넣어 주세요'), findsOneWidget);
   });
 
   testWidgets('제대로 입력하면 공백을 정리해서 가입하고, 성공하면 인증 메일을 보내고 메일 인증 화면으로 간다',
@@ -204,7 +204,7 @@ void main() {
 
       // 입력 중간의 이름은 확인하지 않고, 멈춘 뒤의 이름만 확인한다.
       expect(names.checked, ['뮤직러버']);
-      expect(find.text('사용할 수 있는 이름이에요.'), findsOneWidget);
+      expect(find.text('사용할 수 있는 닉네임이에요'), findsOneWidget);
     });
 
     testWidgets('누가 쓰는 이름이면 바로 칸 아래에 알려 주고 가입하지 않는다', (tester) async {
@@ -214,7 +214,7 @@ void main() {
       await _fill(tester);
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump();
-      expect(find.text('이미 사용 중인 이름이에요.'), findsOneWidget);
+      expect(find.text('이미 사용 중인 닉네임이에요'), findsOneWidget);
 
       await _tapJoin(tester);
       expect(repository.lastSignUp, isNull);
@@ -227,8 +227,8 @@ void main() {
       await _fill(tester);
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump();
-      expect(find.text('사용할 수 있는 이름이에요.'), findsNothing);
-      expect(find.text('이미 사용 중인 이름이에요.'), findsNothing);
+      expect(find.text('사용할 수 있는 닉네임이에요'), findsNothing);
+      expect(find.text('이미 사용 중인 닉네임이에요'), findsNothing);
 
       await _tapJoin(tester);
       expect(repository.lastSignUp?.name, '뮤직러버');
@@ -240,10 +240,10 @@ void main() {
       await _fill(tester);
       await _tapJoin(tester);
       repository.pending!.complete(const Failed(
-          AuthFailure('이미 사용 중인 이름입니다.', code: 'name-already-in-use')));
+          AuthFailure('이미 사용 중인 닉네임이에요', code: 'name-already-in-use')));
       await tester.pumpAndSettle();
 
-      expect(find.text('이미 사용 중인 이름이에요.'), findsOneWidget);
+      expect(find.text('이미 사용 중인 닉네임이에요'), findsOneWidget);
     });
   });
 
@@ -253,7 +253,7 @@ void main() {
       await _fill(tester);
       await _tapJoin(tester);
       repository.pending!.complete(const Failed(
-          AuthFailure('이미 가입된 메일입니다.', code: 'email-already-in-use')));
+          AuthFailure('이미 가입된 메일이에요', code: 'email-already-in-use')));
       await tester.pumpAndSettle();
       return repository;
     }
@@ -262,7 +262,7 @@ void main() {
         (tester) async {
       await joinWithTakenEmail(tester);
 
-      expect(find.text('이미 가입된 메일이에요.'), findsOneWidget);
+      expect(find.text('이미 가입된 메일이에요'), findsOneWidget);
       expect(find.text('로그인하기'), findsOneWidget);
 
       await tester.tap(find.text('비밀번호 찾기'));
@@ -275,7 +275,7 @@ void main() {
 
       await tester.enterText(_field(1), 'new@example.com');
       await tester.pump();
-      expect(find.text('이미 가입된 메일이에요.'), findsNothing);
+      expect(find.text('이미 가입된 메일이에요'), findsNothing);
       expect(find.text('로그인하기'), findsNothing);
     });
 

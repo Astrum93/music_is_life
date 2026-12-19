@@ -28,7 +28,7 @@ class JoinController extends GetxController {
 
   String? validateEmail(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty || !v.contains('@')) return '올바른 메일을 입력해 주세요.';
+    if (v.isEmpty || !v.contains('@')) return '메일 주소를 확인해 주세요';
     return null;
   }
 
@@ -36,14 +36,14 @@ class JoinController extends GetxController {
   String? validatePassword(String? value) => validateNewPassword(value);
 
   String? validatePasswordConfirm(String? value) {
-    if (value == null || value.isEmpty) return '비밀번호를 한 번 더 입력해 주세요.';
-    if (value != password) return '비밀번호가 일치하지 않습니다.';
+    if (value == null || value.isEmpty) return '비밀번호를 한 번 더 입력해 주세요';
+    if (value != password) return '비밀번호가 서로 달라요';
     return null;
   }
 
   String? validatePhoneNumber(String? value) {
     if (!_phonePattern.hasMatch(value?.trim() ?? '')) {
-      return '올바른 휴대전화 번호를 입력해 주세요. (000-0000-0000)';
+      return '010-0000-0000 형식으로 입력해 주세요';
     }
     return null;
   }

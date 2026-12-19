@@ -76,7 +76,7 @@ class _JoinScreenState extends State<JoinScreen> {
 
     return AuthPage(
       title: '나만의 음악 일기장을\n시작해요',
-      subtitle: '한 곡씩 쌓일 당신의 스펙트럼이 여기서 시작돼요.',
+      subtitle: '한 곡씩 쌓일 당신의 스펙트럼이 여기서 시작돼요',
       children: [
         Form(
           key: _formKey,
@@ -85,13 +85,13 @@ class _JoinScreenState extends State<JoinScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AuthFieldLabel('이름'),
+                const AuthFieldLabel('닉네임'),
                 NameField(
                   key: _nameKey,
                   check: _controller.checkName,
                   validator: _controller.validateName,
                   onSaved: (value) => _controller.name = value!.trim(),
-                  helperText: '다른 사람에게 보이는 이름이에요.',
+                  helperText: '다른 사람에게 보이는 닉네임이에요',
                 ),
                 gap,
                 const AuthFieldLabel('이메일'),
@@ -106,7 +106,7 @@ class _JoinScreenState extends State<JoinScreen> {
                   onChanged: (_) {
                     if (_takenEmail != null) setState(() => _takenEmail = null);
                   },
-                  forceErrorText: _takenEmail == null ? null : '이미 가입된 메일이에요.',
+                  forceErrorText: _takenEmail == null ? null : '이미 가입된 메일이에요',
                   decoration:
                       const InputDecoration(hintText: 'name@example.com'),
                 ),
