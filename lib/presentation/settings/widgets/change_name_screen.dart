@@ -123,7 +123,7 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                                   style: t.bodyMedium
                                       ?.copyWith(color: c.textSecondary)),
                               const SizedBox(height: AppSpacing.xl),
-                              const AuthFieldLabel('새 이름'),
+                              const AuthFieldLabel('새 닉네임'),
                               NameField(
                                 key: _nameKey,
                                 enabled: !_loading && !locked,
@@ -141,7 +141,7 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                               const _Guide(lines: ChangeNameScreen.guide),
                               const SizedBox(height: AppSpacing.xl),
                               AuthSubmitButton(
-                                label: '이름 바꾸기',
+                                label: '닉네임 바꾸기',
                                 loading: _loading,
                                 onPressed: () {
                                   if (!locked && me != null) _submit();
