@@ -73,7 +73,7 @@ class _ContactSheetState extends State<ContactSheet> {
 
   Future<void> _copyAppInfo() async {
     await Clipboard.setData(ClipboardData(text: await _appInfo));
-    if (mounted) showDoneSnackBar(context, '앱 정보를 복사했어요.');
+    if (mounted) showDoneSnackBar(context, '앱 정보를 복사했어요');
   }
 
   /// 앱 정보를 복사해 두고 카카오톡 채널 대화를 연다. (대화창에는 글을 미리 넣을 수 없다)
@@ -82,10 +82,10 @@ class _ContactSheetState extends State<ContactSheet> {
     final opened = await widget.open(Uri.parse(kakaoChannelChatUrl));
     if (!mounted) return;
     if (opened) {
-      showDoneSnackBar(context, '앱 정보를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요.');
+      showDoneSnackBar(context, '앱 정보를 복사했어요\n카카오톡 대화창에 붙여 넣어 주세요');
       Navigator.of(context).pop();
     } else {
-      showErrorSnackBar(context, '카카오톡을 열지 못했어요. 메일로 문의해 주세요.');
+      showErrorSnackBar(context, '카카오톡을 열지 못했어요\n메일로 문의해 주세요');
     }
   }
 
@@ -109,7 +109,7 @@ class _ContactSheetState extends State<ContactSheet> {
     }
     await Clipboard.setData(const ClipboardData(text: legalContactEmail));
     if (mounted) {
-      showDoneSnackBar(context, '메일 앱이 없어 주소를 복사했어요. $legalContactEmail');
+      showDoneSnackBar(context, '메일 앱이 없어 주소를 복사했어요\n$legalContactEmail');
     }
   }
 
@@ -147,7 +147,7 @@ class _ContactSheetState extends State<ContactSheet> {
               Text('무엇이든 편하게 물어보세요',
                   style: t.headlineSmall?.copyWith(fontSize: 20)),
               const SizedBox(height: 4),
-              Text('오류, 기능 제안, 계정 문제 모두 괜찮아요.',
+              Text('오류, 기능 제안, 계정 문제 모두 괜찮아요',
                   style: t.bodySmall?.copyWith(color: c.textSecondary)),
               const SizedBox(height: 16),
               _ContactOption(
@@ -190,7 +190,7 @@ class _ContactSheetState extends State<ContactSheet> {
                                 style: t.bodyMedium?.copyWith(fontSize: 14)),
                           ),
                           const SizedBox(height: 2),
-                          Text('문의할 때 함께 보내 주시면 더 빨리 도와드릴 수 있어요.',
+                          Text('문의할 때 함께 보내 주시면 더 빨리 도와드릴 수 있어요',
                               style: t.bodySmall?.copyWith(
                                   color: c.textTertiary, fontSize: 12)),
                         ],

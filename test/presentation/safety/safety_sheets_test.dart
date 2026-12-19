@@ -172,7 +172,7 @@ void main() {
 
     expect(repository.blocked.keys, ['gone']);
     expect(find.text('밤산책'), findsNothing);
-    expect(find.text('밤산책님 차단을 풀었어요.'), findsOneWidget);
+    expect(find.text('밤산책님 차단을 풀었어요'), findsOneWidget);
   });
 
   testWidgets('차단한 사용자가 없으면 안내를 보여 준다', (tester) async {

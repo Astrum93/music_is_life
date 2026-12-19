@@ -73,7 +73,7 @@ void main() {
   testWidgets('지금 이름과 안내를 보여 준다', (tester) async {
     await pump(tester);
 
-    expect(find.text('지금 이름: 하루한곡'), findsOneWidget);
+    expect(find.text('지금 닉네임: 하루한곡'), findsOneWidget);
     for (final line in ChangeNameScreen.guide) {
       expect(find.text(line), findsOneWidget);
     }
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(names.lastChange, (uid: 'me', newName: '밤산책'));
-    expect(find.text('이름을 바꿨어요.'), findsOneWidget);
+    expect(find.text('닉네임을 바꿨어요'), findsOneWidget);
     expect(find.byType(ChangeNameScreen), findsNothing);
   });
 
@@ -131,7 +131,7 @@ void main() {
   testWidgets('바꾼 지 30일이 안 됐으면 입력을 막고 다시 바꿀 수 있는 날을 알려 준다', (tester) async {
     await pump(tester, changedAt: DateTime(2026, 11, 20));
 
-    expect(find.text('12월 20일부터 다시 바꿀 수 있어요.'), findsOneWidget);
+    expect(find.text('12월 20일부터 다시 바꿀 수 있어요'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
 
     await tester.tap(find.text('이름 바꾸기'));

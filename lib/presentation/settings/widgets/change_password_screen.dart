@@ -37,17 +37,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   SessionController get _session => Get.find<SessionController>();
 
   String? _validateCurrent(String? v) =>
-      (v ?? '').isEmpty ? '현재 비밀번호를 입력해 주세요.' : null;
+      (v ?? '').isEmpty ? '현재 비밀번호를 입력해 주세요' : null;
 
   String? _validateNext(String? v) {
     final error = validateNewPassword(v);
     if (error != null) return error;
-    if (v == _current.text) return '지금 쓰는 비밀번호와 다르게 정해 주세요.';
+    if (v == _current.text) return '지금 쓰는 비밀번호와 다르게 정해 주세요';
     return null;
   }
 
   String? _validateConfirm(String? v) =>
-      v != _next.text ? '새 비밀번호가 서로 달라요.' : null;
+      v != _next.text ? '새 비밀번호가 서로 달라요' : null;
 
   Future<void> _submit() async {
     if (_loading) return;
@@ -63,7 +63,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     setState(() => _loading = false);
     switch (result) {
       case Success():
-        showDoneSnackBar(context, '비밀번호를 바꿨어요.');
+        showDoneSnackBar(context, '비밀번호를 바꿨어요');
         Navigator.of(context).pop();
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
@@ -142,7 +142,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               style: t.headlineMedium
                                   ?.copyWith(fontSize: 26, height: 1.32)),
                           const SizedBox(height: AppSpacing.s),
-                          Text('지금 이 기기는 로그인이 그대로 유지돼요.',
+                          Text('지금 이 기기는 로그인이 그대로 유지돼요',
                               style: t.bodyMedium
                                   ?.copyWith(color: c.textSecondary)),
                           const SizedBox(height: AppSpacing.xl),

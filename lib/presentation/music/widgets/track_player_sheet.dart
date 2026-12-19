@@ -120,7 +120,7 @@ class NowPlayingSheet extends StatelessWidget {
     final opened = await openYoutube(
         youtubeSearchUri(title: track.title, artist: track.artist));
     if (!opened && context.mounted) {
-      showErrorSnackBar(context, 'YouTube Music을 열지 못했어요.');
+      showErrorSnackBar(context, 'YouTube Music을 열지 못했어요');
     }
   }
 
@@ -189,7 +189,7 @@ class NowPlayingSheet extends StatelessWidget {
                           style: t.bodySmall),
                       const SizedBox(height: AppSpacing.s),
                       switch (status) {
-                        PreviewStatus.missing => Text('미리 듣기가 없는 곡이에요.',
+                        PreviewStatus.missing => Text('미리 듣기가 없는 곡이에요',
                             style:
                                 t.labelSmall?.copyWith(color: c.textTertiary)),
                         _ => _PreviewProgress(state: state),

@@ -76,7 +76,7 @@ void main() {
 
     expect(opened.single.toString(), kakaoChannelChatUrl);
     expect(clipboard, 'Music is Life 2.2.0 (5) · iOS 18.2');
-    expect(find.text('앱 정보를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요.'), findsOneWidget);
+    expect(find.text('앱 정보를 복사했어요\n카카오톡 대화창에 붙여 넣어 주세요'), findsOneWidget);
   });
 
   testWidgets('메일: 받는 사람·제목·앱 정보를 채운 메일을 연다', (tester) async {
@@ -112,6 +112,6 @@ void main() {
     await tester.tap(find.text('카카오톡으로 문의하기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('카카오톡을 열지 못했어요. 메일로 문의해 주세요.'), findsOneWidget);
+    expect(find.text('카카오톡을 열지 못했어요\n메일로 문의해 주세요'), findsOneWidget);
   });
 }

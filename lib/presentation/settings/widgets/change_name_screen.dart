@@ -24,10 +24,10 @@ class ChangeNameScreen extends StatefulWidget {
   final DateTime Function() _now;
 
   static const guide = [
-    '한글·영문·숫자 2~15자로 정할 수 있어요.',
-    '바꾸면 내 이야기와 채팅에 보이는 이름도 함께 바뀌어요.',
-    '이름은 30일에 한 번 바꿀 수 있어요.',
-    '바꾼 뒤 예전 이름은 다른 사람이 쓸 수 있어요.',
+    '한글·영문·숫자 2~15자로 정할 수 있어요',
+    '바꾸면 내 이야기와 채팅에 보이는 닉네임도 함께 바뀌어요',
+    '닉네임은 30일에 한 번 바꿀 수 있어요',
+    '바꾼 뒤 예전 닉네임은 다른 사람이 쓸 수 있어요',
   ];
 
   @override
@@ -77,7 +77,7 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
         if (Get.isRegistered<MessengerController>()) {
           Get.find<MessengerController>().userName = name;
         }
-        showDoneSnackBar(context, '이름을 바꿨어요.');
+        showDoneSnackBar(context, '닉네임을 바꿨어요');
         Navigator.of(context).pop();
       case Failed(failure: AuthFailure(code: 'name-already-in-use')):
         _nameKey.currentState?.markTaken(name);
@@ -115,11 +115,11 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('새 이름을\n정해 주세요',
+                              Text('새 닉네임을\n정해 주세요',
                                   style: t.headlineMedium
                                       ?.copyWith(fontSize: 26, height: 1.32)),
                               const SizedBox(height: AppSpacing.s),
-                              Text('지금 이름: ${me?.userName ?? ''}',
+                              Text('지금 닉네임: ${me?.userName ?? ''}',
                                   style: t.bodyMedium
                                       ?.copyWith(color: c.textSecondary)),
                               const SizedBox(height: AppSpacing.xl),
@@ -134,7 +134,7 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                                 onFieldSubmitted: (_) => _submit(),
                                 textInputAction: TextInputAction.done,
                                 helperText: locked
-                                    ? '${next.month}월 ${next.day}일부터 다시 바꿀 수 있어요.'
+                                    ? '${next.month}월 ${next.day}일부터 다시 바꿀 수 있어요'
                                     : null,
                               ),
                               const SizedBox(height: AppSpacing.l),

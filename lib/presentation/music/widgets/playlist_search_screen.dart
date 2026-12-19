@@ -21,7 +21,7 @@ class PlaylistSearchScreen extends StatelessWidget {
       if (!context.mounted) return;
       switch (result) {
         case Success():
-          showDoneSnackBar(context, '「${track.name}」을 담았어요.');
+          showDoneSnackBar(context, '음악 컬렉션에 담았어요');
         case Failed(:final failure):
           showErrorSnackBar(context, failure.message);
       }

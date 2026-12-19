@@ -247,7 +247,7 @@ void main() {
 
       final result = await repository.changePassword(
           currentPassword: 'wrong1', newPassword: 'new123');
-      expect((result as Failed).failure.message, '현재 비밀번호가 올바르지 않습니다.');
+      expect((result as Failed).failure.message, '현재 비밀번호가 맞지 않아요');
     });
   });
 

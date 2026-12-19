@@ -234,11 +234,12 @@ class FirebaseAuthRepository implements AuthRepository {
       return Failed(switch (e.code) {
         'wrong-password' ||
         'invalid-credential' =>
-          AuthFailure('현재 비밀번호가 올바르지 않습니다.', code: e.code),
+          AuthFailure('현재 비밀번호가 맞지 않아요', code: e.code),
         _ => _mapAuthException(e),
       });
     } catch (e) {
-      return Failed(UnknownFailure('본인 확인 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(
+          UnknownFailure('본인 확인 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
     try {
       await user.updatePassword(newPassword);
@@ -246,7 +247,7 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('비밀번호를 바꾸지 못했습니다.', e));
+      return Failed(UnknownFailure('비밀번호를 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -266,16 +267,18 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('본인 확인 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(
+          UnknownFailure('본인 확인 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
 
     try {
       await _deleteUserData(user.uid);
     } on FirebaseException catch (e) {
       return Failed(
-          ServerFailure('탈퇴 정보를 지우지 못했습니다. 다시 시도해 주세요.', code: e.code));
+          ServerFailure('탈퇴 정보를 지우지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('탈퇴 중 알 수 없는 오류가 발생했습니다.', e));
+      return Failed(
+          UnknownFailure('탈퇴 중 알 수 없는 오류가 발생했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
 
     // 데이터를 다 지운 뒤 마지막에 계정을 지운다. (계정이 먼저 사라지면 남은 데이터를 지울 권한이 없다)
@@ -287,7 +290,7 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failed(_mapAuthException(e));
     } catch (e) {
-      return Failed(UnknownFailure('계정을 삭제하지 못했습니다.', e));
+      return Failed(UnknownFailure('계정을 삭제하지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 

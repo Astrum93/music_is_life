@@ -106,7 +106,7 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                             Padding(
                               padding: const EdgeInsets.only(left: 4),
                               child: Text(
-                                'Apple Music에서 찾아요.',
+                                'Apple Music에서 찾아요',
                                 style: t.labelMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
                                     color: c.textTertiary),
@@ -124,10 +124,10 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                                 icon: _searched
                                     ? Icons.search_off_rounded
                                     : Icons.album_outlined,
-                                title: _searched ? '찾는 곡이 없어요.' : '곡을 찾아보세요.',
+                                title: _searched ? '찾는 곡이 없어요' : '곡을 찾아 보세요',
                                 body: _searched
-                                    ? '곡 이름과 아티스트를 함께 넣어 보세요.'
-                                    : '곡 이름이나 아티스트를 입력하고 검색하세요.',
+                                    ? '곡 이름과 아티스트를 함께 넣어 보세요'
+                                    : '곡 이름이나 아티스트를 입력해 보세요',
                               )
                             else ...[
                               Row(

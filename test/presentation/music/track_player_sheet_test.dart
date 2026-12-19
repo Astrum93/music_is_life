@@ -138,7 +138,7 @@ void main() {
       await _pumpApp(tester, NowPlayingSheet(openYoutube: (_) async => false));
       await tester.tap(find.text('YouTube Music에서 전곡 듣기'));
       await tester.pumpAndSettle();
-      expect(find.text('YouTube Music을 열지 못했어요.'), findsOneWidget);
+      expect(find.text('YouTube Music을 열지 못했어요'), findsOneWidget);
     });
   });
 

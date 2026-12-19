@@ -35,7 +35,7 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        showDoneSnackBar(context, '「${entry.track.name}」을 지웠어요.');
+        showDoneSnackBar(context, '‘${entry.track.name}’을(를) 지웠어요');
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }
@@ -54,7 +54,7 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        showDoneSnackBar(this.context, '인생곡을 「${track.name}」으로 바꿨어요.');
+        showDoneSnackBar(this.context, '인생곡을 ‘${track.name}’(으)로 바꿨어요');
       case Failed(:final failure):
         showErrorSnackBar(this.context, failure.message);
     }
@@ -131,9 +131,8 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                                 if (entries.isEmpty)
                                   EmptyNotice(
                                     icon: Icons.library_music_outlined,
-                                    title: '담아 둔 곡이 없어요.',
-                                    body:
-                                        '마음에 드는 곡을 담아 두면\n여기서 인생곡으로 정할 수 있어요.',
+                                    title: '담아 둔 곡이 없어요',
+                                    body: '마음에 드는 곡을 담아 두면\n여기서 인생곡으로 정할 수 있어요',
                                     action: FilledButton(
                                       onPressed: () => _openSearch(context),
                                       child: const Text('곡 담으러 가기'),
@@ -312,7 +311,7 @@ class _LifeSongDialog extends StatelessWidget {
             Text('인생곡으로 정할까요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
             const SizedBox(height: AppSpacing.s),
             Text(
-              '「${track.name}」 · ${track.artistsName}\n고른 곡의 앨범이 인생곡 사진이 돼요.',
+              '‘${track.name}’ · ${track.artistsName}\n고른 곡의 앨범이 인생곡 사진이 돼요',
               textAlign: TextAlign.center,
               style:
                   t.bodyMedium?.copyWith(fontSize: 14, color: c.textSecondary),

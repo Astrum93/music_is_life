@@ -50,10 +50,10 @@ abstract class UserProfile with _$UserProfile {
 ///
 /// 레코드는 이야기를 모아 보는 화면이라, 가려도 이야기 하나하나는 피드에 그대로 공개된다.
 enum RecordVisibility {
-  everyone('everyone', '전체 공개', '누구나 내 레코드를 볼 수 있어요.'),
-  followers('followers', '팔로워만', '나를 팔로우하는 사람만 볼 수 있어요.'),
-  friends('friends', '친구만', '서로 팔로우하는 친구만 볼 수 있어요.'),
-  onlyMe('onlyMe', '나만 보기', '나만 볼 수 있어요.');
+  everyone('everyone', '전체 공개', '누구나 내 레코드를 볼 수 있어요'),
+  followers('followers', '팔로워만', '나를 팔로우하는 사람만 볼 수 있어요'),
+  friends('friends', '친구만', '서로 팔로우하는 친구만 볼 수 있어요'),
+  onlyMe('onlyMe', '나만 보기', '나만 볼 수 있어요');
 
   const RecordVisibility(this.code, this.label, this.description);
 

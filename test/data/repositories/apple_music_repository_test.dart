@@ -126,7 +126,7 @@ void main() {
       final result = await repository.search('iu');
       final failure = (result as Failed).failure;
       expect(failure, isA<ServerFailure>());
-      expect(failure.message, '곡을 검색하지 못했습니다.');
+      expect(failure.message, '곡을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요');
     });
 
     test('토큰을 못 받으면 UnknownFailure', () async {

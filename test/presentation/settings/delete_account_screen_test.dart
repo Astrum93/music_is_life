@@ -85,7 +85,7 @@ void main() {
     for (final line in DeleteAccountScreen.deleted) {
       expect(find.text(line), findsOneWidget);
     }
-    expect(find.text('채팅방에 보낸 메시지는 대화 상대의 기록이라 남아요.'), findsOneWidget);
+    expect(find.text('채팅방에 보낸 메시지는 대화 상대의 기록이라 남아요'), findsOneWidget);
 
     bool enabled() =>
         tester.widget<FilledButton>(submitButton()).onPressed != null;
