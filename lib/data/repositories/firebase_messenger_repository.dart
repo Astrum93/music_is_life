@@ -44,8 +44,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) {
-      return const Failed(
-          InvalidRequestFailure('메시지를 입력해 주세요.', code: 'empty'));
+      return const Failed(InvalidRequestFailure('메시지를 입력해 주세요', code: 'empty'));
     }
     try {
       final room = _rooms.doc(roomId);
@@ -73,9 +72,10 @@ class FirebaseMessengerRepository implements MessengerRepository {
       await batch.commit();
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('메시지를 보내지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('메시지를 보내지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('메시지를 보내지 못했습니다.', e));
+      return Failed(UnknownFailure('메시지를 보내지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -88,7 +88,8 @@ class FirebaseMessengerRepository implements MessengerRepository {
       });
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('읽음 표시를 하지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('읽음 표시를 하지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 
@@ -102,7 +103,8 @@ class FirebaseMessengerRepository implements MessengerRepository {
       });
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('채팅방을 지우지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('채팅방을 삭제하지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     }
   }
 
@@ -114,7 +116,7 @@ class FirebaseMessengerRepository implements MessengerRepository {
   }) async {
     if (name.trim().isEmpty || members.isEmpty) {
       return const Failed(
-          InvalidRequestFailure('필요한 정보를 입력 해 주세요.', code: 'invalid'));
+          InvalidRequestFailure('필요한 정보를 입력해 주세요', code: 'invalid'));
     }
     try {
       // 채팅방 이름이 같아도 다른 방을 덮어쓰지 않도록 자동 ID를 쓴다.
@@ -137,9 +139,10 @@ class FirebaseMessengerRepository implements MessengerRepository {
         memberNames: members,
       ));
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('채팅방을 만들지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('채팅방을 만들지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('채팅방을 만들지 못했습니다.', e));
+      return Failed(UnknownFailure('채팅방을 만들지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 
@@ -157,9 +160,10 @@ class FirebaseMessengerRepository implements MessengerRepository {
       });
       return const Success(null);
     } on FirebaseException catch (e) {
-      return Failed(ServerFailure('즐겨찾기를 바꾸지 못했습니다.', code: e.code));
+      return Failed(
+          ServerFailure('즐겨찾기를 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', code: e.code));
     } catch (e) {
-      return Failed(UnknownFailure('즐겨찾기를 바꾸지 못했습니다.', e));
+      return Failed(UnknownFailure('즐겨찾기를 바꾸지 못했어요\n잠시 뒤 다시 시도해 주세요', e));
     }
   }
 }

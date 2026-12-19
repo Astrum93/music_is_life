@@ -153,12 +153,12 @@ void main() {
 
     await tester.tap(find.text('만들기'));
     await tester.pump();
-    expect(find.text('채팅방 이름을 입력해 주세요.'), findsOneWidget);
+    expect(find.text('채팅방 이름을 입력해 주세요'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '새벽 감성 모임');
     await tester.tap(find.text('만들기'));
     await tester.pump();
-    expect(find.text('함께할 친구를 한 명 이상 골라주세요.'), findsOneWidget);
+    expect(find.text('함께할 친구를 한 명 이상 골라 주세요'), findsOneWidget);
     expect(messenger.created, isEmpty);
 
     await tester.tap(find.text('morae_al'));
@@ -174,7 +174,7 @@ void main() {
 
   testWidgets('친구가 없으면 친구 추가 안내를 보여준다', (tester) async {
     await _pump(tester, friends: const []);
-    expect(find.text('아직 친구가 없어요.'), findsOneWidget);
+    expect(find.text('아직 친구가 없어요'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

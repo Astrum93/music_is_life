@@ -123,8 +123,8 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
                         if (snapshot.hasError) {
                           return const _Notice(
                             icon: Icons.error_outline_rounded,
-                            title: '메시지를 불러오지 못했어요.',
-                            body: '잠시 후 다시 열어 주세요.',
+                            title: '메시지를 불러오지 못했어요',
+                            body: '잠시 뒤 다시 열어 주세요',
                           );
                         }
                         final messages = snapshot.data;
@@ -135,8 +135,8 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
                         if (messages.isEmpty) {
                           return const _Notice(
                             icon: Icons.waving_hand_outlined,
-                            title: '아직 나눈 이야기가 없어요.',
-                            body: '첫 메시지를 보내 대화를 시작해 보세요.',
+                            title: '아직 나눈 대화가 없어요',
+                            body: '첫 메시지를 보내 대화를 시작해 보세요',
                           );
                         }
                         // 단체 대화에서도 내가 차단한 사람의 메시지는 보이지 않는다.

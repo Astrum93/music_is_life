@@ -160,7 +160,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '채팅방 사진은 따로 없어요. 함께하는 친구의 프로필 앨범이 보여요.',
+                              '채팅방 사진 대신 함께하는 친구의 프로필 앨범이 보여요',
                               style:
                                   t.bodySmall?.copyWith(color: c.textTertiary),
                             ),
@@ -275,9 +275,9 @@ class _NoFriends extends StatelessWidget {
             Icon(Icons.group_add_outlined,
                 size: 36, color: context.colors.textTertiary),
             const SizedBox(height: AppSpacing.s),
-            Text('아직 친구가 없어요.', style: context.textStyles.titleMedium),
+            Text('아직 친구가 없어요', style: context.textStyles.titleMedium),
             const SizedBox(height: 2),
-            Text('서로 팔로우하면 친구가 돼요.\n레코드의 [친구 찾기]에서 찾아보세요.',
+            Text('서로 팔로우하면 친구가 돼요\n레코드의 [친구 찾기]에서 찾아 보세요',
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall),
           ],
