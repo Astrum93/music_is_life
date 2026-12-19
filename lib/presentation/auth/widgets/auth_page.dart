@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/utils/keep_all.dart';
 
 /// 로그인·회원가입 공통 틀: 뒤로 가기 · 로고 · 큰 제목 · 안내 문구 · [children]
 class AuthPage extends StatelessWidget {
@@ -10,11 +11,19 @@ class AuthPage extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.children,
+    this.showBack = true,
+    this.footer,
   });
 
   final String title;
   final String subtitle;
   final List<Widget> children;
+
+  /// 왼쪽 위 뒤로 가기. 돌아갈 화면이 없는 곳(메일 인증)에서는 숨긴다.
+  final bool showBack;
+
+  /// 화면 맨 아래에 붙여 두는 줄 (스크롤과 상관없이 아래에 있다)
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -28,45 +37,102 @@ class AuthPage extends StatelessWidget {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        tooltip: '뒤로 가기',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        style: IconButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            alignment: Alignment.centerLeft),
-                        icon: Icon(Icons.arrow_back_ios_new_rounded,
-                            size: 20, color: c.textPrimary),
-                      ),
+                child: Column(children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                      children: [
+                        // 뒤로 가기가 없어도 같은 높이를 비워 두어 화면마다 제목 위치가 같게 한다.
+                        SizedBox(
+                          height: kMinInteractiveDimension,
+                          child: showBack
+                              ? Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: IconButton(
+                                    tooltip: '뒤로 가기',
+                                    onPressed: () =>
+                                        Navigator.of(context).maybePop(),
+                                    style: IconButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        alignment: Alignment.centerLeft),
+                                    icon: Icon(Icons.arrow_back_ios_new_rounded,
+                                        size: 20, color: c.textPrimary),
+                                  ),
+                                )
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.l),
+                        Text.rich(
+                          TextSpan(children: [
+                            const TextSpan(text: 'music is life'),
+                            TextSpan(
+                                text: '.', style: TextStyle(color: c.accent)),
+                          ]),
+                          style: AppTypography.display(
+                              size: 20, color: c.textPrimary),
+                        ),
+                        const SizedBox(height: AppSpacing.l),
+                        Text(title,
+                            style: t.headlineMedium
+                                ?.copyWith(fontSize: 28, height: 1.32)),
+                        const SizedBox(height: AppSpacing.s),
+                        Text(keepAll(subtitle),
+                            style:
+                                t.bodyMedium?.copyWith(color: c.textSecondary)),
+                        const SizedBox(height: AppSpacing.xxl),
+                        ...children,
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.l),
-                    Text.rich(
-                      TextSpan(children: [
-                        const TextSpan(text: 'music is life'),
-                        TextSpan(text: '.', style: TextStyle(color: c.accent)),
-                      ]),
-                      style:
-                          AppTypography.display(size: 20, color: c.textPrimary),
+                  ),
+                  if (footer case final footer?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: footer,
                     ),
-                    const SizedBox(height: AppSpacing.l),
-                    Text(title,
-                        style: t.headlineMedium
-                            ?.copyWith(fontSize: 28, height: 1.32)),
-                    const SizedBox(height: AppSpacing.s),
-                    Text(subtitle,
-                        style: t.bodyMedium?.copyWith(color: c.textSecondary)),
-                    const SizedBox(height: AppSpacing.xxl),
-                    ...children,
-                  ],
-                ),
+                ]),
               ),
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// 흰 상자 안의 점 목록 안내 (비밀번호 찾기·메일 인증에서 쓴다)
+class AuthGuideList extends StatelessWidget {
+  const AuthGuideList(this.lines, {super.key});
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration:
+          BoxDecoration(color: c.surface, borderRadius: AppRadius.borderL),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('·  ',
+                      style: t.bodyMedium?.copyWith(color: c.textSecondary)),
+                  Expanded(
+                    child: Text(keepAll(line),
+                        style:
+                            t.bodyMedium?.copyWith(fontSize: 14, height: 1.45)),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

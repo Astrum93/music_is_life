@@ -52,11 +52,11 @@ class JoinController extends GetxController {
   Future<Result<bool>> checkName(String name) =>
       _nameRepository.isAvailable(name);
 
-  /// 회원가입을 시도한다. 성공하면 바로 로그인된 상태가 된다.
+  /// 회원가입을 시도한다. 성공하면 바로 로그인된 상태가 되고, 인증 메일을 보낸다.
   Future<Result<AuthUser>> join() async {
     isLoading.value = true;
     try {
-      return await _authRepository.signUp(
+      final result = await _authRepository.signUp(
         SignUpParams(
           name: name,
           email: email,
@@ -64,6 +64,11 @@ class JoinController extends GetxController {
           phoneNumber: phoneNumber,
         ),
       );
+      if (result is Success) {
+        // 메일을 못 보내도 가입은 된 것이다. 인증 화면에서 다시 보낼 수 있다.
+        await _authRepository.sendEmailVerification();
+      }
+      return result;
     } finally {
       isLoading.value = false;
     }

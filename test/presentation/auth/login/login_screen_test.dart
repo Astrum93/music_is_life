@@ -41,6 +41,9 @@ Future<_FakeAuthRepository> _pump(WidgetTester tester) async {
       GetPage(
           name: Routes.home, page: () => const Scaffold(body: Text('HOME'))),
       GetPage(
+          name: Routes.verifyEmail,
+          page: () => const Scaffold(body: Text('VERIFY'))),
+      GetPage(
           name: Routes.join, page: () => const Scaffold(body: Text('JOIN'))),
       GetPage(
           name: Routes.passwordReset,
@@ -144,5 +147,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('RESET me@example.com'), findsOneWidget);
+  });
+
+  testWidgets('메일 인증을 마치지 않은 새 계정은 홈 대신 메일 인증 화면으로 간다', (tester) async {
+    final repository = await _pump(tester);
+
+    await tester.enterText(_field(0), 'new@example.com');
+    await tester.enterText(_field(1), 'secret12');
+    await tester.tap(find.text('로그인'));
+    await tester.pump();
+
+    repository.pending!.complete(Success(AuthUser(
+        uid: 'u2',
+        emailVerified: false,
+        createdAt: emailVerificationStartsAt.add(const Duration(days: 1)))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VERIFY'), findsOneWidget);
+  });
+
+  testWidgets('검사를 시작하기 전에 만든 계정은 인증하지 않았어도 홈으로 간다', (tester) async {
+    final repository = await _pump(tester);
+
+    await tester.enterText(_field(0), 'old@example.com');
+    await tester.enterText(_field(1), 'secret12');
+    await tester.tap(find.text('로그인'));
+    await tester.pump();
+
+    repository.pending!.complete(Success(AuthUser(
+        uid: 'u3',
+        emailVerified: false,
+        createdAt:
+            emailVerificationStartsAt.subtract(const Duration(minutes: 1)))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('HOME'), findsOneWidget);
   });
 }

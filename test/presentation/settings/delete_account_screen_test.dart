@@ -46,6 +46,13 @@ class _FakeAuthRepository implements AuthRepository {
       throw UnimplementedError();
 
   @override
+  Future<Result<void>> sendEmailVerification() async => const Success(null);
+
+  @override
+  Future<Result<AuthUser>> reloadCurrentUser() async =>
+      const Success(AuthUser(uid: 'me'));
+
+  @override
   Future<Result<void>> signOut() async => const Success(null);
 }
 

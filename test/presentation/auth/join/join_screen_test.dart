@@ -25,6 +25,14 @@ class _FakeAuthRepository implements AuthRepository {
     return pending!.future;
   }
 
+  int verificationSends = 0;
+
+  @override
+  Future<Result<void>> sendEmailVerification() async {
+    verificationSends++;
+    return const Success(null);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -43,6 +51,9 @@ Future<_FakeAuthRepository> _pump(WidgetTester tester,
       GetPage(name: Routes.join, page: () => const JoinScreen()),
       GetPage(
           name: Routes.home, page: () => const Scaffold(body: Text('HOME'))),
+      GetPage(
+          name: Routes.verifyEmail,
+          page: () => const Scaffold(body: Text('VERIFY'))),
       GetPage(
           name: Routes.login, page: () => const Scaffold(body: Text('LOGIN'))),
       GetPage(
@@ -98,7 +109,8 @@ void main() {
     expect(find.text('영문 소문자와 숫자를 모두 넣어 주세요.'), findsOneWidget);
   });
 
-  testWidgets('제대로 입력하면 공백을 정리해서 가입하고, 성공하면 홈으로 간다', (tester) async {
+  testWidgets('제대로 입력하면 공백을 정리해서 가입하고, 성공하면 인증 메일을 보내고 메일 인증 화면으로 간다',
+      (tester) async {
     final repository = await _pump(tester);
 
     await _fill(tester, name: ' 뮤직러버 ', email: ' lover@example.com ');
@@ -118,7 +130,9 @@ void main() {
     repository.pending!.complete(const Success(AuthUser(uid: 'u1')));
     await tester.pumpAndSettle();
 
-    expect(find.text('HOME'), findsOneWidget);
+    expect(repository.verificationSends, 1);
+    expect(find.text('VERIFY'), findsOneWidget);
+    expect(find.text('HOME'), findsNothing);
   });
 
   testWidgets('이름 칸은 공백·기호·이모지를 걸러내고 15자까지만 받는다', (tester) async {

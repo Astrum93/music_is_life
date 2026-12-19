@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/utils/keep_all.dart';
 
 /// 실패 메시지를 화면 위쪽의 빨간 토스트로 보여준다. (4초)
 void showErrorSnackBar(BuildContext context, String message) => _showToast(
@@ -140,7 +141,8 @@ class _TopToastState extends State<_TopToast>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 14),
                             child: Text(
-                              widget.message,
+                              // 문장마다 줄을 바꾸고, 낱말 중간에서는 바뀌지 않게 한다.
+                              keepAll(sentencePerLine(widget.message)),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                   color: Colors.white,

@@ -162,7 +162,51 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
-  /// 재설정 메일을 한국어 템플릿으로 보낸다. 언어를 못 정해도 메일은 보낸다.
+  @override
+  Future<Result<void>> sendEmailVerification() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+    }
+    try {
+      await _useKoreanEmailTemplate();
+      await user.sendEmailVerification();
+      return const Success(null);
+    } on FirebaseAuthException catch (e) {
+      return Failed(_mapAuthException(e));
+    } catch (e) {
+      return Failed(UnknownFailure('인증 메일을 보내지 못했습니다.', e));
+    }
+  }
+
+  @override
+  Future<Result<AuthUser>> reloadCurrentUser() async {
+    final before = _auth.currentUser;
+    if (before == null) {
+      return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+    }
+    try {
+      await before.reload();
+      // reload 전에 들고 있던 객체는 예전 값을 가질 수 있어서, 새로 꺼내 읽는다.
+      final user = _auth.currentUser;
+      if (user == null) {
+        return const Failed(AuthFailure('로그인 정보가 없습니다. 다시 로그인해 주세요.'));
+      }
+      if (user.emailVerified) {
+        // 토큰 안의 email_verified도 바뀌게 새로 받는다. 실패해도 인증 결과는 그대로 쓴다.
+        try {
+          await user.getIdToken(true);
+        } catch (_) {}
+      }
+      return Success(user.toEntity());
+    } on FirebaseAuthException catch (e) {
+      return Failed(_mapAuthException(e));
+    } catch (e) {
+      return Failed(UnknownFailure('계정 정보를 확인하지 못했습니다.', e));
+    }
+  }
+
+  /// 재설정·인증 메일을 한국어 템플릿으로 보낸다. 언어를 못 정해도 메일은 보낸다.
   Future<void> _useKoreanEmailTemplate() async {
     try {
       await _auth.setLanguageCode('ko');
@@ -359,7 +403,7 @@ class FirebaseAuthRepository implements AuthRepository {
         AuthFailure('메일 또는 비밀번호가 올바르지 않습니다.', code: e.code),
       'email-already-in-use' => AuthFailure('이미 가입된 메일입니다.', code: e.code),
       'weak-password' || 'password-does-not-meet-requirements' => AuthFailure(
-          '비밀번호가 너무 약합니다. 영문 소문자와 숫자를 넣어 8자리 이상 입력해 주세요.',
+          '비밀번호가 너무 약합니다. 영문 소문자와 숫자를 넣어\n8자리 이상 입력해 주세요.',
           code: e.code),
       'requires-recent-login' =>
         AuthFailure('보안을 위해 다시 로그인한 뒤 시도해 주세요.', code: e.code),
@@ -374,7 +418,13 @@ class _NameAlreadyInUse implements Exception {
   const _NameAlreadyInUse();
 }
 
-extension on User {
-  AuthUser toEntity() =>
-      AuthUser(uid: uid, email: email, displayName: displayName);
+/// Firebase 사용자 → 앱의 [AuthUser]. (앱 시작 때 첫 화면을 정할 때도 쓴다)
+extension FirebaseUserToEntity on User {
+  AuthUser toEntity() => AuthUser(
+        uid: uid,
+        email: email,
+        displayName: displayName,
+        emailVerified: emailVerified,
+        createdAt: metadata.creationTime,
+      );
 }

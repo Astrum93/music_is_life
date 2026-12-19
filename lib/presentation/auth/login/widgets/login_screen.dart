@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
+import 'package:music_is_life/domain/models/auth_user.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
@@ -39,9 +40,11 @@ class _LogInScreenState extends State<LogInScreen> {
     final result = await _controller.login();
     if (!mounted) return;
     switch (result) {
-      case Success():
+      case Success(:final value):
         // 뒤로가기로 로그인 화면에 돌아오지 않도록 이전 화면을 모두 지운다.
-        Get.offAllNamed(Routes.home);
+        // 메일 인증을 마치지 않은 계정은 인증 화면으로 간다. (메일은 자동으로 다시 보내지 않는다)
+        Get.offAllNamed(
+            value.needsEmailVerification ? Routes.verifyEmail : Routes.home);
       case Failed(:final failure):
         showErrorSnackBar(context, failure.message);
     }

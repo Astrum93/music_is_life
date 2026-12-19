@@ -20,6 +20,13 @@ mixin _$AuthUser {
   /// 회원가입 때 입력한 이름. 현재 Firestore 문서 ID로도 쓰인다.
   String? get displayName;
 
+  /// 메일 링크를 눌러 메일 주소를 인증했는지.
+  /// 값을 모르면(테스트 등) 인증된 것으로 둔다. 인증 화면으로 잘못 보내지 않게.
+  bool get emailVerified;
+
+  /// 계정을 만든 시각. 메일 인증 검사 대상인지 가릴 때 쓴다.
+  DateTime? get createdAt;
+
   /// Create a copy of AuthUser
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,15 +42,20 @@ mixin _$AuthUser {
             (identical(other.uid, uid) || other.uid == uid) &&
             (identical(other.email, email) || other.email == email) &&
             (identical(other.displayName, displayName) ||
-                other.displayName == displayName));
+                other.displayName == displayName) &&
+            (identical(other.emailVerified, emailVerified) ||
+                other.emailVerified == emailVerified) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, uid, email, displayName);
+  int get hashCode => Object.hash(
+      runtimeType, uid, email, displayName, emailVerified, createdAt);
 
   @override
   String toString() {
-    return 'AuthUser(uid: $uid, email: $email, displayName: $displayName)';
+    return 'AuthUser(uid: $uid, email: $email, displayName: $displayName, emailVerified: $emailVerified, createdAt: $createdAt)';
   }
 }
 
@@ -52,7 +64,12 @@ abstract mixin class $AuthUserCopyWith<$Res> {
   factory $AuthUserCopyWith(AuthUser value, $Res Function(AuthUser) _then) =
       _$AuthUserCopyWithImpl;
   @useResult
-  $Res call({String uid, String? email, String? displayName});
+  $Res call(
+      {String uid,
+      String? email,
+      String? displayName,
+      bool emailVerified,
+      DateTime? createdAt});
 }
 
 /// @nodoc
@@ -70,6 +87,8 @@ class _$AuthUserCopyWithImpl<$Res> implements $AuthUserCopyWith<$Res> {
     Object? uid = null,
     Object? email = freezed,
     Object? displayName = freezed,
+    Object? emailVerified = null,
+    Object? createdAt = freezed,
   }) {
     return _then(_self.copyWith(
       uid: null == uid
@@ -84,6 +103,14 @@ class _$AuthUserCopyWithImpl<$Res> implements $AuthUserCopyWith<$Res> {
           ? _self.displayName
           : displayName // ignore: cast_nullable_to_non_nullable
               as String?,
+      emailVerified: null == emailVerified
+          ? _self.emailVerified
+          : emailVerified // ignore: cast_nullable_to_non_nullable
+              as bool,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -181,14 +208,16 @@ extension AuthUserPatterns on AuthUser {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(String uid, String? email, String? displayName)?
+    TResult Function(String uid, String? email, String? displayName,
+            bool emailVerified, DateTime? createdAt)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _AuthUser() when $default != null:
-        return $default(_that.uid, _that.email, _that.displayName);
+        return $default(_that.uid, _that.email, _that.displayName,
+            _that.emailVerified, _that.createdAt);
       case _:
         return orElse();
     }
@@ -209,12 +238,15 @@ extension AuthUserPatterns on AuthUser {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String uid, String? email, String? displayName) $default,
+    TResult Function(String uid, String? email, String? displayName,
+            bool emailVerified, DateTime? createdAt)
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AuthUser():
-        return $default(_that.uid, _that.email, _that.displayName);
+        return $default(_that.uid, _that.email, _that.displayName,
+            _that.emailVerified, _that.createdAt);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -234,12 +266,15 @@ extension AuthUserPatterns on AuthUser {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(String uid, String? email, String? displayName)? $default,
+    TResult? Function(String uid, String? email, String? displayName,
+            bool emailVerified, DateTime? createdAt)?
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AuthUser() when $default != null:
-        return $default(_that.uid, _that.email, _that.displayName);
+        return $default(_that.uid, _that.email, _that.displayName,
+            _that.emailVerified, _that.createdAt);
       case _:
         return null;
     }
@@ -249,7 +284,12 @@ extension AuthUserPatterns on AuthUser {
 /// @nodoc
 
 class _AuthUser implements AuthUser {
-  const _AuthUser({required this.uid, this.email, this.displayName});
+  const _AuthUser(
+      {required this.uid,
+      this.email,
+      this.displayName,
+      this.emailVerified = true,
+      this.createdAt});
 
   @override
   final String uid;
@@ -259,6 +299,16 @@ class _AuthUser implements AuthUser {
   /// 회원가입 때 입력한 이름. 현재 Firestore 문서 ID로도 쓰인다.
   @override
   final String? displayName;
+
+  /// 메일 링크를 눌러 메일 주소를 인증했는지.
+  /// 값을 모르면(테스트 등) 인증된 것으로 둔다. 인증 화면으로 잘못 보내지 않게.
+  @override
+  @JsonKey()
+  final bool emailVerified;
+
+  /// 계정을 만든 시각. 메일 인증 검사 대상인지 가릴 때 쓴다.
+  @override
+  final DateTime? createdAt;
 
   /// Create a copy of AuthUser
   /// with the given fields replaced by the non-null parameter values.
@@ -276,15 +326,20 @@ class _AuthUser implements AuthUser {
             (identical(other.uid, uid) || other.uid == uid) &&
             (identical(other.email, email) || other.email == email) &&
             (identical(other.displayName, displayName) ||
-                other.displayName == displayName));
+                other.displayName == displayName) &&
+            (identical(other.emailVerified, emailVerified) ||
+                other.emailVerified == emailVerified) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, uid, email, displayName);
+  int get hashCode => Object.hash(
+      runtimeType, uid, email, displayName, emailVerified, createdAt);
 
   @override
   String toString() {
-    return 'AuthUser(uid: $uid, email: $email, displayName: $displayName)';
+    return 'AuthUser(uid: $uid, email: $email, displayName: $displayName, emailVerified: $emailVerified, createdAt: $createdAt)';
   }
 }
 
@@ -295,7 +350,12 @@ abstract mixin class _$AuthUserCopyWith<$Res>
       __$AuthUserCopyWithImpl;
   @override
   @useResult
-  $Res call({String uid, String? email, String? displayName});
+  $Res call(
+      {String uid,
+      String? email,
+      String? displayName,
+      bool emailVerified,
+      DateTime? createdAt});
 }
 
 /// @nodoc
@@ -313,6 +373,8 @@ class __$AuthUserCopyWithImpl<$Res> implements _$AuthUserCopyWith<$Res> {
     Object? uid = null,
     Object? email = freezed,
     Object? displayName = freezed,
+    Object? emailVerified = null,
+    Object? createdAt = freezed,
   }) {
     return _then(_AuthUser(
       uid: null == uid
@@ -327,6 +389,14 @@ class __$AuthUserCopyWithImpl<$Res> implements _$AuthUserCopyWith<$Res> {
           ? _self.displayName
           : displayName // ignore: cast_nullable_to_non_nullable
               as String?,
+      emailVerified: null == emailVerified
+          ? _self.emailVerified
+          : emailVerified // ignore: cast_nullable_to_non_nullable
+              as bool,
+      createdAt: freezed == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
