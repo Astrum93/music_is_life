@@ -25,6 +25,15 @@ abstract interface class AuthRepository {
 
   Future<Result<void>> signOut();
 
+  /// 지금 로그인한 계정의 메일로 인증 메일을 보낸다. (링크를 누르면 인증된다)
+  Future<Result<void>> sendEmailVerification();
+
+  /// 서버에서 지금 계정 정보를 다시 받아 돌려준다.
+  ///
+  /// 메일 링크를 눌러도 기기에 저장된 값은 바뀌지 않으므로, 인증했는지는 이걸로 확인한다.
+  /// 인증된 것을 알게 되면 로그인 토큰도 새로 받아 둔다. (토큰 안의 인증 여부도 바뀌게)
+  Future<Result<AuthUser>> reloadCurrentUser();
+
   /// 비밀번호 재설정 메일을 보낸다.
   ///
   /// 가입하지 않은 메일이어도 성공으로 돌려준다. (어떤 메일이 가입돼 있는지 알아낼 수 없게)

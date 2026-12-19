@@ -48,8 +48,8 @@ class _JoinScreenState extends State<JoinScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        // 가입하면 바로 로그인된 상태이므로 홈으로 이동한다.
-        Get.offAllNamed(Routes.home);
+        // 가입하면 바로 로그인된 상태다. 메일 인증을 마쳐야 하므로 인증 화면으로 간다.
+        Get.offAllNamed(Routes.verifyEmail);
       case Failed(failure: AuthFailure(code: 'name-already-in-use')):
         _nameKey.currentState?.markTaken(_controller.name);
       case Failed(failure: AuthFailure(code: 'email-already-in-use')):

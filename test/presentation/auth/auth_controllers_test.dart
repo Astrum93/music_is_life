@@ -50,6 +50,19 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<void>> signOut() async => const Success(null);
 
+  int verificationSends = 0;
+  Result<void> sendResult = const Success(null);
+
+  @override
+  Future<Result<void>> sendEmailVerification() async {
+    verificationSends++;
+    return sendResult;
+  }
+
+  @override
+  Future<Result<AuthUser>> reloadCurrentUser() async =>
+      const Success(AuthUser(uid: 'u1'));
+
   @override
   Future<Result<void>> deleteAccount({required String password}) async =>
       const Success(null);
@@ -148,6 +161,37 @@ void main() {
       repository.pending!.complete(const Success(AuthUser(uid: 'u1')));
       await future;
       expect(controller.isLoading.value, isFalse);
+    });
+
+    test('가입에 성공하면 인증 메일을 보낸다', () async {
+      final controller = JoinController(repository, FakeNameRepository());
+
+      final future = controller.join();
+      repository.pending!.complete(const Success(AuthUser(uid: 'u1')));
+      await future;
+
+      expect(repository.verificationSends, 1);
+    });
+
+    test('인증 메일을 못 보내도 가입은 성공이다', () async {
+      repository.sendResult = const Failed(AuthFailure('요청이 너무 많습니다.'));
+      final controller = JoinController(repository, FakeNameRepository());
+
+      final future = controller.join();
+      repository.pending!.complete(const Success(AuthUser(uid: 'u1')));
+      final result = await future;
+
+      expect(result, isA<Success<AuthUser>>());
+    });
+
+    test('가입에 실패하면 인증 메일을 보내지 않는다', () async {
+      final controller = JoinController(repository, FakeNameRepository());
+
+      final future = controller.join();
+      repository.pending!.complete(const Failed(AuthFailure('실패')));
+      await future;
+
+      expect(repository.verificationSends, 0);
     });
   });
 }

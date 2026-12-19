@@ -112,37 +112,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
       title: '메일을\n보냈어요',
       subtitle: '$sentTo 으로 비밀번호 재설정 링크를 보냈어요.',
       children: [
-        Builder(builder: (context) {
-          final c = context.colors;
-          final t = context.textStyles;
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-                color: c.surface, borderRadius: AppRadius.borderL),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final line in PasswordResetScreen.guide)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('·  ',
-                            style:
-                                t.bodyMedium?.copyWith(color: c.textSecondary)),
-                        Expanded(
-                          child: Text(line,
-                              style: t.bodyMedium
-                                  ?.copyWith(fontSize: 14, height: 1.45)),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          );
-        }),
+        const AuthGuideList(PasswordResetScreen.guide),
         const SizedBox(height: AppSpacing.xl),
         AuthSubmitButton(
           label: backLabel,

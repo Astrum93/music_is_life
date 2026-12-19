@@ -34,6 +34,17 @@ class SessionController extends GetxController {
 
   bool get isLoggedIn => currentUser != null;
 
+  /// 로그인했지만 메일 인증을 마쳐야 앱을 쓸 수 있는 상태. (기기에 저장된 값 기준)
+  bool get needsEmailVerification =>
+      currentUser?.needsEmailVerification ?? false;
+
+  /// 인증 메일을 (다시) 보낸다.
+  Future<Result<void>> sendEmailVerification() =>
+      _authRepository.sendEmailVerification();
+
+  /// 서버에서 계정 정보를 다시 받아 메일 인증 여부를 확인한다.
+  Future<Result<AuthUser>> reloadUser() => _authRepository.reloadCurrentUser();
+
   @override
   void onInit() {
     super.onInit();
