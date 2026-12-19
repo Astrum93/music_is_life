@@ -64,7 +64,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: PillSegmentedControl(
-                          labels: const ['추천', '이름으로 찾기'],
+                          labels: const ['추천', '닉네임으로 찾기'],
                           selectedIndex: _tab,
                           onChanged: (i) => setState(() => _tab = i),
                         ),
@@ -78,7 +78,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                           autofocus: true,
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
-                            hintText: '찾고 싶은 사람의 이름',
+                            hintText: '찾고 싶은 사람의 닉네임',
                             prefixIcon: Icon(Icons.search_rounded,
                                 color: c.textSecondary),
                           ),
@@ -86,7 +86,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                       ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: Text('서로 팔로우하면 친구가 되고, 채팅방에 초대할 수 있어요.',
+                      child: Text('서로 팔로우하면 친구가 되고, 채팅방에 초대할 수 있어요',
                           style: t.labelMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                               color: c.textTertiary)),
@@ -125,21 +125,21 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
     if (_tab == 0) {
       return const EmptyNotice(
         icon: Icons.people_outline_rounded,
-        title: '추천할 사람이 아직 없어요.',
-        body: '이름으로 찾기에서 아는 사람을 찾아보세요.',
+        title: '추천할 사람이 아직 없어요',
+        body: '닉네임으로 찾기에서 아는 사람을 찾아 보세요',
       );
     }
     final keyword = _query.text.trim();
     return keyword.isEmpty
         ? const EmptyNotice(
             icon: Icons.person_search_outlined,
-            title: '이름으로 찾아보세요.',
-            body: '이름의 일부만 적어도 찾을 수 있어요.',
+            title: '닉네임으로 찾아 보세요',
+            body: '닉네임의 일부만 적어도 찾을 수 있어요',
           )
         : EmptyNotice(
             icon: Icons.search_off_rounded,
-            title: '「$keyword」와 맞는 사람이 없어요.',
-            body: '다른 이름으로 찾아보세요.',
+            title: '‘$keyword’에 맞는 사람이 없어요',
+            body: '다른 닉네임으로 찾아 보세요',
           );
   }
 }

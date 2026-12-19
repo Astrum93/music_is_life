@@ -194,7 +194,7 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
         if (stories.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('이 달에는 남긴 이야기가 없어요.',
+            child: Text('이 달에는 남긴 이야기가 없어요',
                 textAlign: TextAlign.center,
                 style: t.bodySmall?.copyWith(color: c.textSecondary)),
           )

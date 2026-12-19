@@ -7,6 +7,7 @@ import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/models/track.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
+import 'package:music_is_life/presentation/core/utils/keep_all.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
@@ -70,6 +71,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   ProfileController get _controller => Get.find<ProfileController>();
 
   late final UserProfile? _initial = _controller.profile.value;
+
+  /// 소개 칸 안내: 닉네임이 없으면(불러오기 전 등) '나'로 쓴다
+  String get _introHint {
+    final name = _initial?.userName ?? '';
+    return '어떤 노래를 좋아하나요?\n${name.isEmpty ? '나' : '$name님'}을 소개해 보세요';
+  }
 
   late final _intro = TextEditingController(text: _initial?.introduction ?? '');
 
@@ -301,7 +308,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         keyboardType: TextInputType.multiline,
                         style: t.bodyMedium?.copyWith(height: 1.55),
                         decoration: InputDecoration(
-                          hintText: '어떤 노래로 위로받는 사람인지 적어 보세요.',
+                          hintText: keepAll(_introHint),
                           fillColor: c.surface,
                           contentPadding: const EdgeInsets.all(AppSpacing.l),
                           border: const OutlineInputBorder(
@@ -940,7 +947,7 @@ class _RecordSample extends StatelessWidget {
             borderRadius: AppRadius.borderM,
           ),
           child: Text(
-            introduction.isEmpty ? '소개를 적어보세요.' : introduction,
+            introduction.isEmpty ? '소개를 적어 보세요' : introduction,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: t.bodySmall?.copyWith(
@@ -1392,7 +1399,7 @@ class _DiscardDialog extends StatelessWidget {
             Text('수정한 내용을 버릴까요?',
                 style: t.headlineSmall?.copyWith(fontSize: 20)),
             const SizedBox(height: AppSpacing.s),
-            Text('완료를 누르지 않으면 바꾼 내용이 저장되지 않아요.',
+            Text('[완료]를 눌러야 바꾼 내용이 저장돼요',
                 style: t.bodyMedium?.copyWith(color: c.textSecondary)),
             const SizedBox(height: AppSpacing.l),
             Row(

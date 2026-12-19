@@ -162,7 +162,7 @@ class RecordCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.m),
                 _Introduction(
                   text: profile.introduction,
-                  emptyText: isMine ? '소개를 적어보세요.' : '아직 소개가 없어요.',
+                  emptyText: isMine ? '소개를 적어 보세요' : '아직 소개가 없어요',
                   onEdit: onEditProfile,
                 ),
                 // 인생곡과 취향은 제목으로 구역을 나눈다. (프로필 수정 화면과 같은 구성)
@@ -1191,10 +1191,10 @@ class RecordHiddenNotice extends StatelessWidget {
           Text(
             switch (visibility) {
               RecordVisibility.friends =>
-                '$userName님과 서로 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
+                '$userName님과 서로 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요',
               RecordVisibility.onlyMe =>
-                '$userName님이 레코드를 혼자 보고 있어요.\n홈과 라운지에 보이는 이야기는 볼 수 있어요.',
-              _ => '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요.',
+                '$userName님만 보는 레코드예요\n홈과 라운지에 보이는 이야기는 볼 수 있어요',
+              _ => '$userName님을 팔로우하면\n스펙트럼과 디스코그래피를 볼 수 있어요',
             },
             textAlign: TextAlign.center,
             style: t.bodyMedium

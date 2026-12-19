@@ -435,10 +435,10 @@ class _EmptyTimeline extends StatelessWidget {
           Icon(Icons.edit_note_rounded,
               size: 32, color: context.colors.textTertiary),
           const SizedBox(height: AppSpacing.s),
-          Text('아직 남긴 이야기가 없어요.', style: context.textStyles.titleMedium),
+          Text('아직 남긴 이야기가 없어요', style: context.textStyles.titleMedium),
           const SizedBox(height: 2),
           if (isMine)
-            Text('첫 이야기가 레코드의 첫 트랙이 돼요.', style: context.textStyles.bodySmall),
+            Text('첫 이야기가 레코드의 첫 트랙이 돼요', style: context.textStyles.bodySmall),
         ],
       ),
     );

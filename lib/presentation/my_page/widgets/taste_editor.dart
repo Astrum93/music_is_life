@@ -622,8 +622,8 @@ class _ListenTimeSheetState extends State<_ListenTimeSheet> with _MultiPick {
                   const SizedBox(width: AppSpacing.s),
                   Expanded(
                     child: Text(
-                      '이야기를 주로 ${_hourText(hour)}쯤 남겼어요.\n'
-                      '그래서 "${ListenTime.ofHour(hour).label}"을 먼저 골라 뒀어요.',
+                      '이야기를 주로 ${_hourText(hour)}쯤 남겼어요\n'
+                      '그래서 "${ListenTime.ofHour(hour).label}"부터 골라 뒀어요',
                       style: t.bodySmall
                           ?.copyWith(color: c.accentText, height: 1.5),
                     ),
