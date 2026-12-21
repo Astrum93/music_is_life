@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/widgets/short_screen_column.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
@@ -56,7 +57,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: Column(
+                child: ShortScreenColumn(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const ScreenTopBar(title: '친구 찾기'),

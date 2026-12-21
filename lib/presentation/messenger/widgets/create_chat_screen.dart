@@ -1,3 +1,4 @@
+import 'package:music_is_life/presentation/core/widgets/short_screen_column.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: Column(
+                child: ShortScreenColumn(
                   children: [
                     Padding(
                       padding: EdgeInsets.fromLTRB(4.w, 4.w, 12.w, 4.w),
