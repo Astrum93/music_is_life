@@ -13,3 +13,6 @@ remove-photo-data.mjs
 backfill-usernames.mjs
 backfill-story-records.mjs
 migrate-friends-to-follow.mjs
+wipe-all.mjs
+keep-user-with-stories.mjs
+copy-to-dev.mjs

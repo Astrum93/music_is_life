@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "musicislife-naspace",
+    "prod": "musicislife-naspace",
+    "dev": "musicislife-naspace-dev"
+  }
+}
