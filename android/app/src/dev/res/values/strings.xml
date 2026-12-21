@@ -1,0 +1,5 @@
+<?xml version = "1.0" encoding= "utf-8"?>
+<resources>
+    <!-- 개발용(dev flavor) 앱 이름. 배포용은 main/res의 값을 쓴다. -->
+    <string name="app_name">Music is Life Dev</string>
+</resources>

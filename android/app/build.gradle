@@ -54,6 +54,20 @@ android {
         ]
     }
 
+    // 개발용(dev)과 배포용(prod)을 나눠 한 폰에 같이 설치한다.
+    // Firebase 설정은 src/dev, src/prod의 google-services.json을 쓴다.
+    flavorDimensions "env"
+    productFlavors {
+        dev {
+            dimension "env"
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+        }
+        prod {
+            dimension "env"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

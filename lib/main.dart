@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:music_is_life/presentation/core/themes/app_scale.dart';
 import 'package:music_is_life/routing/app_routes.dart';
-import 'package:music_is_life/firebase_options.dart';
+import 'package:music_is_life/config/firebase/firebase_config.dart';
 
 import 'package:music_is_life/app.dart';
 import 'package:music_is_life/data/repositories/firebase_auth_repository.dart';
@@ -24,7 +24,7 @@ void main() async {
   }
 
   await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+    options: FirebaseConfig.currentPlatform,
   );
 
   // 저장된 로그인 정보가 복원될 때까지 기다린 뒤 첫 화면을 정한다.

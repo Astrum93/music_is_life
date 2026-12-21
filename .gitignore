@@ -50,9 +50,11 @@ app.*.map.json
 # Firebase
 /ios/firebase_app_id_file.json
 /ios/Runner/GoogleService-Info.plist
+/ios/config/*/GoogleService-Info.plist
 /macos/Runner/GoogleService-Info.plist
 /macos/firebase_app_id_file.json
 /lib/firebase_options.dart
+/lib/config/firebase/firebase_options_*.dart
 
 # Config
 *.env
