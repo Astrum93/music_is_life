@@ -1,5 +1,7 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/utils/keep_all.dart';
 import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/content/widgets/content_detail_screen.dart';
 import 'package:music_is_life/common/result.dart';
@@ -32,7 +34,7 @@ class MyDiaryCard extends StatelessWidget {
     final c = context.colors;
     final first = storyCount == 0;
     return _WhiteCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      padding: EdgeInsets.fromLTRB(16.w, 14.w, 14.w, 14.w),
       child: Row(
         children: [
           Expanded(
@@ -42,29 +44,28 @@ class MyDiaryCard extends StatelessWidget {
                 Text(
                   first ? 'DAY 1' : formatDayCount(dayCount),
                   style: AppTypography.display(
-                    size: 13,
+                    size: 13.w,
                     weight: FontWeight.w700,
                     color: c.accentText,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.w),
                 Text(
-                  first
+                  keepAll(first
                       ? '첫 번째 이야기를 남겨 볼까요?'
-                      : '오늘은 ${formatCount(storyCount + 1)}번째 이야기를 남겨 볼까요?',
+                      : '오늘은 ${formatCount(storyCount + 1)}번째 이야기를 남겨 볼까요?'),
                   style: context.textStyles.titleMedium,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.m),
+          SizedBox(width: AppSpacing.m),
           FilledButton(
             onPressed: onWrite,
             style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape:
-                  const RoundedRectangleBorder(borderRadius: AppRadius.borderS),
+              minimumSize: Size(0, 40.w),
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.borderS),
             ),
             child: const Text('기록하기'),
           ),
@@ -93,12 +94,14 @@ class MemoryCard extends StatelessWidget {
     final years = now.year - content.createdAt.year;
     final track = content.track;
     return _WhiteCard(
-      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+      padding: EdgeInsets.fromLTRB(10.w, 10.w, 14.w, 10.w),
       child: Row(
         children: [
           AlbumArt(
-              image: networkImageOrNull(track?.imageUrl), size: 52, radius: 12),
-          const SizedBox(width: AppSpacing.m),
+              image: networkImageOrNull(track?.imageUrl),
+              size: 52.w,
+              radius: 12.w),
+          SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,10 +158,10 @@ class MilestoneCard extends StatelessWidget {
         t.bodyMedium?.copyWith(color: c.onInverseSurface, height: 1.4);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      padding: EdgeInsets.fromLTRB(16.w, 18.w, 16.w, 16.w),
       decoration: BoxDecoration(
         color: c.inverseSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.w),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,28 +170,38 @@ class MilestoneCard extends StatelessWidget {
             children: [
               AlbumArt(
                 image: networkImageOrNull(author?.avatarTrack?.imageUrl),
-                size: 36,
-                radius: 10,
+                size: 36.w,
+                radius: 10.w,
               ),
-              const SizedBox(width: AppSpacing.s + 2),
+              SizedBox(width: AppSpacing.s + 2.w),
+              // 좁은 폰에서 "님이"가 닉네임과 떨어지지 않게, 첫 줄은 한 줄로 두고 긴 닉네임은 줄인다.
               Expanded(
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(
-                      text: content.authorName,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: content.authorName,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const TextSpan(text: '님이'),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: onDark?.copyWith(fontSize: 14.sp),
                     ),
-                    TextSpan(
-                        text:
-                            '님이\n${formatCount(milestone.index)}번째 이야기를 남겼어요'),
-                  ]),
-                  style: onDark?.copyWith(fontSize: 14),
+                    Text(
+                      keepAll('${formatCount(milestone.index)}번째 이야기를 남겼어요'),
+                      style: onDark?.copyWith(fontSize: 14.sp),
+                    ),
+                  ],
                 ),
               ),
               if (tier != null)
                 Container(
-                  height: 26,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  height: 26.w,
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: c.gold,
@@ -197,7 +210,7 @@ class MilestoneCard extends StatelessWidget {
                   child: Text(
                     '${tier.label} 달성',
                     style: t.labelSmall?.copyWith(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w800,
                       color: c.inverseSurface,
                     ),
@@ -207,15 +220,15 @@ class MilestoneCard extends StatelessWidget {
           ),
           // 레코드를 볼 수 없는 사람이면 스펙트럼 대신 기념 문구만 남긴다.
           if (canSeeRecordOf(author)) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14.w),
             LifeSpectrum(
               colors: colors,
-              height: 34,
-              radius: 8,
+              height: 34.w,
+              radius: 8.w,
               semanticLabel:
                   '${content.authorName}님의 ${formatCount(milestone.index)}개 기록으로 그린 스펙트럼',
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.w),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -244,7 +257,7 @@ class HomeStoryCard extends StatelessWidget {
     required this.now,
   });
 
-  static const width = 334.0;
+  static double get width => 334.0.w;
 
   final Content content;
   final DateTime now;
@@ -272,7 +285,7 @@ class HomeStoryCard extends StatelessWidget {
       width: width,
       child: _WhiteCard(
         // 울림 버튼 아래 여백은 위쪽 여백(카드 끝 ~ 프로필 사진, 14)과 같게 둔다.
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14.w),
         // 내용 높이만큼만 차지한다. (기본값 max면 바깥 목록 높이까지 늘어나 버튼 아래가 비어 보였다)
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -296,9 +309,9 @@ class HomeStoryCard extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: AppSpacing.m),
+            SizedBox(height: AppSpacing.m),
             if (cover == null)
-              const SizedBox(height: 306)
+              SizedBox(height: 306.w)
             else
               StoryFlipCard(
                 title: content.title,
@@ -316,7 +329,7 @@ class HomeStoryCard extends StatelessWidget {
                   cover: cover,
                 ),
               ),
-            const SizedBox(height: AppSpacing.s),
+            SizedBox(height: AppSpacing.s),
             ReactionBar(
               hashTags: content.hashTags,
               resonanceCount: content.likeCount,
@@ -337,14 +350,14 @@ class EmptyStoriesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _WhiteCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
           Icon(Icons.library_music_outlined,
-              size: 32, color: context.colors.textTertiary),
-          const SizedBox(height: AppSpacing.s),
+              size: 32.w, color: context.colors.textTertiary),
+          SizedBox(height: AppSpacing.s),
           Text('아직 공감받은 이야기가 없어요', style: context.textStyles.titleMedium),
-          const SizedBox(height: 2),
+          SizedBox(height: 2.w),
           Text('인생곡과 함께 첫 이야기를 남겨 보세요', style: context.textStyles.bodySmall),
         ],
       ),

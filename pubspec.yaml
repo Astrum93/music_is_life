@@ -65,6 +65,7 @@ dependencies:
   cloud_functions: ^7.1.0
   just_audio: ^0.10.6
   audio_session: ^0.2.4
+  flutter_screenutil: ^5.9.3
 
 dependency_overrides:
   fading_edge_scrollview: ^4.1.1

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
@@ -138,12 +139,12 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.w)),
       ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+          padding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 20.w),
           child: StreamBuilder<List<Content>>(
             stream: _stories,
             builder: (context, snapshot) {
@@ -158,21 +159,21 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                 children: [
                   // 손잡이는 가운데, 다른 사람이면 오른쪽에 ⋯ (신고·차단)
                   SizedBox(
-                    height: 28,
+                    height: 28.w,
                     child: Stack(
                       alignment: Alignment.topCenter,
                       children: [
                         Container(
-                          width: 40,
-                          height: 5,
+                          width: 40.w,
+                          height: 5.w,
                           decoration: BoxDecoration(
                               color: c.border,
                               borderRadius: AppRadius.borderFull),
                         ),
                         if (!_isMe)
                           Positioned(
-                            right: -8,
-                            top: -10,
+                            right: -8.w,
+                            top: -10.w,
                             child: IconButton(
                               tooltip: '더 보기',
                               onPressed: _openSafetyMenu,
@@ -187,13 +188,13 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                     children: [
                       AlbumArt(
                         image: networkImageOrNull(avatar?.imageUrl),
-                        size: 68,
+                        size: 68.w,
                         radius: AppRadius.l,
                         semanticLabel: avatar == null
                             ? null
                             : '${profile.userName}님의 프로필 앨범 ${avatar.name}',
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +204,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                               title: title,
                               style: t.headlineSmall,
                             ),
-                            const SizedBox(height: 2),
+                            SizedBox(height: 2.w),
                             Text(
                               count == 0
                                   ? '아직 남긴 이야기가 없어요'
@@ -216,23 +217,23 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                     ],
                   ),
                   if (profile.introduction.trim().isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.w),
                     Text(profile.introduction.trim(),
                         maxLines: EditProfileScreen.maxLines,
                         overflow: TextOverflow.ellipsis,
-                        style: t.bodyMedium?.copyWith(fontSize: 14)),
+                        style: t.bodyMedium?.copyWith(fontSize: 14.sp)),
                   ],
                   if (count > 0 && canSeeRecordOf(profile)) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.w),
                     LifeSpectrum(
                       colors: [for (final s in stories) spectrumColorOf(s)],
-                      height: 40,
+                      height: 40.w,
                       radius: AppRadius.s,
                       semanticLabel:
                           '${profile.userName}님의 인생 스펙트럼, 기록 ${formatCount(count)}개',
                     ),
                   ],
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.w),
                   StreamBuilder<FriendRelations>(
                     stream: _relations,
                     builder: (context, snapshot) {
@@ -251,7 +252,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                     },
                   ),
                   if (track != null) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.w),
                     _LifeSongCard(
                       title: track.name,
                       artist: track.artistsName,
@@ -259,11 +260,11 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                     ),
                   ],
                   if (!profile.taste.isEmpty) ...[
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18.w),
                     TasteSummary(taste: profile.taste),
                   ],
                   if (!_isMe) ...[
-                    const SizedBox(height: AppSpacing.m),
+                    SizedBox(height: AppSpacing.m),
                     Obx(() {
                       if (_safety.isBlocked(profile.uid)) {
                         return _BlockedNotice(onUnblock: _unblock);
@@ -273,7 +274,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         onPressed: _toggleFollow,
                         // 팔로잉은 다른 화면의 팔로우 버튼처럼 울림 초록을 살짝 입혀 구분한다.
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
+                          minimumSize: Size.fromHeight(52.w),
                           backgroundColor: following
                               ? c.resonance.withValues(alpha: 0.14)
                               : c.textPrimary,
@@ -309,13 +310,13 @@ class _BlockedNotice extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      padding: EdgeInsets.fromLTRB(16.w, 6.w, 6.w, 6.w),
       decoration:
           BoxDecoration(color: c.background, borderRadius: AppRadius.borderL),
       child: Row(
         children: [
-          Icon(Icons.block_rounded, size: 18, color: c.textSecondary),
-          const SizedBox(width: 8),
+          Icon(Icons.block_rounded, size: 18.w, color: c.textSecondary),
+          SizedBox(width: 8.w),
           Expanded(
             child: Text('차단한 사용자예요',
                 style: t.bodyMedium?.copyWith(color: c.textSecondary)),
@@ -356,17 +357,17 @@ class _Numbers extends StatelessWidget {
               onTap: onTap,
               borderRadius: AppRadius.borderM,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: EdgeInsets.symmetric(vertical: 2.w),
                 child: Column(
                   children: [
                     Text(label,
                         style: t.labelSmall?.copyWith(
                             fontWeight: FontWeight.w400,
                             color: c.textSecondary)),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.w),
                     Text(value == null ? '-' : formatCount(value),
                         style: AppTypography.display(
-                            size: 18,
+                            size: 18.w,
                             weight: FontWeight.w800,
                             color: c.textPrimary)),
                   ],
@@ -376,7 +377,7 @@ class _Numbers extends StatelessWidget {
           ),
         );
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
       decoration:
           BoxDecoration(color: c.background, borderRadius: AppRadius.borderL),
       child: Row(
@@ -404,27 +405,27 @@ class _LifeSongCard extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
           color: c.inverseSurface, borderRadius: AppRadius.borderL),
       child: Row(
         children: [
-          AlbumArt(image: cover, size: 44, radius: AppRadius.s),
-          const SizedBox(width: 10),
+          AlbumArt(image: cover, size: 44.w, radius: AppRadius.s),
+          SizedBox(width: 10.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('LIFE SONG',
                     style: AppTypography.display(
-                        size: 11,
+                        size: 11.w,
                         weight: FontWeight.w700,
                         color: c.onInverseSurfaceMuted)),
                 Text('$title · $artist',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.titleMedium
-                        ?.copyWith(fontSize: 14, color: c.onInverseSurface)),
+                        ?.copyWith(fontSize: 14.sp, color: c.onInverseSurface)),
               ],
             ),
           ),

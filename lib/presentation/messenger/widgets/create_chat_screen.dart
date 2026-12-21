@@ -1,3 +1,5 @@
+import 'package:music_is_life/presentation/core/widgets/short_screen_column.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,10 +52,10 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: Column(
+                child: ShortScreenColumn(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+                      padding: EdgeInsets.fromLTRB(4.w, 4.w, 12.w, 4.w),
                       child: Row(
                         children: [
                           IconButton(
@@ -64,19 +66,19 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                           ),
                           Expanded(
                               child: Text('새 채팅방',
-                                  style:
-                                      t.titleMedium?.copyWith(fontSize: 16))),
+                                  style: t.titleMedium
+                                      ?.copyWith(fontSize: 16.sp))),
                           Obx(() => FilledButton(
                                 onPressed:
                                     _chat.isCreating.value ? null : _create,
                                 style: FilledButton.styleFrom(
-                                  minimumSize: const Size(72, 40),
-                                  shape: const RoundedRectangleBorder(
+                                  minimumSize: Size(72.w, 40.w),
+                                  shape: RoundedRectangleBorder(
                                       borderRadius: AppRadius.borderS),
                                 ),
                                 child: _chat.isCreating.value
                                     ? SizedBox.square(
-                                        dimension: 18,
+                                        dimension: 18.w,
                                         child: CircularProgressIndicator(
                                             strokeWidth: 2,
                                             color: c.textTertiary),
@@ -87,10 +89,10 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 0),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.l, vertical: 14),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.l, vertical: 14.w),
                         decoration: BoxDecoration(
                             color: c.surface, borderRadius: AppRadius.borderL),
                         child: TextField(
@@ -113,7 +115,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
+                      padding: EdgeInsets.fromLTRB(16.w, 22.w, 16.w, 10.w),
                       child: Row(
                         children: [
                           Expanded(child: Text('함께할 친구', style: t.titleLarge)),
@@ -135,10 +137,10 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                         // 고른 친구 상태(members)가 바뀔 때도 다시 그리도록 여기서 읽는다.
                         final selected = _chat.members.keys.toSet();
                         return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.w),
                           itemCount: friends.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: AppSpacing.s),
+                              SizedBox(height: AppSpacing.s),
                           itemBuilder: (context, index) {
                             final friend = friends[index];
                             return FriendPickTile(
@@ -152,12 +154,12 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                       }),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.w),
                       child: Row(
                         children: [
                           Icon(Icons.info_outline_rounded,
-                              size: 16, color: c.textTertiary),
-                          const SizedBox(width: 6),
+                              size: 16.w, color: c.textTertiary),
+                          SizedBox(width: 6.w),
                           Expanded(
                             child: Text(
                               '채팅방 사진 대신 함께하는 친구의 프로필 앨범이 보여요',
@@ -209,7 +211,7 @@ class FriendPickTile extends StatelessWidget {
           borderRadius: AppRadius.borderL,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.all(AppSpacing.m),
+            padding: EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
               borderRadius: AppRadius.borderL,
               border: Border.all(
@@ -219,9 +221,9 @@ class FriendPickTile extends StatelessWidget {
               children: [
                 AlbumArt(
                     image: networkImageOrNull(friend.avatarTrack?.imageUrl),
-                    size: 48,
-                    radius: 13),
-                const SizedBox(width: AppSpacing.m),
+                    size: 48.w,
+                    radius: 13.w),
+                SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,7 +245,7 @@ class FriendPickTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s),
+                SizedBox(width: AppSpacing.s),
                 ExcludeSemantics(
                   child: Icon(
                     selected
@@ -268,15 +270,15 @@ class _NoFriends extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.group_add_outlined,
-                size: 36, color: context.colors.textTertiary),
-            const SizedBox(height: AppSpacing.s),
+                size: 36.w, color: context.colors.textTertiary),
+            SizedBox(height: AppSpacing.s),
             Text('아직 친구가 없어요', style: context.textStyles.titleMedium),
-            const SizedBox(height: 2),
+            SizedBox(height: 2.w),
             Text('서로 팔로우하면 친구가 돼요\n레코드의 [친구 찾기]에서 찾아 보세요',
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall),

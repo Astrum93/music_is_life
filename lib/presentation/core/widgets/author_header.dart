@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/album_art.dart';
@@ -50,8 +51,8 @@ class AuthorHeader extends StatelessWidget {
 
     final content = Row(
       children: [
-        AlbumArt(image: avatar, size: 38, radius: 11),
-        const SizedBox(width: AppSpacing.s + 2),
+        AlbumArt(image: avatar, size: 38.w, radius: 11.w),
+        SizedBox(width: AppSpacing.s + 2.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +61,7 @@ class AuthorHeader extends StatelessWidget {
               NameWithRecordBadge(
                 name: name,
                 title: title,
-                style: t.titleMedium?.copyWith(fontSize: 14, color: primary),
+                style: t.titleMedium?.copyWith(fontSize: 14.sp, color: primary),
                 onDark: onImage ? true : null,
               ),
               Text.rich(
@@ -81,7 +82,7 @@ class AuthorHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.s),
+          SizedBox(width: AppSpacing.s),
           trailing!,
         ],
       ],

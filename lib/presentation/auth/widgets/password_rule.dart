@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -47,7 +48,7 @@ class PasswordRuleHints extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.s),
+      padding: EdgeInsets.only(top: AppSpacing.s),
       child: ValueListenableBuilder(
         valueListenable: controller,
         builder: (context, value, _) => Wrap(
@@ -71,8 +72,8 @@ class PasswordRuleHints extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(met ? Icons.check_circle : Icons.radio_button_unchecked,
-              size: 16, color: color),
-          const SizedBox(width: 4),
+              size: 16.w, color: color),
+          SizedBox(width: 4.w),
           Flexible(
             child: Text(label,
                 style: context.textStyles.bodySmall?.copyWith(

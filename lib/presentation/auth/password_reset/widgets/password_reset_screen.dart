@@ -98,7 +98,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        SizedBox(height: AppSpacing.xl),
         AuthSubmitButton(
             label: '재설정 메일 보내기', loading: _loading, onPressed: _send),
       ],
@@ -113,13 +113,13 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
       subtitle: '$sentTo 으로 비밀번호 재설정 링크를 보냈어요',
       children: [
         const AuthGuideList(PasswordResetScreen.guide),
-        const SizedBox(height: AppSpacing.xl),
+        SizedBox(height: AppSpacing.xl),
         AuthSubmitButton(
           label: backLabel,
           loading: false,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        const SizedBox(height: AppSpacing.s),
+        SizedBox(height: AppSpacing.s),
         Builder(
           builder: (context) => Center(
             child: TextButton(

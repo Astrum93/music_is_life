@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ class AppTabBar extends StatelessWidget {
 
   /// 탭 바 높이(폰 아래쪽 시스템 영역 제외). Flutter 기본 탭 바와 같은 56.
   /// 미니 플레이어도 이 값으로 자리를 정하므로, 바꿀 때는 여기만 고친다.
-  static const height = kBottomNavigationBarHeight;
+  static double get height => kBottomNavigationBarHeight.w;
 
   /// 탭 이름이 폰의 글자 크기 설정을 따라 커지는 한도.
   /// 높이가 고정이라 더 커지면 레코드 탭(앨범 32)에서 글자가 넘친다.
@@ -79,7 +80,7 @@ class AppTabBar extends StatelessWidget {
         data: AppTheme.dark,
         child: ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            filter: ImageFilter.blur(sigmaX: 22.w, sigmaY: 22.w),
             child: Builder(builder: _bar),
           ),
         ),
@@ -91,59 +92,69 @@ class AppTabBar extends StatelessWidget {
     final c = context.colors;
     final idle = onImage ? Colors.white70 : c.textTertiary;
     final labelStyle = context.textStyles.labelSmall;
-    return Material(
-      type: MaterialType.transparency,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: onImage ? const Color(0x990E0E10) : c.surface,
-          border: Border(
-              top: BorderSide(
-                  color: onImage ? const Color(0x1FFFFFFF) : c.border)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: height,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: i == currentIndex,
-                      child: InkResponse(
-                        onTap: () => onTap(i),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            items[i]
-                                    .iconBuilder
-                                    ?.call(context, i == currentIndex) ??
-                                Icon(
-                                  i == currentIndex
-                                      ? items[i].selectedIcon
-                                      : items[i].icon,
-                                  size: 24,
-                                  color:
-                                      i == currentIndex ? c.textPrimary : idle,
-                                ),
-                            const SizedBox(height: 3),
-                            MediaQuery.withClampedTextScaling(
-                              maxScaleFactor: _maxLabelScale,
-                              child: Text(
-                                items[i].label,
-                                style: labelStyle?.copyWith(
-                                  color:
-                                      i == currentIndex ? c.textPrimary : idle,
+    // 화면 옆에 카메라가 있는 기기(접은 아이폰 Duo 등)에서는 바탕도 좌우 안전 여백 앞에서 멈춰 본문과 끝을 맞춘다.
+    // 아래쪽(홈 표시줄)은 바탕을 끝까지 칠한다.
+    final safe = MediaQuery.paddingOf(context);
+    return Padding(
+      padding: EdgeInsets.only(left: safe.left, right: safe.right),
+      child: Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: onImage ? const Color(0x990E0E10) : c.surface,
+            border: Border(
+                top: BorderSide(
+                    color: onImage ? const Color(0x1FFFFFFF) : c.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: SizedBox(
+              height: height,
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: i == currentIndex,
+                        child: InkResponse(
+                          onTap: () => onTap(i),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              items[i]
+                                      .iconBuilder
+                                      ?.call(context, i == currentIndex) ??
+                                  Icon(
+                                    i == currentIndex
+                                        ? items[i].selectedIcon
+                                        : items[i].icon,
+                                    size: 24.w,
+                                    color: i == currentIndex
+                                        ? c.textPrimary
+                                        : idle,
+                                  ),
+                              SizedBox(height: 3.w),
+                              MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: _maxLabelScale,
+                                child: Text(
+                                  items[i].label,
+                                  style: labelStyle?.copyWith(
+                                    color: i == currentIndex
+                                        ? c.textPrimary
+                                        : idle,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

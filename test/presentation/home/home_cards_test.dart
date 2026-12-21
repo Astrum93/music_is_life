@@ -229,4 +229,22 @@ void main() {
     expect(find.text('아카이비스트 달성'), findsOneWidget);
     expect(find.textContaining('365번째 이야기를 남겼어요'), findsOneWidget);
   });
+  testWidgets('MilestoneCard: 좁은 폰에서 긴 닉네임은 줄이고 "님이"를 떼지 않는다', (tester) async {
+    final now = DateTime(2026, 11, 24);
+    final stories = List.generate(
+        365,
+        (i) => _story('s$i', 'haneul.forest.longname',
+            now.subtract(Duration(days: 364 - i))));
+    final stats = StoryStats(stories);
+    final milestone = pickRecentMilestone(stories, stats, now)!;
+
+    await tester.pumpWidget(_wrap(
+        MilestoneCard(milestone: milestone, stories: stories, author: null),
+        width: 288));
+    expect(tester.takeException(), isNull);
+    final first = tester.widget<Text>(find.byWidgetPredicate((w) =>
+        w is Text && (w.textSpan?.toPlainText().endsWith('님이') ?? false)));
+    expect(first.maxLines, 1);
+    expect(first.overflow, TextOverflow.ellipsis);
+  });
 }

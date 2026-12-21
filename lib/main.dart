@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:music_is_life/presentation/core/themes/app_scale.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/firebase_options.dart';
 
@@ -14,8 +15,13 @@ void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  // 폰은 세로 화면만 쓴다. (큰 화면은 최신 안드로이드가 이 고정을 무시할 수 있어 화면 크기 대응에서 따로 본다)
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // 폰은 세로 화면만 쓰고, 펼친 폴더블·큰 화면은 가로도 허용한다.
+  // 첫 화면이 그려지기 전에 정하고, 접기·펴기로 크기가 바뀌면 AppScale이 다시 정한다.
+  final view = widgetsBinding.platformDispatcher.views.first;
+  if ((view.physicalSize / view.devicePixelRatio).shortestSide <
+      AppScale.phoneShortestSide) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,

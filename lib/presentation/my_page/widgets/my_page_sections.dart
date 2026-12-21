@@ -1,3 +1,6 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:music_is_life/domain/models/taste.dart';
 import 'package:flutter/rendering.dart';
@@ -94,7 +97,7 @@ class RecordCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.inverseSurface,
         borderRadius:
-            const BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
+            BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,17 +116,17 @@ class RecordCard extends StatelessWidget {
                     if (profile.avatarTrack case final avatar?) ...[
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.w),
                           border: Border.all(color: w.withValues(alpha: 0.2)),
                         ),
                         child: AlbumArt(
                           image: networkImageOrNull(avatar.imageUrl),
-                          size: 52,
-                          radius: 14,
+                          size: 52.w,
+                          radius: 14.w,
                           semanticLabel: '프로필 사진 ${avatar.name}',
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                     ],
                     Expanded(
                       child: NameWithRecordBadge(
@@ -136,10 +139,10 @@ class RecordCard extends StatelessWidget {
                   ],
                 ),
                 if (hiddenNotice == null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.w),
                   LifeSpectrum(
                     colors: colors,
-                    height: 18,
+                    height: 18.w,
                     radius: AppRadius.xs,
                     emptyColor: w.withValues(alpha: 0.12),
                     semanticLabel: '$volumeNumber집 스펙트럼',
@@ -149,7 +152,7 @@ class RecordCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -159,7 +162,7 @@ class RecordCard extends StatelessWidget {
                   followers: followers,
                   following: following,
                 ),
-                const SizedBox(height: AppSpacing.m),
+                SizedBox(height: AppSpacing.m),
                 _Introduction(
                   text: profile.introduction,
                   emptyText: isMine ? '소개를 적어 보세요' : '아직 소개가 없어요',
@@ -167,7 +170,7 @@ class RecordCard extends StatelessWidget {
                 ),
                 // 인생곡과 취향은 제목으로 구역을 나눈다. (프로필 수정 화면과 같은 구성)
                 if (profile.track != null || isMine) ...[
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
                   _SectionHeader(
                       title: isMine ? '나의 인생곡' : '인생곡', en: 'LIFE SONG'),
                   _LifeSongCard(
@@ -177,7 +180,7 @@ class RecordCard extends StatelessWidget {
                   ),
                 ],
                 // 취향 카드 → (옆으로 넘기면) 스펙트럼·칭호 카드
-                const SizedBox(height: AppSpacing.xl),
+                SizedBox(height: AppSpacing.xl),
                 _CardCarousel(
                   headers: [
                     if (!profile.taste.isEmpty)
@@ -198,36 +201,41 @@ class RecordCard extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '$volumeNumber집 LIFE SPECTRUM',
-                                style: AppTypography.display(
-                                    size: 12,
-                                    weight: FontWeight.w700,
-                                    color: muted),
+                              Flexible(
+                                child: Text(
+                                  '$volumeNumber집 LIFE SPECTRUM',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.display(
+                                      size: 12.w,
+                                      weight: FontWeight.w700,
+                                      color: muted),
+                                ),
                               ),
+                              SizedBox(width: 8.w),
                               Text('하루 = 한 줄', style: small),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.w),
                           Text(
                             v == null
                                 ? '첫 이야기를 남기면 스펙트럼이 시작돼요'
                                 : days == 0
                                     ? '${v.volume}집이 시작됐어요'
                                     : '올해 ${formatCount(days)}일을 기록했어요',
-                            style:
-                                t.titleLarge?.copyWith(fontSize: 20, color: w),
+                            style: t.titleLarge
+                                ?.copyWith(fontSize: 20.sp, color: w),
                           ),
-                          const SizedBox(height: AppSpacing.m),
+                          SizedBox(height: AppSpacing.m),
                           LifeSpectrum(
                             colors: colors,
-                            height: 84,
+                            height: 84.w,
                             emptyColor: w.withValues(alpha: 0.08),
                             semanticLabel:
                                 '$volumeNumber집에 기록한 $days일로 그린 스펙트럼',
                           ),
                           if (v != null) ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: 6.w),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -241,7 +249,7 @@ class RecordCard extends StatelessWidget {
                             ),
                           ],
                           if (isMine) ...[
-                            const SizedBox(height: 18),
+                            SizedBox(height: 18.w),
                             _TitleTrack(days: days),
                           ],
                         ],
@@ -255,10 +263,10 @@ class RecordCard extends StatelessWidget {
                   ],
                 ),
                 if (isMine) ...[
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18.w),
                   if (shortcuts case final shortcuts?) ...[
                     shortcuts,
-                    const SizedBox(height: AppSpacing.m),
+                    SizedBox(height: AppSpacing.m),
                   ],
                   Row(
                     children: [
@@ -268,22 +276,22 @@ class RecordCard extends StatelessWidget {
                         child: FilledButton(
                           onPressed: onWrite,
                           style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            minimumSize: Size(0, 44.w),
+                            padding: EdgeInsets.symmetric(horizontal: 12.w),
                             backgroundColor: w,
                             foregroundColor: c.inverseSurface,
                           ),
                           child: const Text('이야기 쓰기'),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.s),
+                      SizedBox(width: AppSpacing.s),
                       Expanded(
                         flex: 2,
                         child: FilledButton(
                           onPressed: onEditProfile,
                           style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            minimumSize: Size(0, 44.w),
+                            padding: EdgeInsets.symmetric(horizontal: 12.w),
                             backgroundColor: w.withValues(alpha: 0.12),
                             foregroundColor: w,
                           ),
@@ -308,7 +316,7 @@ class RecordCard extends StatelessWidget {
 /// 글을 누르면 소개 수정([onEdit])이 열린다. 다른 사람의 레코드면 [onEdit]이 null이다.
 class _Introduction extends StatelessWidget {
   /// 소개 카드 안쪽 가로 여백
-  static const paddingX = 14.0;
+  static double get paddingX => 14.0.w;
 
   const _Introduction({
     required this.text,
@@ -339,8 +347,8 @@ class _Introduction extends StatelessWidget {
         borderRadius: AppRadius.borderL,
         child: Padding(
           // 가로 여백은 EditProfileScreen.cardTextWidth와 맞춘다. (3줄 검사 폭)
-          padding: const EdgeInsets.symmetric(
-              horizontal: _Introduction.paddingX, vertical: 12),
+          padding: EdgeInsets.symmetric(
+              horizontal: _Introduction.paddingX, vertical: 12.w),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: double.infinity,
@@ -373,7 +381,7 @@ class _Hero extends StatelessWidget {
   final Widget child;
 
   /// 앨범이 있을 때 높이 (화면의 3분의 1쯤)
-  static const height = 290.0;
+  static double get height => 290.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +389,7 @@ class _Hero extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     if (image == null) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(20, top + 56, 20, 8),
+        padding: EdgeInsets.fromLTRB(20.w, top + 56.w, 20.w, 8.w),
         child: child,
       );
     }
@@ -411,7 +419,7 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(left: 20, right: 20, bottom: 8, child: child),
+          Positioned(left: 20.w, right: 20.w, bottom: 8.w, child: child),
         ],
       ),
     );
@@ -440,7 +448,7 @@ class _Meta extends StatelessWidget {
         TextSpan(
           text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
           style: AppTypography.display(
-            size: 13,
+            size: 13.w,
             weight: FontWeight.w800,
             color: c.onInverseSurface,
           ),
@@ -467,7 +475,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10.w),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -475,7 +483,7 @@ class _SectionHeader extends StatelessWidget {
           Text(title,
               style: context.textStyles.titleSmall?.copyWith(
                   color: c.onInverseSurface, fontWeight: FontWeight.w800)),
-          const SizedBox(width: 6),
+          SizedBox(width: 6.w),
           Text(en, style: _enLabel(c.onInverseSurfaceMuted)),
         ],
       ),
@@ -484,7 +492,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 TextStyle _enLabel(Color color) =>
-    AppTypography.display(size: 11, weight: FontWeight.w700, color: color);
+    AppTypography.display(size: 11.w, weight: FontWeight.w700, color: color);
 
 /// 인생곡 카드: 앨범 · LIFE SONG · 곡 이름 · 가수 · 흰 재생 버튼.
 /// 인생곡이 없으면 (내 레코드에서만) "나의 인생곡 정하기" 카드.
@@ -518,20 +526,20 @@ class _LifeSongCard extends StatelessWidget {
           onTap: onChooseTrack,
           borderRadius: AppRadius.borderL,
           child: Ink(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(10.w),
             decoration: card,
             child: Row(
               children: [
                 Container(
-                  width: 56,
-                  height: 56,
+                  width: 56.w,
+                  height: 56.w,
                   decoration: BoxDecoration(
                     color: w.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.w),
                   ),
                   child: Icon(Icons.add_rounded, color: w),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Text('나의 인생곡 정하기', style: t.titleSmall?.copyWith(color: w)),
               ],
             ),
@@ -545,22 +553,22 @@ class _LifeSongCard extends StatelessWidget {
         onTap: onPlayTrack,
         borderRadius: AppRadius.borderL,
         child: Ink(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(10.w),
           decoration: card,
           child: Row(
             children: [
               AlbumArt(
                 image: networkImageOrNull(track.imageUrl),
-                size: 56,
-                radius: 12,
+                size: 56.w,
+                radius: 12.w,
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('LIFE SONG', style: _enLabel(muted)),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.w),
                     Text(
                       track.name,
                       maxLines: 1,
@@ -577,16 +585,16 @@ class _LifeSongCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Semantics(
                 button: true,
                 label: '인생곡 듣기',
                 child: Container(
-                  width: 44,
-                  height: 44,
+                  width: 44.w,
+                  height: 44.w,
                   decoration: BoxDecoration(color: w, shape: BoxShape.circle),
                   child: Icon(Icons.play_arrow_rounded,
-                      size: 26, color: c.inverseSurface),
+                      size: 26.w, color: c.inverseSurface),
                 ),
               ),
             ],
@@ -612,15 +620,15 @@ class _ListenTimeTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: 36.w,
+          height: 36.w,
           decoration: BoxDecoration(
             color: w.withValues(alpha: 0.12),
             borderRadius: AppRadius.borderM,
           ),
-          child: Icon(listenTimeIcon(time), size: 18, color: w),
+          child: Icon(listenTimeIcon(time), size: 18.w, color: w),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -654,9 +662,9 @@ class _CardCarouselState extends State<_CardCarousel> {
   final _heights = <int, double>{};
 
   /// 아직 재지 못했을 때 높이
-  static const _initialHeight = 160.0;
-  static const _padding = 14.0;
-  static const _gap = 10.0;
+  static double get _initialHeight => 160.0.w;
+  static double get _padding => 14.0.w;
+  static double get _gap => 10.0.w;
 
   @override
   void dispose() {
@@ -687,15 +695,15 @@ class _CardCarouselState extends State<_CardCarousel> {
             Expanded(child: _SectionHeader(title: title, en: en)),
             if (pages.length > 1)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.only(bottom: 10.w),
                 child: Row(
                   children: [
                     for (var i = 0; i < pages.length; i++)
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.only(left: 4),
-                        width: i == page ? 14 : 6,
-                        height: 6,
+                        margin: EdgeInsets.only(left: 4.w),
+                        width: i == page ? 14.w : 6.w,
+                        height: 6.w,
                         decoration: BoxDecoration(
                           color: w.withValues(alpha: i == page ? 0.9 : 0.25),
                           borderRadius: AppRadius.borderFull,
@@ -718,7 +726,7 @@ class _CardCarouselState extends State<_CardCarousel> {
               itemCount: pages.length,
               onPageChanged: (i) => setState(() => _page = i),
               itemBuilder: (context, i) => Padding(
-                padding: const EdgeInsets.only(right: _gap),
+                padding: EdgeInsets.only(right: _gap),
                 child: _card(
                   context,
                   pages[i],
@@ -736,7 +744,7 @@ class _CardCarouselState extends State<_CardCarousel> {
       {required ValueChanged<double> onSize, bool fill = false}) {
     final w = context.colors.onInverseSurface;
     final content = Padding(
-      padding: const EdgeInsets.all(_padding),
+      padding: EdgeInsets.all(_padding),
       child: child,
     );
     return Container(
@@ -806,7 +814,7 @@ class _TasteCard extends StatelessWidget {
     final w = c.onInverseSurface;
     final muted = c.onInverseSurfaceMuted;
     Widget chips(List<Widget> children) =>
-        Wrap(spacing: 6, runSpacing: 6, children: children);
+        Wrap(spacing: 6.w, runSpacing: 6.w, children: children);
     final parts = <(String, Widget)>[
       if (taste.genreLabels.isNotEmpty)
         (
@@ -829,8 +837,8 @@ class _TasteCard extends StatelessWidget {
           'WHEN I LISTEN',
           // 프로필 수정의 "음악 듣는 시간"과 같은 모양: 네모 아이콘 + 이름 + 시간
           Wrap(
-            spacing: 20,
-            runSpacing: 10,
+            spacing: 20.w,
+            runSpacing: 10.w,
             children: [
               for (final time in taste.listenTimeValues)
                 _ListenTimeTile(time: time),
@@ -840,7 +848,7 @@ class _TasteCard extends StatelessWidget {
       if (taste.artists.isNotEmpty)
         (
           'ARTISTS',
-          ArtistCarousel(artists: taste.artists, size: 50, onImage: true),
+          ArtistCarousel(artists: taste.artists, size: 50.w, onImage: true),
         ),
     ];
     return Column(
@@ -849,11 +857,11 @@ class _TasteCard extends StatelessWidget {
         for (final (i, (label, body)) in parts.indexed) ...[
           if (i > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Divider(height: 1, color: w.withValues(alpha: 0.1)),
+              padding: EdgeInsets.symmetric(vertical: 12.w),
+              child: Divider(height: 1.w, color: w.withValues(alpha: 0.1)),
             ),
           Text(label, style: _enLabel(muted)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.w),
           body,
         ],
       ],
@@ -871,7 +879,7 @@ class _NextTitleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.w),
       decoration: BoxDecoration(
         color: c.gold.withValues(alpha: 0.14),
         borderRadius: AppRadius.borderFull,
@@ -880,7 +888,7 @@ class _NextTitleChip extends StatelessWidget {
       child: Text(
         title.label,
         style: AppTypography.display(
-            size: 14, weight: FontWeight.w800, color: c.gold),
+            size: 14.w, weight: FontWeight.w800, color: c.gold),
       ),
     );
   }
@@ -893,8 +901,8 @@ class _TitleTrack extends StatelessWidget {
   /// 이번 Vol에 기록한 날
   final int days;
 
-  static const _node = 62.0;
-  static const _badge = 34.0;
+  static double get _node => 62.0.w;
+  static double get _badge => 34.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -902,22 +910,22 @@ class _TitleTrack extends StatelessWidget {
     final w = c.onInverseSurface;
     final muted = c.onInverseSurfaceMuted;
     final headline =
-        context.textStyles.titleMedium?.copyWith(fontSize: 14, color: w);
+        context.textStyles.titleMedium?.copyWith(fontSize: 14.sp, color: w);
     final next = RecordTitle.nextAfter(days);
     const titles = RecordTitle.values;
 
-    Widget node(RecordTitle title) {
+    Widget node(RecordTitle title, double width) {
       final reached = days >= title.days;
       return SizedBox(
-        width: _node,
+        width: width,
         child: Column(
           children: [
             RecordBadge(title, size: _badge, locked: !reached),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.w),
             Text(
               title.label,
               style: AppTypography.display(
-                size: 11,
+                size: 11.w,
                 weight: FontWeight.w700,
                 color: reached ? w : muted,
               ),
@@ -928,14 +936,14 @@ class _TitleTrack extends StatelessWidget {
               overflow: TextOverflow.visible,
               softWrap: false,
               style: context.textStyles.labelSmall?.copyWith(
-                  fontSize: 10,
+                  fontSize: 10.sp,
                   color: reached ? w.withValues(alpha: 0.8) : muted,
                   fontWeight: FontWeight.w500),
             ),
             Text(
               '${formatCount(title.days)}일',
               style: context.textStyles.labelSmall?.copyWith(
-                  fontSize: 10, color: muted, fontWeight: FontWeight.w400),
+                  fontSize: 10.sp, color: muted, fontWeight: FontWeight.w400),
             ),
           ],
         ),
@@ -948,12 +956,12 @@ class _TitleTrack extends StatelessWidget {
       final fill = ((days - from) / (to - from)).clamp(0.0, 1.0);
       return Expanded(
         child: Padding(
-          padding: const EdgeInsets.only(top: _badge / 2 - 1.5),
+          padding: EdgeInsets.only(top: _badge / 2 - 1.5),
           child: Container(
-            height: 3,
+            height: 3.w,
             decoration: BoxDecoration(
               color: w.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(2.w),
             ),
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
@@ -961,7 +969,7 @@ class _TitleTrack extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: c.gold,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(2.w),
                 ),
               ),
             ),
@@ -990,31 +998,48 @@ class _TitleTrack extends StatelessWidget {
                       child: Text('올해의 Chronicler를 달성했어요', style: headline),
                     )
                   else ...[
-                    Text('다음 칭호', style: headline),
-                    const SizedBox(width: 6),
-                    _NextTitleChip(next),
-                    const SizedBox(width: 4),
-                    Expanded(child: Text('까지', style: headline)),
+                    // 좁은 폰에서는 한 줄을 지키도록 "다음 칭호 [칩] 까지"를 조금 줄인다.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('다음 칭호', style: headline),
+                            SizedBox(width: 6.w),
+                            _NextTitleChip(next),
+                            SizedBox(width: 4.w),
+                            Text('까지', style: headline),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 4.w),
                     Text(
                       '${formatCount(next.days - days)}일',
                       style: headline?.copyWith(
                           fontWeight: FontWeight.w800, color: c.gold),
                     ),
                   ],
-                  const SizedBox(width: 6),
-                  Icon(Icons.help_outline_rounded, size: 16, color: muted),
+                  SizedBox(width: 6.w),
+                  Icon(Icons.help_outline_rounded, size: 16.w, color: muted),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < titles.length; i++) ...[
-                    node(titles[i]),
-                    if (i < titles.length - 1) segment(i),
+              SizedBox(height: 12.w),
+              // 좁은 폰(320)에서는 칭호 4개가 한 줄에 다 들어가게 칸을 줄인다.
+              LayoutBuilder(builder: (context, constraints) {
+                final width = min(_node, constraints.maxWidth / titles.length);
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < titles.length; i++) ...[
+                      node(titles[i], width),
+                      if (i < titles.length - 1) segment(i),
+                    ],
                   ],
-                ],
-              ),
+                );
+              }),
             ],
           ),
         ),
@@ -1042,7 +1067,7 @@ class DiscographyGrid extends StatelessWidget {
   final ValueChanged<DiscographyVolume> onOpen;
 
   static const _columns = 3;
-  static const _gap = 10.0;
+  static double get _gap => 10.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -1055,7 +1080,7 @@ class DiscographyGrid extends StatelessWidget {
       final size = (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
       return Wrap(
         spacing: _gap,
-        runSpacing: 14,
+        runSpacing: 14.w,
         children: [
           for (final v in volumes.reversed)
             _VolumeTile(
@@ -1090,7 +1115,7 @@ class DiscographyGrid extends StatelessWidget {
                 child: Text(
                   '$current집',
                   style: AppTypography.display(
-                      size: 15, color: w.withValues(alpha: 0.5)),
+                      size: 15.w, color: w.withValues(alpha: 0.5)),
                 ),
               ),
               title: '${recordVolumeStart(first, current).year}',
@@ -1129,12 +1154,12 @@ class _VolumeTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             cover,
-            const SizedBox(height: 6),
+            SizedBox(height: 6.w),
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.textStyles.titleMedium
-                    ?.copyWith(fontSize: 13, color: c.onInverseSurface)),
+                    ?.copyWith(fontSize: 13.sp, color: c.onInverseSurface)),
             Text(subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1175,19 +1200,19 @@ class RecordHiddenNotice extends StatelessWidget {
     final t = context.textStyles;
     final shared = visibility != RecordVisibility.onlyMe;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: EdgeInsets.symmetric(vertical: 12.w),
       child: Column(
         children: [
           Icon(
             shared ? Icons.group_outlined : Icons.lock_outline_rounded,
-            size: 28,
+            size: 28.w,
             color: c.onInverseSurfaceMuted,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.w),
           Text(titleOf(visibility),
               style: t.titleMedium?.copyWith(
                   color: c.onInverseSurface, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.w),
           Text(
             switch (visibility) {
               RecordVisibility.friends =>
@@ -1201,7 +1226,7 @@ class RecordHiddenNotice extends StatelessWidget {
                 ?.copyWith(color: c.onInverseSurfaceMuted, height: 1.5),
           ),
           if (follow case final follow?) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14.w),
             follow,
           ],
         ],

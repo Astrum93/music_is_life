@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 글자 토큰: 앱에서 쓰는 글자 크기는 아래 단계만 쓴다.
+///
+/// 크기는 폰 폭에 맞춰 비율로 바뀐다. (아이폰 390 기준, [AppScale])
 ///
 /// 화면 코드에서는 `TextStyle(fontSize: 20, ...)` 대신
 /// `context.textStyles.titleLarge`처럼 쓴다.
@@ -46,10 +49,10 @@ abstract final class AppTypography {
         TextStyle(
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
-          fontSize: size,
+          fontSize: size.sp,
           fontWeight: weight,
           height: height,
-          letterSpacing: letterSpacing,
+          letterSpacing: letterSpacing.sp,
           color: color ?? primary,
         );
 
@@ -70,6 +73,8 @@ abstract final class AppTypography {
   }
 
   /// 로고와 숫자용 글꼴 (Bricolage Grotesque)
+  ///
+  /// [size]는 이미 화면 비율을 적용한 값(예: `20.sp`)으로 넘긴다.
   static TextStyle display({
     required double size,
     FontWeight weight = FontWeight.w800,
@@ -83,7 +88,7 @@ abstract final class AppTypography {
         // 가변 글꼴이라 굵기 축(wght)을 직접 지정해야 굵기가 바뀐다.
         fontVariations: [FontVariation.weight(weight.value.toDouble())],
         height: 1.1,
-        letterSpacing: size >= 20 ? -size * 0.04 : 0,
+        letterSpacing: size >= 20.sp ? -size * 0.04 : 0,
         color: color,
       );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -89,7 +90,7 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                       child: Obx(() {
                         final tracks = _music.searchResults.toList();
                         return ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                          padding: EdgeInsets.fromLTRB(16.w, 4.w, 16.w, 24.w),
                           children: [
                             TextField(
                               controller: _query,
@@ -102,9 +103,9 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                                     color: c.textSecondary),
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.s),
+                            SizedBox(height: AppSpacing.s),
                             Padding(
-                              padding: const EdgeInsets.only(left: 4),
+                              padding: EdgeInsets.only(left: 4.w),
                               child: Text(
                                 'Apple Music에서 찾아요',
                                 style: t.labelMedium?.copyWith(
@@ -112,12 +113,12 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                                     color: c.textTertiary),
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.l),
+                            SizedBox(height: AppSpacing.l),
                             if (_music.isSearching.value)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: AppSpacing.xl),
-                                child:
-                                    Center(child: CircularProgressIndicator()),
+                                child: const Center(
+                                    child: CircularProgressIndicator()),
                               )
                             else if (tracks.isEmpty)
                               EmptyNotice(
@@ -138,11 +139,11 @@ class _TrackSearchPageState extends State<TrackSearchPage> {
                                   Text(widget.resultNote, style: t.labelMedium),
                                 ],
                               ),
-                              const SizedBox(height: AppSpacing.s),
+                              SizedBox(height: AppSpacing.s),
                               for (final track in tracks)
                                 Padding(
-                                  padding: const EdgeInsets.only(
-                                      bottom: AppSpacing.s),
+                                  padding:
+                                      EdgeInsets.only(bottom: AppSpacing.s),
                                   child: TrackResultTile(
                                     track: track,
                                     trailing: widget.trailingOf(track),
@@ -198,15 +199,15 @@ class TrackResultTile extends StatelessWidget {
         onLongPress: onLongPress,
         borderRadius: AppRadius.borderL,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(10.w),
           child: Row(
             children: [
               AlbumArt(
                 image: networkImageOrNull(track.imageUrl),
-                size: 52,
-                radius: AppRadius.m - 2,
+                size: 52.w,
+                radius: AppRadius.m - 2.w,
               ),
-              const SizedBox(width: AppSpacing.m),
+              SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,10 +221,10 @@ class TrackResultTile extends StatelessWidget {
                               style: t.titleMedium),
                         ),
                         if (badge != null) ...[
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6.w),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 1),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 6.w, vertical: 1.w),
                             decoration: BoxDecoration(
                                 color: c.accentMuted,
                                 borderRadius: AppRadius.borderXs),
@@ -241,7 +242,7 @@ class TrackResultTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.s),
+              SizedBox(width: AppSpacing.s),
               trailing,
             ],
           ),
@@ -274,17 +275,17 @@ class SmallPillButton extends StatelessWidget {
       foregroundColor: selected ? c.accentText : c.textPrimary,
       disabledBackgroundColor: selected ? c.accentMuted : c.background,
       disabledForegroundColor: selected ? c.accentText : c.textTertiary,
-      minimumSize: const Size(0, 36),
-      padding: EdgeInsets.fromLTRB(icon == null ? 14 : 10, 0, 14, 0),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderS),
-      textStyle: context.textStyles.labelLarge?.copyWith(fontSize: 13),
+      minimumSize: Size(0, 36.w),
+      padding: EdgeInsets.fromLTRB(icon == null ? 14 : 10, 0, 14.w, 0),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderS),
+      textStyle: context.textStyles.labelLarge?.copyWith(fontSize: 13.sp),
     );
     return icon == null
         ? FilledButton(onPressed: onPressed, style: style, child: Text(label))
         : FilledButton.icon(
             onPressed: onPressed,
             style: style,
-            icon: Icon(icon, size: 16),
+            icon: Icon(icon, size: 16.w),
             label: Text(label),
           );
   }

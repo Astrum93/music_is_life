@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -104,11 +105,11 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                   final next = _nextChange(me);
                   final locked = next != null;
                   return ListView(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                    padding: EdgeInsets.only(bottom: AppSpacing.xxl),
                     children: [
                       const ScreenTopBar(title: '닉네임 변경'),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                        padding: EdgeInsets.fromLTRB(20.w, 12.w, 20.w, 0),
                         child: Form(
                           key: _formKey,
                           autovalidateMode: _autovalidate,
@@ -116,13 +117,13 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text('새 닉네임을\n정해 주세요',
-                                  style: t.headlineMedium
-                                      ?.copyWith(fontSize: 26, height: 1.32)),
-                              const SizedBox(height: AppSpacing.s),
+                                  style: t.headlineMedium?.copyWith(
+                                      fontSize: 26.sp, height: 1.32)),
+                              SizedBox(height: AppSpacing.s),
                               Text('지금 닉네임: ${me?.userName ?? ''}',
                                   style: t.bodyMedium
                                       ?.copyWith(color: c.textSecondary)),
-                              const SizedBox(height: AppSpacing.xl),
+                              SizedBox(height: AppSpacing.xl),
                               const AuthFieldLabel('새 닉네임'),
                               NameField(
                                 key: _nameKey,
@@ -137,9 +138,9 @@ class _ChangeNameScreenState extends State<ChangeNameScreen> {
                                     ? '${next.month}월 ${next.day}일부터 다시 바꿀 수 있어요'
                                     : null,
                               ),
-                              const SizedBox(height: AppSpacing.l),
+                              SizedBox(height: AppSpacing.l),
                               const _Guide(lines: ChangeNameScreen.guide),
-                              const SizedBox(height: AppSpacing.xl),
+                              SizedBox(height: AppSpacing.xl),
                               AuthSubmitButton(
                                 label: '닉네임 바꾸기',
                                 loading: _loading,
@@ -173,7 +174,7 @@ class _Guide extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14.w),
       decoration:
           BoxDecoration(color: c.surface, borderRadius: AppRadius.borderL),
       child: Column(
@@ -181,7 +182,7 @@ class _Guide extends StatelessWidget {
         children: [
           for (final line in lines)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: EdgeInsets.symmetric(vertical: 3.w),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -189,8 +190,8 @@ class _Guide extends StatelessWidget {
                       style: t.bodyMedium?.copyWith(color: c.textSecondary)),
                   Expanded(
                     child: Text(line,
-                        style:
-                            t.bodyMedium?.copyWith(fontSize: 14, height: 1.45)),
+                        style: t.bodyMedium
+                            ?.copyWith(fontSize: 14.sp, height: 1.45)),
                   ),
                 ],
               ),

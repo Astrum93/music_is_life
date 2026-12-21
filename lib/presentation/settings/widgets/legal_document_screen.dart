@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
@@ -21,7 +22,7 @@ class LegalDocumentScreen extends StatelessWidget {
           final c = context.colors;
           final t = context.textStyles;
           final body = t.bodyMedium
-              ?.copyWith(fontSize: 14, height: 1.6, color: c.textPrimary);
+              ?.copyWith(fontSize: 14.sp, height: 1.6, color: c.textPrimary);
           return Scaffold(
             body: SafeArea(
               child: Column(
@@ -29,26 +30,27 @@ class LegalDocumentScreen extends StatelessWidget {
                   ScreenTopBar(title: document.title),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                      padding: EdgeInsets.fromLTRB(20.w, 8.w, 20.w, 40.w),
                       children: [
                         Text('시행일 $legalEffectiveDate',
                             style:
                                 t.labelMedium?.copyWith(color: c.textTertiary)),
                         for (final section in document.sections) ...[
-                          const SizedBox(height: AppSpacing.l),
+                          SizedBox(height: AppSpacing.l),
                           if (section.heading.isNotEmpty) ...[
                             Text(section.heading,
-                                style: t.titleMedium?.copyWith(fontSize: 15)),
-                            const SizedBox(height: AppSpacing.s),
+                                style:
+                                    t.titleMedium?.copyWith(fontSize: 15.sp)),
+                            SizedBox(height: AppSpacing.s),
                           ],
                           for (final p in section.paragraphs)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
+                              padding: EdgeInsets.only(bottom: 6.w),
                               child: Text(p, style: body),
                             ),
                           for (final b in section.bullets)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
+                              padding: EdgeInsets.only(bottom: 4.w),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

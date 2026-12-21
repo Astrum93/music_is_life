@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 
 /// 위에 고정된 앱바 + 그 아래 스크롤되는 내용.
@@ -72,8 +73,8 @@ class _StickyHeaderState extends State<StickyHeader> {
                         BoxShadow(
                           color: Colors.black
                               .withValues(alpha: elevated ? 0.08 : 0),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                          blurRadius: 12.w,
+                          offset: Offset(0, 4.w),
                         ),
                       ],
                     ),
@@ -88,5 +89,5 @@ class _StickyHeaderState extends State<StickyHeader> {
   }
 
   /// 그림자를 만드는 상자 높이. 앱바 높이보다 커도 잘리니 넉넉하면 된다.
-  static const _shadowBoxHeight = 56.0;
+  static double get _shadowBoxHeight => 56.0.w;
 }

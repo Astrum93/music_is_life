@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -26,7 +27,7 @@ class RoomSwipeAction extends StatelessWidget {
   final int order;
 
   /// 원 지름
-  static const size = 44.0;
+  static double get size => 44.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -65,14 +66,14 @@ class RoomSwipeAction extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: color.withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+                  blurRadius: 10.w,
+                  offset: Offset(0, 3.w),
                 ),
               ],
             ),
             child: SizedBox.square(
               dimension: size,
-              child: Icon(icon, color: foreground, size: 21),
+              child: Icon(icon, color: foreground, size: 21.w),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -74,31 +75,31 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           return Scaffold(
             body: SafeArea(
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(bottom: AppSpacing.xxl),
                 children: [
                   const ScreenTopBar(title: '회원 탈퇴'),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    padding: EdgeInsets.fromLTRB(20.w, 12.w, 20.w, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text('정말 떠나시나요?',
-                            style: t.headlineMedium?.copyWith(fontSize: 26)),
-                        const SizedBox(height: AppSpacing.s),
+                            style: t.headlineMedium?.copyWith(fontSize: 26.sp)),
+                        SizedBox(height: AppSpacing.s),
                         Text(
                           '탈퇴하면 아래 기록이 바로 지워지고 되돌릴 수 없어요\n'
                           '같은 메일로 다시 가입하면 새 계정으로 시작해요',
                           style: t.bodyMedium
                               ?.copyWith(color: c.textSecondary, height: 1.5),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        SizedBox(height: AppSpacing.xl),
                         _InfoCard(
                           title: '지워지는 것',
                           icon: Icons.delete_outline_rounded,
                           color: c.danger,
                           lines: DeleteAccountScreen.deleted,
                         ),
-                        const SizedBox(height: AppSpacing.m),
+                        SizedBox(height: AppSpacing.m),
                         _InfoCard(
                           title: '남는 것',
                           icon: Icons.chat_bubble_outline_rounded,
@@ -107,7 +108,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             '채팅방에 보낸 메시지는 대화 상대의 기록이라 남아요',
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.l),
+                        SizedBox(height: AppSpacing.l),
                         // CheckboxListTile은 체크박스와 글자 사이가 넓어서, 붙여서 직접 그린다.
                         // 글자를 눌러도 체크된다.
                         InkWell(
@@ -116,7 +117,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                               : () => setState(() => _confirmed = !_confirmed),
                           borderRadius: AppRadius.borderL,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            padding: EdgeInsets.symmetric(vertical: 6.w),
                             child: Row(
                               children: [
                                 Checkbox(
@@ -130,15 +131,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                       MaterialTapTargetSize.shrinkWrap,
                                   visualDensity: VisualDensity.compact,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: 4.w),
                                 Text('위 내용을 확인했어요',
-                                    style:
-                                        t.titleMedium?.copyWith(fontSize: 15)),
+                                    style: t.titleMedium
+                                        ?.copyWith(fontSize: 15.sp)),
                               ],
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.m),
+                        SizedBox(height: AppSpacing.m),
                         const AuthFieldLabel('비밀번호 확인'),
                         TextField(
                           controller: _password,
@@ -157,18 +158,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        SizedBox(height: AppSpacing.xl),
                         FilledButton(
                           onPressed: _canSubmit ? _submit : null,
                           style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(54),
+                            minimumSize: Size.fromHeight(54.w),
                             backgroundColor: c.danger,
                             foregroundColor: Colors.white,
                           ),
                           child: _loading
-                              ? const SizedBox.square(
-                                  dimension: 20,
-                                  child: CircularProgressIndicator(
+                              ? SizedBox.square(
+                                  dimension: 20.w,
+                                  child: const CircularProgressIndicator(
                                       strokeWidth: 2, color: Colors.white),
                                 )
                               : const Text('탈퇴하기'),
@@ -205,7 +206,7 @@ class _InfoCard extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: EdgeInsets.fromLTRB(16.w, 14.w, 16.w, 14.w),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: AppRadius.borderL,
@@ -214,15 +215,15 @@ class _InfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 6),
+            Icon(icon, size: 18.w, color: color),
+            SizedBox(width: 6.w),
             Text(title,
-                style: t.labelLarge?.copyWith(color: color, fontSize: 14)),
+                style: t.labelLarge?.copyWith(color: color, fontSize: 14.sp)),
           ]),
-          const SizedBox(height: AppSpacing.s),
+          SizedBox(height: AppSpacing.s),
           for (final line in lines)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: EdgeInsets.only(top: 4.w),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -231,7 +232,9 @@ class _InfoCard extends StatelessWidget {
                   Expanded(
                     child: Text(line,
                         style: t.bodyMedium?.copyWith(
-                            fontSize: 14, color: c.textPrimary, height: 1.45)),
+                            fontSize: 14.sp,
+                            color: c.textPrimary,
+                            height: 1.45)),
                   ),
                 ],
               ),

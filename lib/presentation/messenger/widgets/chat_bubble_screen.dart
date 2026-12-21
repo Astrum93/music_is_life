@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
@@ -179,7 +180,7 @@ class _Header extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      padding: EdgeInsets.fromLTRB(4.w, 4.w, 4.w, 8.w),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.border)),
       ),
@@ -189,7 +190,7 @@ class _Header extends StatelessWidget {
             tooltip: '뒤로 가기',
             onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(Icons.arrow_back_ios_new_rounded,
-                size: 20, color: c.textPrimary),
+                size: 20.w, color: c.textPrimary),
           ),
           Expanded(
             child: Column(
@@ -199,7 +200,7 @@ class _Header extends StatelessWidget {
                   room.name.isEmpty ? '이름 없는 채팅방' : room.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.titleMedium?.copyWith(fontSize: 16),
+                  style: t.titleMedium?.copyWith(fontSize: 16.sp),
                 ),
                 Text(
                   '${room.memberUids.length}명 · ${room.memberDisplayNames.join(', ')}',
@@ -244,7 +245,7 @@ class _MessageList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       reverse: true,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: EdgeInsets.fromLTRB(16.w, 12.w, 16.w, 8.w),
       itemCount: messages.length,
       itemBuilder: (context, index) {
         final message = messages[index];
@@ -262,7 +263,8 @@ class _MessageList extends StatelessWidget {
           children: [
             if (newDay) _DateDivider(message.sentAt),
             Padding(
-              padding: EdgeInsets.only(top: startsGroup && !newDay ? 14 : 4),
+              padding:
+                  EdgeInsets.only(top: startsGroup && !newDay ? 14.w : 4.w),
               child: _MessageRow(
                 message: message,
                 mine: isMine(message),
@@ -286,10 +288,10 @@ class _DateDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.w),
           decoration: BoxDecoration(
               color: c.surfaceMuted, borderRadius: AppRadius.borderFull),
           child: Text(
@@ -312,7 +314,7 @@ class _MessageRow extends StatelessWidget {
     required this.showTime,
   });
 
-  static const _avatar = 36.0;
+  static double get _avatar => 36.0.w;
 
   final ChatMessage message;
   final bool mine;
@@ -326,18 +328,18 @@ class _MessageRow extends StatelessWidget {
     final time = Text(
       formatChatTime(message.sentAt),
       style: t.labelSmall?.copyWith(
-          fontSize: 10, fontWeight: FontWeight.w400, color: c.textTertiary),
+          fontSize: 10.sp, fontWeight: FontWeight.w400, color: c.textTertiary),
     );
     final bubble = Flexible(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.w),
         decoration: BoxDecoration(
           color: mine ? c.accent : c.surface,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(!mine && startsGroup ? 6 : AppRadius.l),
             topRight: Radius.circular(mine && startsGroup ? 6 : AppRadius.l),
-            bottomLeft: const Radius.circular(AppRadius.l),
-            bottomRight: const Radius.circular(AppRadius.l),
+            bottomLeft: Radius.circular(AppRadius.l),
+            bottomRight: Radius.circular(AppRadius.l),
           ),
         ),
         child: SelectableText(
@@ -349,67 +351,70 @@ class _MessageRow extends StatelessWidget {
         ),
       ),
     );
-    // 말풍선 폭은 화면의 72%까지. 남는 쪽에 시각을 둔다.
-    final maxBubble = MediaQuery.sizeOf(context).width * 0.72;
+    // 말풍선 폭은 줄 폭의 78%까지(아이폰 390 화면에서 화면 폭의 72%). 남는 쪽에 시각을 둔다.
+    // 화면 폭이 아니라 실제 줄 폭으로 재야 옆 카메라 여백이 있는 기기(접은 아이폰 Duo 등)에서도 넘치지 않는다.
+    return LayoutBuilder(builder: (context, box) {
+      final maxBubble = box.maxWidth * 0.784;
 
-    if (mine) {
+      if (mine) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (showTime) ...[time, SizedBox(width: 6.w)],
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxBubble),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [bubble]),
+            ),
+          ],
+        );
+      }
+
       return Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showTime) ...[time, const SizedBox(width: 6)],
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxBubble),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [bubble]),
+          SizedBox(
+            width: _avatar,
+            child: startsGroup
+                ? _SenderAlbum(
+                    key: ValueKey(message.senderUid),
+                    uid: message.senderUid,
+                    size: _avatar)
+                : null,
+          ),
+          SizedBox(width: AppSpacing.s),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (startsGroup)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 4.w),
+                    child: _SenderName(
+                      key: ValueKey(message.senderUid),
+                      uid: message.senderUid,
+                      name: message.senderName,
+                      style: t.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600, color: c.textSecondary),
+                    ),
+                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxBubble - 44.w),
+                      child: Row(
+                          mainAxisSize: MainAxisSize.min, children: [bubble]),
+                    ),
+                    if (showTime) ...[SizedBox(width: 6.w), time],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: _avatar,
-          child: startsGroup
-              ? _SenderAlbum(
-                  key: ValueKey(message.senderUid),
-                  uid: message.senderUid,
-                  size: _avatar)
-              : null,
-        ),
-        const SizedBox(width: AppSpacing.s),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (startsGroup)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: _SenderName(
-                    key: ValueKey(message.senderUid),
-                    uid: message.senderUid,
-                    name: message.senderName,
-                    style: t.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600, color: c.textSecondary),
-                  ),
-                ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: maxBubble - 44),
-                    child:
-                        Row(mainAxisSize: MainAxisSize.min, children: [bubble]),
-                  ),
-                  if (showTime) ...[const SizedBox(width: 6), time],
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    });
   }
 }
 
@@ -495,7 +500,7 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      padding: EdgeInsets.fromLTRB(12.w, 8.w, 12.w, 10.w),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -517,11 +522,11 @@ class _Composer extends StatelessWidget {
                 fillColor: c.surface,
                 isDense: true,
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                border: const OutlineInputBorder(
+                    EdgeInsets.symmetric(horizontal: 18.w, vertical: 12.w),
+                border: OutlineInputBorder(
                     borderRadius: AppRadius.borderXxl,
                     borderSide: BorderSide.none),
-                enabledBorder: const OutlineInputBorder(
+                enabledBorder: OutlineInputBorder(
                     borderRadius: AppRadius.borderXxl,
                     borderSide: BorderSide.none),
                 focusedBorder: OutlineInputBorder(
@@ -530,7 +535,7 @@ class _Composer extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.s),
+          SizedBox(width: AppSpacing.s),
           IconButton.filled(
             tooltip: '보내기',
             onPressed: canSend ? onSend : null,
@@ -539,7 +544,7 @@ class _Composer extends StatelessWidget {
               foregroundColor: Colors.white,
               disabledBackgroundColor: c.surfaceMuted,
               disabledForegroundColor: c.textTertiary,
-              fixedSize: const Size(46, 46),
+              fixedSize: Size(46.w, 46.w),
             ),
             icon: const Icon(Icons.arrow_upward_rounded),
           ),
@@ -560,14 +565,14 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 34, color: context.colors.textTertiary),
-            const SizedBox(height: AppSpacing.s),
+            Icon(icon, size: 34.w, color: context.colors.textTertiary),
+            SizedBox(height: AppSpacing.s),
             Text(title, style: context.textStyles.titleMedium),
-            const SizedBox(height: 2),
+            SizedBox(height: 2.w),
             Text(body,
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall),

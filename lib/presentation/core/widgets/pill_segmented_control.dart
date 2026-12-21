@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -21,9 +22,9 @@ class PillSegmentedControl extends StatelessWidget {
   /// 앨범 사진 위에 올릴 때 true (라운지): 바탕은 반투명 흰색, 안 고른 글자는 흰색
   final bool onImage;
 
-  static const _height = 40.0;
-  static const _inset = 4.0;
-  static const _hPadding = 14.0;
+  static double get _height => 40.0.w;
+  static double get _inset => 4.0.w;
+  static double get _hPadding => 14.0.w;
   static const _duration = Duration(milliseconds: 240);
 
   /// 각 칸 너비: 굵은 글자 너비 + 좌우 여백. 선택 여부와 상관없이 같은 굵기라 칸이 흔들리지 않는다.
@@ -47,14 +48,14 @@ class PillSegmentedControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = context.textStyles.labelLarge?.copyWith(fontSize: 13);
+    final style = context.textStyles.labelLarge?.copyWith(fontSize: 13.sp);
     final widths = _widths(context, style);
     final selected = selectedIndex.clamp(0, labels.length - 1);
     final thumbLeft = widths.take(selected).fold(0.0, (a, b) => a + b);
 
     return Container(
       height: _height,
-      padding: const EdgeInsets.all(_inset),
+      padding: EdgeInsets.all(_inset),
       decoration: BoxDecoration(
           color: onImage ? const Color(0x40FFFFFF) : c.surfaceMuted,
           borderRadius: AppRadius.borderFull),
@@ -77,8 +78,8 @@ class PillSegmentedControl extends StatelessWidget {
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 6,
-                      offset: const Offset(0, 1),
+                      blurRadius: 6.w,
+                      offset: Offset(0, 1.w),
                     ),
                   ],
                 ),

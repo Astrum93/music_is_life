@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/data/services/fcm_manager.dart';
@@ -123,7 +124,7 @@ class MyAlbumTabIcon extends StatelessWidget {
   final bool selected;
 
   /// 테두리까지 포함한 크기. 앨범은 그림이라 같은 크기의 선 아이콘보다 작아 보여서 더 크게 둔다.
-  static const _size = 32.0;
+  static double get _size => 32.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +134,7 @@ class MyAlbumTabIcon extends StatelessWidget {
       return Container(
         width: _size,
         height: _size,
-        padding: const EdgeInsets.all(1),
+        padding: EdgeInsets.all(1.w),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.s),
           border: Border.all(
@@ -143,8 +144,8 @@ class MyAlbumTabIcon extends StatelessWidget {
         ),
         child: AlbumArt(
           image: networkImageOrNull(me?.avatarTrack?.imageUrl),
-          size: _size - 5,
-          radius: AppRadius.s - 2,
+          size: _size - 5.w,
+          radius: AppRadius.s - 2.w,
         ),
       );
     });

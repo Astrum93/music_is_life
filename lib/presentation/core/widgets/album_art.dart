@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -10,13 +11,14 @@ ImageProvider? networkImageOrNull(String? url) =>
 /// 개인 사진은 올리지 않고 곡의 앨범 아트만 쓴다.
 /// 이미지가 없거나 불러오지 못하면 [AlbumArtPlaceholder]를 보여준다.
 class AlbumArt extends StatelessWidget {
-  const AlbumArt({
+  AlbumArt({
     super.key,
     required this.image,
-    this.size = 48,
-    this.radius = AppRadius.s,
+    double? size,
+    double? radius,
     this.semanticLabel,
-  });
+  })  : size = size ?? 48.w,
+        radius = radius ?? AppRadius.s;
 
   final ImageProvider? image;
   final double size;
@@ -63,7 +65,7 @@ class AlbumArtPlaceholder extends StatelessWidget {
         builder: (context, constraints) {
           final side = constraints.biggest.shortestSide;
           final iconSize =
-              side.isFinite ? (side * 0.45).clamp(12.0, 96.0) : 24.0;
+              side.isFinite ? (side * 0.45).clamp(12.0.w, 96.0.w) : 24.0.w;
           return Center(
             child: Icon(Icons.music_note_rounded,
                 size: iconSize, color: iconColor),

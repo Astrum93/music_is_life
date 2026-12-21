@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -54,11 +55,11 @@ class LoungeStoryPage extends StatelessWidget {
   final double Function() scrolled;
 
   /// 플레이어 아래 끝에서 탭 바까지
-  static const playerGap = 12.0;
-  static const left = 16.0;
+  static double get playerGap => 12.0.w;
+  static double get left => 16.0.w;
 
   /// 오른쪽은 위치 눈금 자리만큼 더 띄운다.
-  static const right = 24.0;
+  static double get right => 24.0.w;
 
   ContentsController get _contents => Get.find<ContentsController>();
 
@@ -95,7 +96,7 @@ class LoungeStoryPage extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: const [Colors.transparent, Colors.black],
-                    stops: [at(topInset - 8), at(topInset + 40)],
+                    stops: [at(topInset - 8.w), at(topInset + 40.w)],
                   ).createShader(rect);
                 },
                 child: child,
@@ -162,7 +163,7 @@ class LoungeStoryPage extends StatelessWidget {
                     : () => showMiniProfile(context, snapshot.data!),
               ),
             ),
-            const SizedBox(height: AppSpacing.m),
+            SizedBox(height: AppSpacing.m),
             Text(
               content.title,
               maxLines: 2,
@@ -170,7 +171,7 @@ class LoungeStoryPage extends StatelessWidget {
               style: titleStyle,
             ),
             if (content.body.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: 6.w),
               Text(
                 content.body,
                 maxLines: lines,
@@ -187,7 +188,7 @@ class LoungeStoryPage extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.w),
             // 울림(왼쪽) · 해시태그(오른쪽)를 플레이어 위에 둔다.
             ReactionBar(
               hashTags: content.hashTags,
@@ -197,7 +198,7 @@ class LoungeStoryPage extends StatelessWidget {
               onImage: true,
               resonanceFirst: true,
             ),
-            const SizedBox(height: AppSpacing.m),
+            SizedBox(height: AppSpacing.m),
             AnimatedBuilder(
               animation: scroll,
               builder: (context, child) {
@@ -227,12 +228,12 @@ class LoungeStoryPage extends StatelessWidget {
       TextStyle? titleStyle, TextStyle? bodyStyle) {
     final width = constraints.maxWidth;
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final others = 42 * max(1, scale) + // 작성자
+    final others = 42.w * max(1, scale) + // 작성자
         AppSpacing.m +
         _textHeight(context, content.title, titleStyle, width, 2) +
-        6 +
-        24 * max(1, scale) + // 더보기
-        14 +
+        6.w +
+        24.w * max(1, scale) + // 더보기
+        14.w +
         ResonanceButton.diameter +
         AppSpacing.m +
         LoungePlayer.height;
@@ -295,18 +296,18 @@ class AlbumWithRecord extends StatelessWidget {
           ),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
+              borderRadius: BorderRadius.circular(16.w),
+              boxShadow: [
                 BoxShadow(
-                    color: Color(0x73000000),
-                    blurRadius: 40,
-                    offset: Offset(0, 18)),
+                    color: const Color(0x73000000),
+                    blurRadius: 40.w,
+                    offset: Offset(0, 18.w)),
               ],
             ),
             child: AlbumArt(
               image: cover,
               size: size,
-              radius: 16,
+              radius: 16.w,
               semanticLabel: semanticLabel,
             ),
           ),
@@ -373,10 +374,10 @@ class RecordDisc extends StatelessWidget {
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               // 반복되는 원형 그라디언트로 LP 홈을 그린다.
-              gradient: RadialGradient(
+              gradient: const RadialGradient(
                 colors: [
                   Color(0xFF1C1C1C),
                   Color(0xFF1C1C1C),
@@ -389,9 +390,9 @@ class RecordDisc extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                    color: Color(0x59000000),
-                    blurRadius: 30,
-                    offset: Offset(0, 10)),
+                    color: const Color(0x59000000),
+                    blurRadius: 30.w,
+                    offset: Offset(0, 10.w)),
               ],
             ),
             child: ClipOval(

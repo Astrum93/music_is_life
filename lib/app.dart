@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/config/dependencies.dart';
 import 'package:music_is_life/routing/app_pages.dart';
 import 'package:music_is_life/presentation/music/widgets/track_player_sheet.dart';
+import 'package:music_is_life/presentation/core/themes/app_scale.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
+import 'package:music_is_life/presentation/core/widgets/wide_frame.dart';
 
 /// 앱 루트: 테마, 전역 의존성(InitialBinding), 라우트(AppPages)
 class MusicIsLifeApp extends StatelessWidget {
@@ -15,6 +18,18 @@ class MusicIsLifeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 폰은 아이폰(390) 기준 비율로 모든 크기를 맞춘다. (AppScale)
+    return ScreenUtilInit(
+      designSize: AppScale.designSize,
+      builder: (context, _) {
+        AppScale.apply();
+        AppScale.updateOrientation();
+        return _app();
+      },
+    );
+  }
+
+  Widget _app() {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
@@ -27,9 +42,12 @@ class MusicIsLifeApp extends StatelessWidget {
       // 기기의 글자 크기 설정은 따르지 않고 1배로 고정한다. 키우면 카드·버튼 안 글이 넘쳐 화면이 깨진다.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-        child: DismissKeyboardOnTap(
-          child: NowPlayingOverlay(
-            child: child ?? const SizedBox.shrink(),
+        // 펼친 폴더블·태블릿처럼 넓으면 비율은 1배로 두고 가운데 480 폭으로 보여 준다.
+        child: WideFrame(
+          child: DismissKeyboardOnTap(
+            child: NowPlayingOverlay(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'package:music_is_life/presentation/core/widgets/short_screen_column.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
@@ -55,12 +57,12 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
             final t = context.textStyles;
             return Scaffold(
               body: SafeArea(
-                child: Column(
+                child: ShortScreenColumn(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const ScreenTopBar(title: '친구 찾기'),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      padding: EdgeInsets.fromLTRB(16.w, 4.w, 16.w, 0),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: PillSegmentedControl(
@@ -72,7 +74,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                     ),
                     if (_tab == 1)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        padding: EdgeInsets.fromLTRB(16.w, 12.w, 16.w, 0),
                         child: TextField(
                           controller: _query,
                           autofocus: true,
@@ -85,7 +87,7 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                         ),
                       ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      padding: EdgeInsets.fromLTRB(20.w, 12.w, 20.w, 0),
                       child: Text('서로 팔로우하면 친구가 되고, 채팅방에 초대할 수 있어요',
                           style: t.labelMedium?.copyWith(
                               fontWeight: FontWeight.w400,
@@ -102,10 +104,10 @@ class _AddFriendsFragmentState extends State<AddFriendsFragment> {
                           return ListView(children: [_emptyNotice()]);
                         }
                         return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+                          padding: EdgeInsets.fromLTRB(16.w, 10.w, 16.w, 32.w),
                           itemCount: people.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: AppSpacing.s),
+                              SizedBox(height: AppSpacing.s),
                           itemBuilder: (context, index) =>
                               FriendCandidateCard(profile: people[index]),
                         );
@@ -163,7 +165,7 @@ class FriendCandidateCard extends StatelessWidget {
         onTap: () => showMiniProfile(context, profile),
         borderRadius: AppRadius.borderL,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
+          padding: EdgeInsets.all(AppSpacing.m),
           // 기록 수·칭호·D+는 프로필에 저장된 값, 스펙트럼은 최근 이야기로 그린다.
           child: RecentStoriesBuilder(
             uid: profile.uid,
@@ -182,9 +184,9 @@ class FriendCandidateCard extends StatelessWidget {
                       AlbumArt(
                           image:
                               networkImageOrNull(profile.avatarTrack?.imageUrl),
-                          size: 48,
-                          radius: 13),
-                      const SizedBox(width: AppSpacing.m),
+                          size: 48.w,
+                          radius: 13.w),
+                      SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,16 +210,16 @@ class FriendCandidateCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.s),
+                      SizedBox(width: AppSpacing.s),
                       FollowButton(uid: profile.uid),
                     ],
                   ),
                   if (count > 0 && canSee) ...[
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.w),
                     LifeSpectrum(
                       colors: [for (final s in stories) spectrumColorOf(s)],
-                      height: 10,
-                      radius: 4,
+                      height: 10.w,
+                      radius: 4.w,
                       semanticLabel: '${profile.userName}님의 인생 스펙트럼',
                     ),
                   ],

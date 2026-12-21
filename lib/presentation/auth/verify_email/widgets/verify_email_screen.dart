@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
@@ -105,13 +106,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       subtitle: '${_controller.email} 으로 인증 메일을 보냈어요',
       children: [
         const AuthGuideList(VerifyEmailScreen.guide),
-        const SizedBox(height: AppSpacing.xl),
+        SizedBox(height: AppSpacing.xl),
         Obx(() => AuthSubmitButton(
               label: '인증했어요',
               loading: _controller.checking.value,
               onPressed: _check,
             )),
-        const SizedBox(height: AppSpacing.s),
+        SizedBox(height: AppSpacing.s),
         Obx(() {
           final wait = _controller.cooldown.value;
           final busy = _controller.sending.value;
@@ -119,12 +120,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           return OutlinedButton(
             onPressed: wait > 0 || busy ? null : _resend,
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(54),
+              minimumSize: Size.fromHeight(54.w),
               backgroundColor: c.surface,
               foregroundColor: c.textPrimary,
               side: BorderSide(color: c.border),
-              shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(14))),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(14.w))),
             ),
             child: Text(
               wait > 0 ? '메일 다시 보내기 · $wait초' : '메일 다시 보내기',
@@ -152,42 +153,42 @@ class LeaveVerificationDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        padding: EdgeInsets.fromLTRB(20.w, 24.w, 20.w, 20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('처음 화면으로 돌아갈까요?',
                 textAlign: TextAlign.center,
-                style: t.headlineSmall?.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSpacing.s),
+                style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+            SizedBox(height: AppSpacing.s),
             Text(keepAll(message),
                 textAlign: TextAlign.center,
                 style: t.bodyMedium?.copyWith(
-                    fontSize: 14, height: 1.5, color: c.textSecondary)),
-            const SizedBox(height: 20),
+                    fontSize: 14.sp, height: 1.5, color: c.textSecondary)),
+            SizedBox(height: 20.w),
             Row(
               children: [
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.background,
                       foregroundColor: c.textPrimary,
                     ),
                     child: const Text('취소'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s),
+                SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.textPrimary,
                       foregroundColor: Colors.white,
                     ),

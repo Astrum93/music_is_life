@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -20,7 +21,7 @@ class ProfileSectionHeader extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Row(
         children: [
           // 한글 제목과 영문은 글자 바닥선을 맞춘다.
@@ -29,11 +30,11 @@ class ProfileSectionHeader extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Semantics(header: true, child: Text(title, style: t.titleMedium)),
-              const SizedBox(width: 6),
+              SizedBox(width: 6.w),
               ExcludeSemantics(
                 child: Text(tag,
                     style: AppTypography.display(
-                        size: 11,
+                        size: 11.w,
                         weight: FontWeight.w700,
                         color: c.textTertiary)),
               ),
@@ -68,8 +69,8 @@ class ProfileHeaderAction extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: c.accentText,
         textStyle: t.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        minimumSize: const Size(0, 32),
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        minimumSize: Size(0, 32.w),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       // 화면 읽기 프로그램에는 무엇을 바꾸는지까지 읽어 준다.
@@ -95,15 +96,15 @@ class SheetCheckButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        fixedSize: const Size.square(40),
+        fixedSize: Size.square(40.w),
         foregroundColor: c.success,
         disabledForegroundColor: c.textTertiary,
         shape: CircleBorder(
             side: BorderSide(
                 color: active ? c.success : c.border,
-                width: active ? 1.6 : 1.2)),
+                width: active ? 1.6.w : 1.2.w)),
       ),
-      icon: const Icon(Icons.check_rounded, size: 22),
+      icon: Icon(Icons.check_rounded, size: 22.w),
     );
   }
 }

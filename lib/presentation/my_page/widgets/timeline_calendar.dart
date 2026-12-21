@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -32,7 +33,7 @@ class TimelineCalendar extends StatefulWidget {
 
 class _TimelineCalendarState extends State<TimelineCalendar> {
   static const _preview = 3;
-  static const _gap = 4.0;
+  static double get _gap => 4.0.w;
   static const _weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 
   late PageController _controller;
@@ -128,7 +129,7 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
                   borderRadius: AppRadius.borderS,
                   child: Padding(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.w),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -137,7 +138,7 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
                           style: t.titleSmall,
                         ),
                         Icon(Icons.expand_more_rounded,
-                            size: 20, color: c.textSecondary),
+                            size: 20.w, color: c.textSecondary),
                       ],
                     ),
                   ),
@@ -151,7 +152,7 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.w),
         Row(
           children: [
             for (final d in _weekdays)
@@ -163,7 +164,7 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
               ),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.w),
         LayoutBuilder(builder: (context, constraints) {
           final cell = (constraints.maxWidth - _gap * 6) / 7;
           // 6주 높이로 고정해서 달을 넘겨도 아래 목록이 들썩이지 않게 한다.
@@ -190,19 +191,19 @@ class _TimelineCalendarState extends State<TimelineCalendar> {
             ),
           );
         }),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.w),
         if (stories.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(vertical: 12.w),
             child: Text('이 달에는 남긴 이야기가 없어요',
                 textAlign: TextAlign.center,
                 style: t.bodySmall?.copyWith(color: c.textSecondary)),
           )
         else ...[
           Text('이 달의 이야기',
-              style:
-                  t.labelLarge?.copyWith(fontSize: 13, color: c.textSecondary)),
-          const SizedBox(height: 6),
+              style: t.labelLarge
+                  ?.copyWith(fontSize: 13.sp, color: c.textSecondary)),
+          SizedBox(height: 6.w),
           for (final story in shown)
             TimelineEntryTile(
               date: story.createdAt,
@@ -301,14 +302,14 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final story = this.story;
-    final radius = BorderRadius.circular(8);
+    final radius = BorderRadius.circular(8.w);
     final border = isToday ? Border.all(color: c.accent, width: 2) : null;
     if (story == null) {
       return Container(
         width: size,
         height: size,
         alignment: Alignment.topLeft,
-        padding: const EdgeInsets.only(left: 5, top: 3),
+        padding: EdgeInsets.only(left: 5.w, top: 3.w),
         decoration: BoxDecoration(
           color: isFuture ? Colors.transparent : surface,
           borderRadius: radius,
@@ -316,7 +317,7 @@ class _DayCell extends StatelessWidget {
         ),
         child: Text('$day',
             style: AppTypography.display(
-                size: 10,
+                size: 10.w,
                 weight: FontWeight.w700,
                 color: isFuture
                     ? c.textTertiary.withValues(alpha: 0.5)
@@ -344,16 +345,16 @@ class _DayCell extends StatelessWidget {
                   radius: 0,
                 ),
                 Positioned(
-                  left: 5,
-                  top: 3,
+                  left: 5.w,
+                  top: 3.w,
                   child: ExcludeSemantics(
                     child: Text(
                       '$day',
                       style: AppTypography.display(
-                        size: 10,
+                        size: 10.w,
                         weight: FontWeight.w800,
                         color: Colors.white,
-                      ).copyWith(shadows: const [Shadow(blurRadius: 3)]),
+                      ).copyWith(shadows: [Shadow(blurRadius: 3.w)]),
                     ),
                   ),
                 ),
@@ -396,20 +397,20 @@ class _MonthPickerState extends State<_MonthPicker> {
     ];
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('달 고르기', style: t.titleMedium),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.w),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   for (final y in years)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: EdgeInsets.only(right: 8.w),
                       child: ChoiceChip(
                         label: Text('$y년'),
                         selected: y == _year,
@@ -419,13 +420,13 @@ class _MonthPickerState extends State<_MonthPicker> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.w),
             GridView.count(
               crossAxisCount: 4,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+              mainAxisSpacing: 8.w,
+              crossAxisSpacing: 8.w,
               childAspectRatio: 1.5,
               children: [
                 for (var m = 1; m <= 12; m++)

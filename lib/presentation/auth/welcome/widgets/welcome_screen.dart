@@ -1,8 +1,10 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/utils/keep_all.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -37,10 +39,10 @@ class WelcomeScreen extends StatelessWidget {
                   child: LayoutBuilder(
                     // 세로가 짧은 화면에서는 스크롤되고, 긴 화면에서는 버튼이 맨 아래에 붙는다.
                     builder: (context, constraints) => SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                      padding: EdgeInsets.fromLTRB(20.w, 24.w, 20.w, 28.w),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight - 52),
+                            minHeight: constraints.maxHeight - 52.w),
                         child: IntrinsicHeight(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,36 +55,36 @@ class WelcomeScreen extends StatelessWidget {
                                       style: TextStyle(color: c.accent)),
                                 ]),
                                 style: AppTypography.display(
-                                    size: 26, color: c.textPrimary),
+                                    size: 26.w, color: c.textPrimary),
                               ),
-                              const SizedBox(height: 22),
+                              SizedBox(height: 22.w),
                               const _ExampleSpectrumCard(
                                 stories: _exampleStories,
                                 days: _exampleDays,
                               ),
-                              const SizedBox(height: 26),
+                              SizedBox(height: 26.w),
                               Text('당신의 인생곡은\n무엇인가요?',
-                                  style: t.headlineMedium
-                                      ?.copyWith(fontSize: 28, height: 1.32)),
-                              const SizedBox(height: 10),
+                                  style: t.headlineMedium?.copyWith(
+                                      fontSize: 28.sp, height: 1.32)),
+                              SizedBox(height: 10.w),
                               Text(
                                 '당신의 인생곡을 다른 사람들과 나누고, 한 곡씩 쌓아 나만의 스펙트럼을 만들어보세요',
                                 style: t.bodyMedium
                                     ?.copyWith(color: c.textSecondary),
                               ),
                               const Spacer(),
-                              const SizedBox(height: AppSpacing.xl),
+                              SizedBox(height: AppSpacing.xl),
                               FilledButton(
                                 onPressed: () => Get.toNamed(Routes.join),
                                 style: FilledButton.styleFrom(
-                                    minimumSize: const Size.fromHeight(54)),
+                                    minimumSize: Size.fromHeight(54.w)),
                                 child: const Text('시작하기'),
                               ),
-                              const SizedBox(height: 10),
+                              SizedBox(height: 10.w),
                               FilledButton(
                                 onPressed: () => Get.toNamed(Routes.login),
                                 style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(54),
+                                  minimumSize: Size.fromHeight(54.w),
                                   backgroundColor: c.surface,
                                   foregroundColor: c.textPrimary,
                                 ),
@@ -120,7 +122,7 @@ class _ExampleSpectrumCard extends StatelessWidget {
     final colors = _flowingExampleColors(stories);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      padding: EdgeInsets.fromLTRB(18.w, 20.w, 18.w, 18.w),
       decoration: BoxDecoration(
           color: c.inverseSurface, borderRadius: AppRadius.borderXxl),
       child: Column(
@@ -129,22 +131,23 @@ class _ExampleSpectrumCard extends StatelessWidget {
           Row(
             children: [
               const RecordTitleBadge(RecordTitle.chronicler),
-              const SizedBox(width: AppSpacing.s),
+              SizedBox(width: AppSpacing.s),
               Expanded(
                 child: Text(
-                  '${formatCount(days)}일 동안 ${formatCount(stories)}곡을 기록하면',
+                  keepAll(
+                      '${formatCount(days)}일 동안 ${formatCount(stories)}곡을 기록하면'),
                   style: t.bodySmall?.copyWith(color: c.onInverseSurfaceMuted),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.w),
           LifeSpectrum(
             colors: colors,
-            height: 100,
+            height: 100.w,
             semanticLabel: '기록 ${formatCount(stories)}개로 그린 인생 스펙트럼 예시',
           ),
-          const SizedBox(height: AppSpacing.s),
+          SizedBox(height: AppSpacing.s),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -152,7 +155,7 @@ class _ExampleSpectrumCard extends StatelessWidget {
               Text('DAY ${formatCount(days)}', style: muted),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.w),
           ExcludeSemantics(
             child: Row(
               children: [
@@ -161,7 +164,7 @@ class _ExampleSpectrumCard extends StatelessWidget {
                   _VolumeBlock(
                       volume: vol,
                       color: colors[((vol - 0.5) / 4 * colors.length).floor()]),
-                  if (vol < 4) const SizedBox(width: AppSpacing.s),
+                  if (vol < 4) SizedBox(width: AppSpacing.s),
                 ],
               ],
             ),
@@ -197,18 +200,18 @@ class _VolumeBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 54,
-      height: 54,
-      padding: const EdgeInsets.all(4),
+      width: 54.w,
+      height: 54.w,
+      padding: EdgeInsets.all(4.w),
       alignment: Alignment.bottomLeft,
       decoration: BoxDecoration(color: color, borderRadius: AppRadius.borderS),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.w),
         decoration: BoxDecoration(
             color: const Color(0xBF111111),
-            borderRadius: BorderRadius.circular(4)),
+            borderRadius: BorderRadius.circular(4.w)),
         child: Text('$volume집',
-            style: AppTypography.display(size: 10, color: Colors.white)),
+            style: AppTypography.display(size: 10.w, color: Colors.white)),
       ),
     );
   }

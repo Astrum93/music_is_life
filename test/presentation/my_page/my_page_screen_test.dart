@@ -135,8 +135,9 @@ Future<void> _pump(WidgetTester tester,
     {required List<Content> mine,
     ProfileTrack? track,
     ProfileTaste taste = const ProfileTaste(),
-    String introduction = '새벽엔 조용한 노래'}) async {
-  tester.view.physicalSize = const Size(390, 844);
+    String introduction = '새벽엔 조용한 노래',
+    Size size = const Size(390, 844)}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -223,6 +224,16 @@ void main() {
       expect(find.textContaining('LIFE SPECTRUM'), findsOneWidget);
       expect(find.text('팔로워에게만 보이는 레코드예요'), findsNothing);
     });
+  });
+
+  testWidgets('가장 좁은 폰(320)에서도 칭호 진행 줄이 넘치지 않는다', (tester) async {
+    final start = DateTime(DateTime.now().year - 1);
+    final mine =
+        List.generate(120, (i) => _story(i + 1, start.add(Duration(days: i))));
+    await _pump(tester, mine: mine, size: const Size(320, 568));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Gatherer'), findsWidgets);
   });
 
   testWidgets('기록이 쌓인 내 레코드: 한 장의 카드에 프로필·N집 스펙트럼·칭호 진행', (tester) async {

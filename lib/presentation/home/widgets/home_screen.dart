@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -92,7 +95,7 @@ class _HomeBodyState extends State<_HomeBody> {
                     bottom: AppSpacing.xxl + miniPlayer),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 0),
                     child: Column(
                       children: [
                         MyDiaryCard(
@@ -101,7 +104,7 @@ class _HomeBodyState extends State<_HomeBody> {
                           onWrite: () => _write(context),
                         ),
                         if (memory != null) ...[
-                          const SizedBox(height: AppSpacing.s + 2),
+                          SizedBox(height: AppSpacing.s + 2.w),
                           MemoryCard(
                             content: memory,
                             storyIndex: myStats.indexOf(memory),
@@ -109,7 +112,7 @@ class _HomeBodyState extends State<_HomeBody> {
                           ),
                         ],
                         if (milestone != null) ...[
-                          const SizedBox(height: AppSpacing.s + 2),
+                          SizedBox(height: AppSpacing.s + 2.w),
                           StreamBuilder<UserProfile?>(
                             stream: _contents
                                 .watchAuthor(milestone.content.authorUid),
@@ -128,7 +131,7 @@ class _HomeBodyState extends State<_HomeBody> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
+                    padding: EdgeInsets.fromLTRB(16.w, 22.w, 16.w, 10.w),
                     child: Row(
                       children: [
                         Expanded(
@@ -142,20 +145,21 @@ class _HomeBodyState extends State<_HomeBody> {
                     ),
                   ),
                   if (hot.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: EmptyStoriesCard(),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: const EmptyStoriesCard(),
                     )
                   else
                     SizedBox(
                       // 공감 카드 높이(432)에, 울림 버튼 빛 번짐이 잘리지 않을 여유 8을 더한다.
-                      height: 440,
+                      // 팔로우 버튼의 누르는 영역(최소 48)은 작은 폰에서도 줄지 않아서, 줄어든 만큼 높이를 더한다.
+                      height: 440.w + max(0.0, kMinInteractiveDimension - 48.w),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         itemCount: hot.length,
                         separatorBuilder: (_, __) =>
-                            const SizedBox(width: AppSpacing.m),
+                            SizedBox(width: AppSpacing.m),
                         itemBuilder: (context, index) => Align(
                           alignment: Alignment.topCenter,
                           child: HomeStoryCard(
@@ -191,7 +195,7 @@ class _HomeHeader extends StatelessWidget {
   const _HomeHeader({this.elevated = false});
 
   /// 앱바 높이 (위아래 여백 4 + 아이콘 버튼 48 + 4). 목록은 이만큼 위를 비운다.
-  static const height = 56.0;
+  static double get height => 56.0.w;
 
   /// 아래 내용이 스크롤됐으면 true: 그림자를 띄워 앱바가 떠 있는 느낌을 준다.
   final bool elevated;
@@ -208,13 +212,13 @@ class _HomeHeader extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: elevated ? 0.08 : 0),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 12.w,
+            offset: Offset(0, 4.w),
           ),
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        padding: EdgeInsets.fromLTRB(16.w, 4.w, 8.w, 4.w),
         child: Row(
           children: [
             Expanded(
@@ -223,7 +227,7 @@ class _HomeHeader extends StatelessWidget {
                   const TextSpan(text: 'music is life'),
                   TextSpan(text: '.', style: TextStyle(color: c.accent)),
                 ]),
-                style: AppTypography.display(size: 25, color: c.textPrimary),
+                style: AppTypography.display(size: 25.w, color: c.textPrimary),
               ),
             ),
             IconButton(

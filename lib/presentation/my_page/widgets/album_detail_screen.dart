@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/domain/models/content.dart';
@@ -61,7 +62,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     );
     // v.stories는 오래된 순
     final tracks = _newestFirst ? v.stories.reversed.toList() : v.stories;
-    const cover = 220.0;
+    final cover = 220.0.w;
 
     return Scaffold(
       body: SafeArea(
@@ -69,21 +70,21 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
           children: [
             // 뒤로 가기·제목은 스크롤해도 위에 남는다.
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              padding: EdgeInsets.fromLTRB(4.w, 4.w, 4.w, 0),
               child: Row(
                 children: [
                   IconButton(
                     tooltip: '뒤로 가기',
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: Icon(Icons.arrow_back_ios_new_rounded,
-                        size: 20, color: c.textPrimary),
+                        size: 20.w, color: c.textPrimary),
                   ),
                   Expanded(
                     child: Text('${v.volume}집',
                         textAlign: TextAlign.center,
-                        style: t.titleMedium?.copyWith(fontSize: 16)),
+                        style: t.titleMedium?.copyWith(fontSize: 16.sp)),
                   ),
-                  const SizedBox(width: 48),
+                  SizedBox(width: 48.w),
                 ],
               ),
             ),
@@ -93,7 +94,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12.w),
                         DiscographyCover(
                           volume: v.volume,
                           covers: v.stories.reversed
@@ -103,27 +104,28 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                           recording: recording,
                           size: cover,
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 20.w),
                         Text('${v.year}',
                             style: AppTypography.display(
-                                size: 30,
+                                size: 30.w,
                                 weight: FontWeight.w800,
                                 color: c.textPrimary)),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2.w),
                         Text('${widget.userName} · 정규 ${v.volume}집',
                             style:
                                 t.titleSmall?.copyWith(color: c.textSecondary)),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4.w),
                         Text(
                           '${formatCount(v.stories.length)}곡 · 기록한 날 ${formatCount(days)}일'
                           '${recording ? ' · 기록 중' : ''}',
                           style: t.bodySmall?.copyWith(color: c.textTertiary),
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 20.w),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Container(
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                            padding:
+                                EdgeInsets.fromLTRB(16.w, 14.w, 16.w, 14.w),
                             decoration: BoxDecoration(
                                 color: c.inverseSurface,
                                 borderRadius: AppRadius.borderXl),
@@ -134,26 +136,26 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                                   children: [
                                     Text('${v.year} LIFE SPECTRUM',
                                         style: AppTypography.display(
-                                            size: 12,
+                                            size: 12.w,
                                             weight: FontWeight.w700,
                                             color: c.onInverseSurfaceMuted)),
                                     const Spacer(),
                                     // 그해 받은 칭호 (기록한 날로 다시 센다)
                                     if (title != null) ...[
-                                      RecordBadge(title, size: 18),
-                                      const SizedBox(width: 4),
+                                      RecordBadge(title, size: 18.w),
+                                      SizedBox(width: 4.w),
                                       Text(title.label,
                                           style: AppTypography.display(
-                                              size: 12,
+                                              size: 12.w,
                                               weight: FontWeight.w800,
                                               color: c.gold)),
                                     ],
                                   ],
                                 ),
-                                const SizedBox(height: 10),
+                                SizedBox(height: 10.w),
                                 LifeSpectrum(
                                   colors: colors,
-                                  height: 56,
+                                  height: 56.w,
                                   emptyColor: c.onInverseSurface
                                       .withValues(alpha: 0.08),
                                   semanticLabel:
@@ -163,13 +165,14 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 22),
+                        SizedBox(height: 22.w),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
                           child: Row(
                             children: [
                               Text('수록곡',
-                                  style: t.titleLarge?.copyWith(fontSize: 18)),
+                                  style:
+                                      t.titleLarge?.copyWith(fontSize: 18.sp)),
                               const Spacer(),
                               TextButton(
                                 onPressed: () => setState(
@@ -177,8 +180,8 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                                 style: TextButton.styleFrom(
                                   foregroundColor: c.textSecondary,
                                   padding:
-                                      const EdgeInsets.symmetric(horizontal: 8),
-                                  minimumSize: const Size(0, 36),
+                                      EdgeInsets.symmetric(horizontal: 8.w),
+                                  minimumSize: Size(0, 36.w),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -188,7 +191,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                                             ?.copyWith(color: c.textSecondary)),
                                     const SizedBox(width: 2),
                                     Icon(Icons.swap_vert_rounded,
-                                        size: 16, color: c.textSecondary),
+                                        size: 16.w, color: c.textSecondary),
                                   ],
                                 ),
                               ),
@@ -199,7 +202,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.only(bottom: 24),
+                    padding: EdgeInsets.only(bottom: 24.w),
                     sliver: SliverList.builder(
                       itemCount: tracks.length,
                       itemBuilder: (context, i) => _TrackRow(
@@ -240,22 +243,22 @@ class _TrackRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
+        padding: EdgeInsets.fromLTRB(20.w, 8.w, 16.w, 8.w),
         child: Row(
           children: [
             SizedBox(
-              width: 34,
+              width: 34.w,
               child: Text('$index',
                   style: AppTypography.display(
-                      size: 13,
+                      size: 13.w,
                       weight: FontWeight.w700,
                       color: c.textTertiary)),
             ),
             AlbumArt(
                 image: networkImageOrNull(track?.imageUrl),
-                size: 46,
-                radius: 10),
-            const SizedBox(width: 12),
+                size: 46.w,
+                radius: 10.w),
+            SizedBox(width: 12.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +266,7 @@ class _TrackRow extends StatelessWidget {
                   Text(story.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.titleSmall?.copyWith(fontSize: 15)),
+                      style: t.titleSmall?.copyWith(fontSize: 15.sp)),
                   Text(
                     track == null
                         ? '곡 없음'
@@ -275,7 +278,7 @@ class _TrackRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.w),
             Text(
               '${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}',
               style: t.labelMedium?.copyWith(

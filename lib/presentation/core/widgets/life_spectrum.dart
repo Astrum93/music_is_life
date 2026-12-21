@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
@@ -7,14 +8,15 @@ import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 /// [colors]는 가입일부터 오늘까지 시간순으로 넘긴다. 줄은 항상 띠 전체 폭을
 /// 나눠 쓰기 때문에, 기록이 많을수록 촘촘해지고 적을수록 굵은 블록이 된다.
 class LifeSpectrum extends StatelessWidget {
-  const LifeSpectrum({
+  LifeSpectrum({
     super.key,
     required this.colors,
-    this.height = 112,
-    this.radius = AppRadius.m,
+    double? height,
+    double? radius,
     this.semanticLabel,
     this.emptyColor,
-  });
+  })  : height = height ?? 112.w,
+        radius = radius ?? AppRadius.m;
 
   final List<Color> colors;
   final double height;

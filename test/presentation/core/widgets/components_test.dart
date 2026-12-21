@@ -25,7 +25,7 @@ Widget _wrap(Widget child) => MaterialApp(
 void main() {
   group('AlbumArt', () {
     testWidgets('이미지가 없으면 공통 대체 이미지(음표)를 보여준다', (tester) async {
-      await tester.pumpWidget(_wrap(const AlbumArt(image: null)));
+      await tester.pumpWidget(_wrap(AlbumArt(image: null)));
       expect(find.byType(AlbumArtPlaceholder), findsOneWidget);
       expect(find.byIcon(Icons.music_note_rounded), findsOneWidget);
     });
@@ -88,7 +88,7 @@ void main() {
 
     testWidgets('기록 수를 화면 읽기용 설명으로 알려준다', (tester) async {
       await tester.pumpWidget(_wrap(
-          const LifeSpectrum(colors: [Colors.red, Colors.blue, Colors.green])));
+          LifeSpectrum(colors: const [Colors.red, Colors.blue, Colors.green])));
       expect(find.bySemanticsLabel('기록 3개로 그린 인생 스펙트럼'), findsOneWidget);
     });
   });
