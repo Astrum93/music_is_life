@@ -111,6 +111,8 @@
 
 색·글자·간격·모서리는 디자인 토큰(`lib/presentation/core/themes/tokens/`)으로, 칭호 배지·인생 스펙트럼·SIDE A/B 카드 같은 공용 컴포넌트는 `lib/presentation/core/widgets/`에 있어요.
 
+폰은 아이폰 390 화면을 기준으로 어느 기기에서나 같은 비율로 보여요(최대 1.1배). 펼친 폴더블처럼 넓은 화면은 가운데 480 폭으로 보여요.
+
 ## 기술 스택
 
 | 분야 | 사용 기술 |
@@ -118,7 +120,7 @@
 | 앱 | Flutter 3.44 · Dart 3.12 · GetX |
 | 백엔드 | Firebase Auth · Cloud Firestore · Cloud Messaging · Cloud Functions (Apple Music 토큰) · Hosting (약관 페이지) |
 | 음악 | Apple Music API (곡·아티스트 검색, 30초 미리 듣기) · just_audio · YouTube Music (전곡 듣기 연결) |
-| 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 |
+| 디자인 | Pretendard · Bricolage Grotesque · 자체 디자인 토큰 · flutter_screenutil (화면 크기 비율) |
 | 테스트 | flutter_test · fake_cloud_firestore |
 
 `domain / data / presentation` 3계층으로 나눈 클린 아키텍처예요. 화면 코드는 큰 화면마다 `controllers / bindings / widgets`로 나눴어요. 자세한 내용은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있어요.
@@ -143,11 +145,11 @@ README 이미지는 앱의 실제 글꼴과 컴포넌트로 그려요. 화면이
 <!-- DEVLOG:START -->
 | 날짜 | 작업 |
 |---|---|
+| 2026-12-22 | 화면 크기 대응: 폰은 같은 비율로, 펼친 폴더블은 가운데 480 |
 | 2026-12-21 | 세로 고정, 글자 크기 1배 고정, 안드로이드 버전 표시 |
 | 2026-12-19 | 메일 인증, 문장 단위 줄바꿈, 안내 문구 정리 |
 | 2026-12-18 | 라운지를 앨범이 꽉 차는 화면으로, 새 비밀번호 규칙 |
 | 2026-12-16 | 팔로우·친구 관계를 하나로, 약관 공개 주소 |
-| 2026-12-16 | 🚩 v2.4.0: Apple Music 검색과 30초 미리 듣기, 미니 플레이어 |
 
 → [전체 개발 일지 보기](docs/DEVLOG.md)
 <!-- DEVLOG:END -->
