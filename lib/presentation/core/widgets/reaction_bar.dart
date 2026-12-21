@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -86,15 +87,15 @@ class ReactionBar extends StatelessWidget {
                   onPressed: onGuestbook,
                   style: TextButton.styleFrom(
                     foregroundColor: iconColor,
-                    minimumSize: const Size(44, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    textStyle:
-                        context.textStyles.labelLarge?.copyWith(fontSize: 13),
+                    minimumSize: Size(44.w, 40.w),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    textStyle: context.textStyles.labelLarge
+                        ?.copyWith(fontSize: 13.sp),
                   ),
-                  icon: const Icon(Icons.sticky_note_2_outlined, size: 20),
+                  icon: Icon(Icons.sticky_note_2_outlined, size: 20.w),
                   label: Text(formatReactionCount(guestbookCount!)),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6.w),
               ],
               Flexible(
                 child: ResonanceButton(
@@ -116,7 +117,7 @@ class ReactionBar extends StatelessWidget {
             ],
           ),
         );
-        const gap = SizedBox(width: AppSpacing.s);
+        final gap = SizedBox(width: AppSpacing.s);
         return Row(
           children: resonanceFirst
               ? [buttons, gap, tagText]
@@ -150,7 +151,7 @@ class ResonanceButton extends StatelessWidget {
   static const label = '울림';
 
   /// 동그라미 지름. 누르는 영역도 이 높이에 맞춰, 버튼 위아래에 보이지 않는 여백이 생기지 않게 한다.
-  static const diameter = 30.0;
+  static double get diameter => 30.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -186,14 +187,14 @@ class ResonanceButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 glass,
-                const SizedBox(width: 6),
+                SizedBox(width: 6.w),
                 Flexible(
                   child: Text(
                     formatReactionCount(count),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textStyles.labelLarge?.copyWith(
-                      fontSize: 13,
+                      fontSize: 13.sp,
                       color: onImage ? Colors.white : c.textPrimary,
                     ),
                   ),
@@ -207,7 +208,7 @@ class ResonanceButton extends StatelessWidget {
   }
 
   Widget _icon(Color color) =>
-      Center(child: Icon(Symbols.graphic_eq_rounded, size: 17, color: color));
+      Center(child: Icon(Symbols.graphic_eq_rounded, size: 17.w, color: color));
 
   /// 앨범 위용: 반투명 흰 원 / 눌렀으면 형광 초록으로 채우고 은은하게 빛낸다.
   Widget _flat(AppColorTokens c) => AnimatedContainer(
@@ -222,7 +223,7 @@ class ResonanceButton extends StatelessWidget {
             if (active)
               BoxShadow(
                 color: c.resonance.withValues(alpha: 0.45),
-                blurRadius: 14,
+                blurRadius: 14.w,
               ),
           ],
         ),
@@ -263,7 +264,7 @@ class ResonanceButton extends StatelessWidget {
         ),
         child: ClipOval(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            filter: ImageFilter.blur(sigmaX: 12.w, sigmaY: 12.w),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,

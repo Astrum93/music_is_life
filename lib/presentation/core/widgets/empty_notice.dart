@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -20,18 +21,18 @@ class EmptyNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.textStyles;
     return Padding(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.l, vertical: AppSpacing.xxl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 36, color: context.colors.textTertiary),
-          const SizedBox(height: AppSpacing.s),
+          Icon(icon, size: 36.w, color: context.colors.textTertiary),
+          SizedBox(height: AppSpacing.s),
           Text(title, textAlign: TextAlign.center, style: t.titleMedium),
-          const SizedBox(height: 2),
+          SizedBox(height: 2.w),
           Text(body, textAlign: TextAlign.center, style: t.bodySmall),
           if (action != null) ...[
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             action!,
           ],
         ],

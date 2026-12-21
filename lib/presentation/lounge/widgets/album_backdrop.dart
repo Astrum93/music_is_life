@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -145,7 +146,7 @@ class _AlbumBackdropState extends State<AlbumBackdrop> {
                   ).createShader(rect),
                   child: ImageFiltered(
                     imageFilter: ui.ImageFilter.blur(
-                        sigmaX: 16, sigmaY: 16, tileMode: TileMode.clamp),
+                        sigmaX: 16.w, sigmaY: 16.w, tileMode: TileMode.clamp),
                     child: _filled(fit ?? _whole, _image(small)),
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
 import 'package:flutter/material.dart';
@@ -69,7 +70,7 @@ class ContentDetailScreen extends StatelessWidget {
                     ].firstWhereOrNull((c) => c.id == content.id) ??
                     content;
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                  padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.w),
                   children: [
                     _Header(
                       onBack: () => Navigator.of(context).maybePop(),
@@ -96,9 +97,9 @@ class ContentDetailScreen extends StatelessWidget {
                             : () => showMiniProfile(context, snapshot.data!),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.l),
+                    SizedBox(height: AppSpacing.l),
                     _SongSide(content: current),
-                    const SizedBox(height: AppSpacing.m),
+                    SizedBox(height: AppSpacing.m),
                     _StorySide(
                       content: current,
                       // 울림 버튼과 숫자는 이야기 카드의 해시태그 줄 오른쪽에 둔다.
@@ -130,24 +131,24 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.symmetric(vertical: 4.w),
       child: Row(
         children: [
           IconButton(
             tooltip: '뒤로 가기',
             onPressed: onBack,
             icon: Icon(Icons.arrow_back_ios_new_rounded,
-                size: 20, color: context.colors.textPrimary),
+                size: 20.w, color: context.colors.textPrimary),
           ),
           Expanded(
             child: Text(
               '이야기',
               textAlign: TextAlign.center,
-              style: context.textStyles.titleMedium?.copyWith(fontSize: 16),
+              style: context.textStyles.titleMedium?.copyWith(fontSize: 16.sp),
             ),
           ),
           if (onMore == null)
-            const SizedBox(width: 48)
+            SizedBox(width: 48.w)
           else
             IconButton(
               tooltip: '더 보기',
@@ -175,14 +176,14 @@ class _SongSide extends StatelessWidget {
     // 곡이 없는 예전 게시물만 예전 사진을 보여준다. 새 게시물은 사진 없이 곡 앨범만 쓴다.
     final cover = networkImageOrNull(track?.imageUrl ?? content.imageUrl);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.l),
+      padding: EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
           color: c.inverseSurface, borderRadius: AppRadius.borderXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SideLabel('SIDE B · 추천곡', color: c.onInverseSurfaceMuted),
-          const SizedBox(height: AppSpacing.m),
+          SizedBox(height: AppSpacing.m),
           LayoutBuilder(
             builder: (context, constraints) {
               // 앨범 + 오른쪽으로 빠져나온 LP가 카드 폭에 들어가도록 앨범 크기를 정한다.
@@ -190,7 +191,7 @@ class _SongSide extends StatelessWidget {
                   .clamp(120.0, 236.0)
                   .floorToDouble();
               return track == null
-                  ? AlbumArt(image: cover, size: album, radius: 16)
+                  ? AlbumArt(image: cover, size: album, radius: 16.w)
                   : StreamBuilder<UserProfile?>(
                       stream: Get.find<ContentsController>()
                           .watchAuthor(content.authorUid),
@@ -203,7 +204,7 @@ class _SongSide extends StatelessWidget {
             },
           ),
           if (track != null) ...[
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             Row(
               children: [
                 Expanded(
@@ -223,7 +224,7 @@ class _SongSide extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.m),
+                SizedBox(width: AppSpacing.m),
                 ListenButton(
                   title: track.name,
                   artist: track.artistsName,
@@ -256,39 +257,39 @@ class _StorySide extends StatelessWidget {
     final tags =
         content.hashTags.where((tag) => tag.trim().isNotEmpty).toList();
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.l + 2),
+      padding: EdgeInsets.all(AppSpacing.l + 2.w),
       decoration:
           BoxDecoration(color: c.surface, borderRadius: AppRadius.borderXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SideLabel('SIDE A · 이야기', color: c.textTertiary),
-          const SizedBox(height: AppSpacing.m),
+          SizedBox(height: AppSpacing.m),
           Text(content.title, style: t.headlineSmall),
-          const SizedBox(height: AppSpacing.xs),
+          SizedBox(height: AppSpacing.xs),
           Text(
             DateFormat('yyyy년 M월 d일').format(content.createdAt),
             style: t.labelMedium?.copyWith(fontWeight: FontWeight.w400),
           ),
           if (content.body.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.m),
+            SizedBox(height: AppSpacing.m),
             SelectableText(content.body,
                 style: t.bodyMedium?.copyWith(height: 1.75)),
           ],
-          const SizedBox(height: AppSpacing.l),
+          SizedBox(height: AppSpacing.l),
           // 해시태그는 왼쪽, 울림 버튼과 숫자는 같은 줄 오른쪽 끝
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: 6.w,
+                  runSpacing: 6.w,
                   children: [
                     for (final tag in tags)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 10.w, vertical: 5.w),
                         decoration: BoxDecoration(
                             color: c.background,
                             borderRadius: AppRadius.borderFull),
@@ -299,7 +300,7 @@ class _StorySide extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.s),
+              SizedBox(width: AppSpacing.s),
               resonance,
             ],
           ),
@@ -319,6 +320,6 @@ class _SideLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(text,
         style: AppTypography.display(
-            size: 12, weight: FontWeight.w700, color: color));
+            size: 12.w, weight: FontWeight.w700, color: color));
   }
 }

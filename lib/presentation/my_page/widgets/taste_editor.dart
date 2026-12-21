@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -66,7 +67,7 @@ class TasteEditSections extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     Widget count(String text) => Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.s),
+          padding: EdgeInsets.only(right: AppSpacing.s),
           child:
               Text(text, style: t.labelMedium?.copyWith(color: c.textTertiary)),
         );
@@ -93,20 +94,20 @@ class TasteEditSections extends StatelessWidget {
                 () => _pickArtists(context)),
           ]),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         _TasteCard(
           onTap: () => _pickArtists(context),
           emptyHint: artists.isEmpty ? '내 이야기에 나온 아티스트부터 골라 보세요' : null,
           // 캐러셀은 카드 오른쪽 끝까지 이어져 다음 사람이 잘려 보이게 한다.
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.l, AppSpacing.l, 0, AppSpacing.m),
+          padding:
+              EdgeInsets.fromLTRB(AppSpacing.l, AppSpacing.l, 0, AppSpacing.m),
           child: ArtistCarousel(
             artists: artists,
-            size: 56,
-            padding: const EdgeInsets.only(right: AppSpacing.l),
+            size: 56.w,
+            padding: EdgeInsets.only(right: AppSpacing.l),
           ),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: AppSpacing.xxl),
         ProfileSectionHeader(
           title: '좋아하는 장르',
           tag: 'GENRES',
@@ -116,7 +117,7 @@ class TasteEditSections extends StatelessWidget {
                 '바꾸기', '좋아하는 장르', genres.isEmpty, () => _pickGenres(context)),
           ]),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         _TasteCard(
           onTap: () => _pickGenres(context),
           emptyHint: genres.isEmpty ? '$maxGenres개까지 고를 수 있어요' : null,
@@ -126,14 +127,14 @@ class TasteEditSections extends StatelessWidget {
             children: [for (final g in genres) TasteChip(label: g)],
           ),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: AppSpacing.xxl),
         ProfileSectionHeader(
           title: '나의 분위기',
           tag: 'MOOD',
           trailing: action(
               '바꾸기', '나의 분위기', taste.moods.isEmpty, () => _pickMoods(context)),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         _TasteCard(
           onTap: () => _pickMoods(context),
           emptyHint: taste.moods.isEmpty ? '나를 닮은 분위기를 골라 보세요' : null,
@@ -143,14 +144,14 @@ class TasteEditSections extends StatelessWidget {
             children: [for (final m in taste.moods) TasteChip(label: '#$m')],
           ),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: AppSpacing.xxl),
         ProfileSectionHeader(
           title: '음악 듣는 시간',
           tag: 'WHEN I LISTEN',
           trailing: action(
               '바꾸기', '음악 듣는 시간', times.isEmpty, () => _pickTimes(context)),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         _TasteCard(
           onTap: () => _pickTimes(context),
           emptyHint: times.isEmpty ? '주로 언제 음악을 듣나요?' : null,
@@ -158,18 +159,18 @@ class TasteEditSections extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (i, time) in times.indexed) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.m),
+                if (i > 0) SizedBox(height: AppSpacing.m),
                 Row(children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 44.w,
+                    height: 44.w,
                     decoration: BoxDecoration(
                         color: c.inverseSurface,
                         borderRadius: AppRadius.borderL),
                     child:
                         Icon(listenTimeIcon(time), color: c.onInverseSurface),
                   ),
-                  const SizedBox(width: AppSpacing.m),
+                  SizedBox(width: AppSpacing.m),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -190,12 +191,12 @@ class TasteEditSections extends StatelessWidget {
 
 /// 취향 섹션의 흰 카드. 비어 있으면 회색 안내와 + 를 보여 준다. 어디를 눌러도 고르는 시트가 뜬다.
 class _TasteCard extends StatelessWidget {
-  const _TasteCard({
+  _TasteCard({
     required this.onTap,
     required this.child,
     this.emptyHint,
-    this.padding = const EdgeInsets.all(AppSpacing.l),
-  });
+    EdgeInsets? padding,
+  }) : padding = padding ?? EdgeInsets.all(AppSpacing.l);
 
   final VoidCallback onTap;
   final Widget child;
@@ -213,7 +214,7 @@ class _TasteCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: hint == null ? padding : const EdgeInsets.all(AppSpacing.l),
+          padding: hint == null ? padding : EdgeInsets.all(AppSpacing.l),
           child: hint == null
               ? child
               : Row(children: [
@@ -272,25 +273,25 @@ class _TasteSheetFrame extends StatelessWidget {
         padding: EdgeInsets.only(bottom: keyboard),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28.w)),
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+            padding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 20.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
                   child: Container(
-                    width: 40,
-                    height: 5,
+                    width: 40.w,
+                    height: 5.w,
                     decoration: BoxDecoration(
                         color: c.border, borderRadius: AppRadius.borderFull),
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.w),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -307,17 +308,17 @@ class _TasteSheetFrame extends StatelessWidget {
                                     header: true,
                                     child: Text(title, style: t.titleLarge)),
                               ),
-                              const SizedBox(width: 6),
+                              SizedBox(width: 6.w),
                               ExcludeSemantics(
                                 child: Text(tag,
                                     style: AppTypography.display(
-                                        size: 11,
+                                        size: 11.w,
                                         weight: FontWeight.w700,
                                         color: c.textTertiary)),
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.xs),
+                          SizedBox(height: AppSpacing.xs),
                           Text(subtitle,
                               style: t.bodySmall?.copyWith(
                                   color: subtitleColor ?? c.textSecondary)),
@@ -327,7 +328,7 @@ class _TasteSheetFrame extends StatelessWidget {
                     SheetCheckButton(onPressed: onConfirm, tooltip: '이대로 하기'),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.l),
+                SizedBox(height: AppSpacing.l),
                 Flexible(
                   fit: fixedHeight ? FlexFit.tight : FlexFit.loose,
                   child: child,
@@ -410,7 +411,7 @@ class _GenreSheetState extends State<_GenreSheet> with _MultiPick {
       child: SingleChildScrollView(
         child: Wrap(
           spacing: AppSpacing.s,
-          runSpacing: 10,
+          runSpacing: 10.w,
           children: [
             for (final genre in Genre.values)
               TasteChip(
@@ -484,13 +485,13 @@ class _MoodSheetState extends State<_MoodSheet> with _MultiPick {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.l, bottom: 10),
+              padding: EdgeInsets.only(top: AppSpacing.l, bottom: 10.w),
               child: Text(label,
                   style: t.labelMedium?.copyWith(color: c.textTertiary)),
             ),
             Wrap(
               spacing: AppSpacing.s,
-              runSpacing: 10,
+              runSpacing: 10.w,
               children: [
                 for (final m in moods)
                   TasteChip(
@@ -515,7 +516,7 @@ class _MoodSheetState extends State<_MoodSheet> with _MultiPick {
           children: [
             for (final (label, moods) in moodGroups) group(label, moods),
             if (_customs.isNotEmpty) group('직접 쓴 분위기', _customs),
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             if (_writing)
               TextField(
                 controller: _custom,
@@ -613,13 +614,13 @@ class _ListenTimeSheetState extends State<_ListenTimeSheet> with _MultiPick {
           children: [
             if (suggested) ...[
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14.w),
                 decoration: BoxDecoration(
                     color: c.accentMuted, borderRadius: AppRadius.borderL),
                 child: Row(children: [
                   Icon(Icons.auto_awesome_rounded,
-                      size: 18, color: c.accentText),
-                  const SizedBox(width: AppSpacing.s),
+                      size: 18.w, color: c.accentText),
+                  SizedBox(width: AppSpacing.s),
                   Expanded(
                     child: Text(
                       '이야기를 주로 ${_hourText(hour)}쯤 남겼어요\n'
@@ -630,15 +631,15 @@ class _ListenTimeSheetState extends State<_ListenTimeSheet> with _MultiPick {
                   ),
                 ]),
               ),
-              const SizedBox(height: AppSpacing.l),
+              SizedBox(height: AppSpacing.l),
             ],
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
               crossAxisCount: 3,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
+              mainAxisSpacing: 10.w,
+              crossAxisSpacing: 10.w,
               children: [
                 for (final time in ListenTime.values)
                   _TimeTile(
@@ -686,9 +687,9 @@ class _TimeTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(listenTimeIcon(time),
-                  size: 28,
+                  size: 28.w,
                   color: selected ? c.onInverseSurface : c.textSecondary),
-              const SizedBox(height: AppSpacing.s),
+              SizedBox(height: AppSpacing.s),
               Text(time.label,
                   style: t.labelLarge
                       ?.copyWith(color: fg, fontWeight: FontWeight.w700)),
@@ -923,10 +924,10 @@ class _ArtistSheetState extends State<_ArtistSheet> {
         children: [
           if (_picked.isNotEmpty) ...[
             SizedBox(
-              height: 84,
+              height: 84.w,
               child: ReorderableListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(top: 4),
+                padding: EdgeInsets.only(top: 4.w),
                 itemCount: _picked.length,
                 proxyDecorator: (child, _, __) =>
                     Material(color: Colors.transparent, child: child),
@@ -939,18 +940,18 @@ class _ArtistSheetState extends State<_ArtistSheet> {
                   final artist = _picked[i];
                   return Padding(
                     key: ValueKey(artist.id),
-                    padding: const EdgeInsets.only(right: AppSpacing.m),
+                    padding: EdgeInsets.only(right: AppSpacing.m),
                     child: SizedBox(
-                      width: 60,
+                      width: 60.w,
                       child: Column(children: [
                         Stack(clipBehavior: Clip.none, children: [
                           ArtistAvatar(
                               name: artist.name,
                               imageUrl: artist.imageUrl,
-                              size: 52),
+                              size: 52.w),
                           Positioned(
-                            right: -6,
-                            top: -4,
+                            right: -6.w,
+                            top: -4.w,
                             child: Semantics(
                               button: true,
                               label: '${artist.name} 빼기',
@@ -958,22 +959,22 @@ class _ArtistSheetState extends State<_ArtistSheet> {
                               child: GestureDetector(
                                 onTap: () => _toggle(artist),
                                 child: Container(
-                                  width: 22,
-                                  height: 22,
+                                  width: 22.w,
+                                  height: 22.w,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: c.textSecondary,
                                     border:
                                         Border.all(color: c.surface, width: 2),
                                   ),
-                                  child: const Icon(Icons.close_rounded,
-                                      size: 12, color: Colors.white),
+                                  child: Icon(Icons.close_rounded,
+                                      size: 12.w, color: Colors.white),
                                 ),
                               ),
                             ),
                           ),
                         ]),
-                        const SizedBox(height: 6),
+                        SizedBox(height: 6.w),
                         Text(artist.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -984,7 +985,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
                 },
               ),
             ),
-            const SizedBox(height: AppSpacing.m),
+            SizedBox(height: AppSpacing.m),
           ],
           TextField(
             controller: _query,
@@ -1008,15 +1009,15 @@ class _ArtistSheetState extends State<_ArtistSheet> {
             ),
           ),
           if (_full) ...[
-            const SizedBox(height: AppSpacing.s),
+            SizedBox(height: AppSpacing.s),
             Text('$maxArtists명까지 고를 수 있어요',
                 style: t.bodySmall?.copyWith(color: c.textTertiary)),
           ],
           if (_error != null) ...[
-            const SizedBox(height: AppSpacing.s),
+            SizedBox(height: AppSpacing.s),
             Text(_error!, style: t.bodySmall?.copyWith(color: c.danger)),
           ],
-          const SizedBox(height: AppSpacing.m),
+          SizedBox(height: AppSpacing.m),
           if (searching)
             Expanded(child: _searchResults(context))
           else ...[
@@ -1027,7 +1028,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
                 selected: _source == _Source.stories,
                 onTap: () => setState(() => _source = _Source.stories),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6.w),
               TasteChip(
                 label: '음악 컬렉션',
                 small: true,
@@ -1035,7 +1036,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
                 onTap: () => setState(() => _source = _Source.playlist),
               ),
             ]),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
             Expanded(child: _suggestionList(context)),
           ],
         ],
@@ -1047,12 +1048,13 @@ class _ArtistSheetState extends State<_ArtistSheet> {
     final c = context.colors;
     final t = context.textStyles;
     if (_searching && _results.isEmpty) {
-      return const Align(
+      return Align(
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
           child: SizedBox.square(
-              dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+              dimension: 22.w,
+              child: const CircularProgressIndicator(strokeWidth: 2)),
         ),
       );
     }
@@ -1060,7 +1062,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
       return Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: EdgeInsets.all(AppSpacing.xl),
           child: Text('찾는 아티스트가 없어요',
               style: t.bodyMedium?.copyWith(color: c.textTertiary)),
         ),
@@ -1090,7 +1092,7 @@ class _ArtistSheetState extends State<_ArtistSheet> {
       return Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: EdgeInsets.all(AppSpacing.xl),
           child: Text(
             _source == _Source.stories
                 ? '이야기를 남기면 그 곡의 아티스트가 여기 보여요'
@@ -1153,10 +1155,10 @@ class _ArtistRow extends StatelessWidget {
         onTap: loading ? null : onTap,
         borderRadius: AppRadius.borderL,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: EdgeInsets.symmetric(vertical: 7.w),
           child: Row(children: [
-            ArtistAvatar(name: name, imageUrl: imageUrl, size: 44),
-            const SizedBox(width: AppSpacing.m),
+            ArtistAvatar(name: name, imageUrl: imageUrl, size: 44.w),
+            SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1172,16 +1174,16 @@ class _ArtistRow extends StatelessWidget {
               ),
             ),
             if (loading)
-              const SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2))
+              SizedBox.square(
+                  dimension: 22.w,
+                  child: const CircularProgressIndicator(strokeWidth: 2))
             else
               Icon(
                 picked
                     ? Icons.check_circle_rounded
                     : Icons.add_circle_outline_rounded,
                 color: picked ? c.accent : c.textTertiary,
-                size: 26,
+                size: 26.w,
               ),
           ]),
         ),

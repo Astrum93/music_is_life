@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 
 /// [text]를 [maxWidth] 폭, [maxLines] 줄로 그렸을 때 잘리는지 잰다.
@@ -41,7 +42,7 @@ class ReadMoreButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: EdgeInsets.symmetric(vertical: 4.w),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -50,9 +51,9 @@ class ReadMoreButton extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .labelLarge
-                    ?.copyWith(fontSize: 13, color: fg),
+                    ?.copyWith(fontSize: 13.sp, color: fg),
               ),
-              Icon(Icons.chevron_right_rounded, size: 18, color: fg),
+              Icon(Icons.chevron_right_rounded, size: 18.w, color: fg),
             ],
           ),
         ),

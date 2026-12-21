@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 import 'package:music_is_life/presentation/core/widgets/album_art.dart';
@@ -41,15 +42,15 @@ class TimelineEntryTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 34,
+            width: 34.w,
             child: Padding(
-              padding: const EdgeInsets.only(top: 14),
+              padding: EdgeInsets.only(top: 14.w),
               child: Column(
                 children: [
                   Text('${date.day}',
                       style: AppTypography.display(
-                          size: 18, color: c.textPrimary)),
-                  const SizedBox(height: 2),
+                          size: 18.w, color: c.textPrimary)),
+                  SizedBox(height: 2.w),
                   Text(_weekdays[date.weekday - 1],
                       style: t.labelSmall?.copyWith(
                           color: c.textTertiary, fontWeight: FontWeight.w400)),
@@ -57,9 +58,9 @@ class TimelineEntryTile extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.m),
+          SizedBox(width: AppSpacing.m),
           SizedBox(
-            width: 10,
+            width: 10.w,
             child: Stack(
               alignment: Alignment.topCenter,
               children: [
@@ -67,10 +68,10 @@ class TimelineEntryTile extends StatelessWidget {
                   child: Center(child: Container(width: 2, color: c.border)),
                 ),
                 Positioned(
-                  top: 20,
+                  top: 20.w,
                   child: Container(
-                    width: 10,
-                    height: 10,
+                    width: 10.w,
+                    height: 10.w,
                     decoration:
                         BoxDecoration(color: dotColor, shape: BoxShape.circle),
                   ),
@@ -78,22 +79,22 @@ class TimelineEntryTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.m),
+          SizedBox(width: AppSpacing.m),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              padding: EdgeInsets.only(top: 4.w, bottom: 8.w),
               child: Material(
                 color: c.surface,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(16.w),
                 child: InkWell(
                   onTap: onTap,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.w),
                   child: Padding(
-                    padding: const EdgeInsets.all(10),
+                    padding: EdgeInsets.all(10.w),
                     child: Row(
                       children: [
-                        AlbumArt(image: cover, size: 48),
-                        const SizedBox(width: AppSpacing.s + 2),
+                        AlbumArt(image: cover, size: 48.w),
+                        SizedBox(width: AppSpacing.s + 2.w),
                         Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -102,7 +103,8 @@ class TimelineEntryTile extends StatelessWidget {
                               Text(title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: t.titleMedium?.copyWith(fontSize: 14)),
+                                  style:
+                                      t.titleMedium?.copyWith(fontSize: 14.sp)),
                               Text('♪ $trackLabel',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,

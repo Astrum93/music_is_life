@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -107,7 +108,7 @@ class SettingsScreen extends StatelessWidget {
                       const _AppVersionTile(),
                     ]),
                     // 되돌리기 어려운 동작은 맨 아래에 따로 둔다.
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
                     _Section(children: [
                       _SettingsTile(
                         icon: Icons.logout_rounded,
@@ -122,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
                             _open(context, const DeleteAccountScreen()),
                       ),
                     ]),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: AppSpacing.xxl),
                   ],
                 ),
               ),
@@ -144,11 +145,11 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+        padding: EdgeInsets.fromLTRB(20.w, 12.w, 20.w, 8.w),
         child: Text(
           text,
           style: context.textStyles.labelLarge?.copyWith(
-            fontSize: 13,
+            fontSize: 13.sp,
             color: context.colors.textSecondary,
           ),
         ),
@@ -166,7 +167,7 @@ class _Section extends StatelessWidget {
     final c = context.colors;
     // ListTile의 누름 효과가 카드 위에 보이도록 Container 대신 Material로 칠한다.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Material(
         color: c.surface,
         borderRadius: AppRadius.borderL,
@@ -174,7 +175,7 @@ class _Section extends StatelessWidget {
         child: Column(
           children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: c.background),
+              if (i > 0) Divider(height: 1.w, color: c.background),
               children[i],
             ],
           ],

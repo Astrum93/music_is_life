@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -39,11 +40,11 @@ class EditProfileScreen extends StatefulWidget {
   static TextStyle? cardStyle(BuildContext context) => Theme.of(context)
       .textTheme
       .bodyMedium
-      ?.copyWith(fontSize: 14, height: 1.55);
+      ?.copyWith(fontSize: 14.sp, height: 1.55);
 
   /// 내 레코드에서 소개가 차지하는 폭 (검정 영역 안쪽 여백 20×2, 소개 카드 안쪽 여백 14×2)
   static double cardTextWidth(BuildContext context) =>
-      MediaQuery.sizeOf(context).width - 32 - 36;
+      MediaQuery.sizeOf(context).width - 32.w - 36.w;
 
   /// [text]가 내 레코드 카드에서 몇 줄로 그려지는지.
   /// 줄바꿈뿐 아니라 긴 문장이 자동으로 줄을 바꾸는 것도 센다.
@@ -260,7 +261,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         child: saving
                             ? SizedBox.square(
-                                dimension: 18,
+                                dimension: 18.w,
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: c.textPrimary),
                               )
@@ -269,7 +270,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     }),
                   ),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                    padding: EdgeInsets.fromLTRB(20.w, 16.w, 20.w, 32.w),
                     children: [
                       _AvatarPreview(
                           profile: _initial,
@@ -277,7 +278,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           avatar: _avatar,
                           track: _track,
                           onPick: _pickAvatar),
-                      const SizedBox(height: AppSpacing.xxl),
+                      SizedBox(height: AppSpacing.xxl),
                       ProfileSectionHeader(
                         title: '나의 인생곡',
                         tag: 'LIFE SONG',
@@ -287,9 +288,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           onPressed: _pickTrack,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.m),
+                      SizedBox(height: AppSpacing.m),
                       _LifeSongCard(track: _track, onPlay: _playTrack),
-                      const SizedBox(height: AppSpacing.xxl),
+                      SizedBox(height: AppSpacing.xxl),
                       ProfileSectionHeader(
                         title: '소개',
                         tag: 'ABOUT ME',
@@ -300,7 +301,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               color: _tooLong ? c.danger : c.textTertiary),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.m),
+                      SizedBox(height: AppSpacing.m),
                       TextField(
                         controller: _intro,
                         minLines: EditProfileScreen.maxLines,
@@ -310,11 +311,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         decoration: InputDecoration(
                           hintText: keepAll(_introHint),
                           fillColor: c.surface,
-                          contentPadding: const EdgeInsets.all(AppSpacing.l),
-                          border: const OutlineInputBorder(
+                          contentPadding: EdgeInsets.all(AppSpacing.l),
+                          border: OutlineInputBorder(
                               borderRadius: AppRadius.borderXl,
                               borderSide: BorderSide.none),
-                          enabledBorder: const OutlineInputBorder(
+                          enabledBorder: OutlineInputBorder(
                               borderRadius: AppRadius.borderXl,
                               borderSide: BorderSide.none),
                           focusedBorder: OutlineInputBorder(
@@ -324,7 +325,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           errorText: _tooLong ? '내 소개 입력 가능 글자 수를 초과했어요' : null,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
+                      SizedBox(height: AppSpacing.xxl),
                       TasteEditSections(
                         taste: _taste,
                         onChanged: (taste) => setState(() => _taste = taste),
@@ -366,10 +367,10 @@ class _AvatarPreview extends StatefulWidget {
   final VoidCallback onPick;
 
   /// 카드 높이 (가장 큰 첫 장 기준)
-  static const _cardHeight = 312.0;
+  static double get _cardHeight => 312.0.w;
 
   /// 카드 사이 틈의 절반
-  static const _gap = 5.0;
+  static double get _gap => 5.0.w;
 
   @override
   State<_AvatarPreview> createState() => _AvatarPreviewState();
@@ -460,17 +461,17 @@ class _AvatarPreviewState extends State<_AvatarPreview> {
             children: [
               for (final (label, child, backdrop) in pages)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: _AvatarPreview._gap),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: _AvatarPreview._gap),
                   child: _PreviewCard(
                       label: label, backdrop: backdrop, child: child),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         _PageDots(count: pages.length, index: _page),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: AppSpacing.xs),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -490,8 +491,8 @@ class _AvatarPreviewState extends State<_AvatarPreview> {
               style: TextButton.styleFrom(
                 foregroundColor: c.accentText,
                 textStyle: t.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(0, 36),
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                minimumSize: Size(0, 36.w),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Text('다른 앨범 고르기'),
@@ -532,7 +533,7 @@ class _PreviewCard extends StatelessWidget {
               Transform.scale(
                 scale: 1.4,
                 child: ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(sigmaX: 34, sigmaY: 34),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 34.w, sigmaY: 34.w),
                   child: Image(
                     image: backdrop,
                     fit: BoxFit.cover,
@@ -544,13 +545,13 @@ class _PreviewCard extends StatelessWidget {
               const ColoredBox(color: Color(0x66000000)),
             ],
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              padding: EdgeInsets.fromLTRB(20.w, 16.w, 20.w, 20.w),
               child: Column(
                 children: [
                   Text(label,
                       style: t.labelSmall
                           ?.copyWith(color: c.onInverseSurfaceMuted)),
-                  const SizedBox(height: AppSpacing.s),
+                  SizedBox(height: AppSpacing.s),
                   Expanded(
                     child: ExcludeSemantics(child: IgnorePointer(child: child)),
                   ),
@@ -633,8 +634,8 @@ class _HomeStorySample extends StatelessWidget {
       header: header,
       story: Row(
         children: [
-          AlbumArt(image: story.cover, size: 72, radius: 14),
-          const SizedBox(width: AppSpacing.m),
+          AlbumArt(image: story.cover, size: 72.w, radius: 14.w),
+          SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,7 +644,7 @@ class _HomeStorySample extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.titleSmall?.copyWith(color: c.onInverseSurface)),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.w),
                 Text(story.body,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -684,7 +685,7 @@ class _LoungeSample extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.headlineSmall?.copyWith(color: Colors.white)),
-          const SizedBox(height: AppSpacing.s),
+          SizedBox(height: AppSpacing.s),
           Text(story.body,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -720,18 +721,18 @@ class _BigAlbum extends StatelessWidget {
       children: [
         AlbumArt(
           image: image,
-          size: 132,
-          radius: 28,
+          size: 132.w,
+          radius: 28.w,
           semanticLabel: track == null ? null : '프로필 사진: ${track.name} 앨범',
         ),
         if (track != null) ...[
-          const SizedBox(height: AppSpacing.m),
+          SizedBox(height: AppSpacing.m),
           Text(track.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: t.titleSmall?.copyWith(color: c.onInverseSurface)),
-          const SizedBox(height: AppSpacing.xxs),
+          SizedBox(height: AppSpacing.xxs),
           Text(track.artistsName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -755,20 +756,20 @@ class _ChatSample extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     final time = t.labelSmall?.copyWith(
-        fontSize: 10,
+        fontSize: 10.sp,
         fontWeight: FontWeight.w400,
         color: c.onInverseSurfaceMuted);
     Widget bubble(String text, {bool mine = false, bool first = false}) =>
         Flexible(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.w),
             decoration: BoxDecoration(
               color: mine ? c.accent : c.surface,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(!mine && first ? 6 : AppRadius.l),
                 topRight: Radius.circular(mine && first ? 6 : AppRadius.l),
-                bottomLeft: const Radius.circular(AppRadius.l),
-                bottomRight: const Radius.circular(AppRadius.l),
+                bottomLeft: Radius.circular(AppRadius.l),
+                bottomRight: Radius.circular(AppRadius.l),
               ),
             ),
             child: Text(text,
@@ -780,8 +781,8 @@ class _ChatSample extends StatelessWidget {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AlbumArt(image: image, size: 36, radius: AppRadius.s),
-          const SizedBox(width: AppSpacing.s),
+          AlbumArt(image: image, size: 36.w, radius: AppRadius.s),
+          SizedBox(width: AppSpacing.s),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -790,14 +791,14 @@ class _ChatSample extends StatelessWidget {
                     style: t.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: c.onInverseSurfaceMuted)),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.w),
                 Row(children: [bubble('이 노래 꼭 들어 봐요', first: true)]),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.w),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     bubble('새벽에 들으면 더 좋아요'),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6.w),
                     Text('오후 9:41', style: time),
                   ],
                 ),
@@ -811,7 +812,7 @@ class _ChatSample extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text('오후 9:42', style: time),
-          const SizedBox(width: 6),
+          SizedBox(width: 6.w),
           bubble('지금 듣는 중!', mine: true, first: true),
         ],
       ),
@@ -893,8 +894,8 @@ class _RecordSample extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          AlbumArt(image: image, size: 36, radius: 10),
-                          const SizedBox(width: 10),
+                          AlbumArt(image: image, size: 36.w, radius: 10.w),
+                          SizedBox(width: 10.w),
                           Expanded(
                             child: NameWithRecordBadge(
                               name: name,
@@ -905,10 +906,10 @@ class _RecordSample extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.w),
                       LifeSpectrum(
                         colors: spectrum,
-                        height: 10,
+                        height: 10.w,
                         radius: AppRadius.xs,
                         emptyColor: w.withValues(alpha: 0.12),
                       ),
@@ -919,13 +920,13 @@ class _RecordSample extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.w),
         Text.rich(
           TextSpan(children: [
             TextSpan(
               text: dayCount == 0 ? 'DAY 1' : formatDayCount(dayCount),
               style: AppTypography.display(
-                  size: 12, weight: FontWeight.w800, color: w),
+                  size: 12.w, weight: FontWeight.w800, color: w),
             ),
             TextSpan(
                 text: ' · 기록한 날 ${formatCount(recordedDays)}일'
@@ -937,11 +938,11 @@ class _RecordSample extends StatelessWidget {
           style:
               t.labelSmall?.copyWith(color: muted, fontWeight: FontWeight.w400),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.w),
         // 소개 카드 (레코드에서는 3줄 높이, 여기서는 2줄로 줄였다)
         Container(
-          constraints: const BoxConstraints(minHeight: 13 * 1.5 * 2 + 16),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          constraints: BoxConstraints(minHeight: 13.w * 1.5 * 2 + 16),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.w),
           decoration: BoxDecoration(
             color: w.withValues(alpha: 0.07),
             borderRadius: AppRadius.borderM,
@@ -951,16 +952,16 @@ class _RecordSample extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: t.bodySmall?.copyWith(
-                fontSize: 13,
+                fontSize: 13.sp,
                 height: 1.5,
                 color: introduction.isEmpty ? muted : w.withValues(alpha: 0.9)),
           ),
         ),
         if (track != null) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: 8.w),
           // 인생곡 카드
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(6.w),
             decoration: BoxDecoration(
               color: w.withValues(alpha: 0.08),
               borderRadius: AppRadius.borderM,
@@ -968,8 +969,8 @@ class _RecordSample extends StatelessWidget {
             ),
             child: Row(
               children: [
-                AlbumArt(image: album, size: 34, radius: 8),
-                const SizedBox(width: 10),
+                AlbumArt(image: album, size: 34.w, radius: 8.w),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: Text.rich(
                     TextSpan(children: [
@@ -989,10 +990,10 @@ class _RecordSample extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 28.w,
+                  height: 28.w,
                   decoration: BoxDecoration(color: w, shape: BoxShape.circle),
-                  child: Icon(Icons.play_arrow_rounded, size: 18, color: bg),
+                  child: Icon(Icons.play_arrow_rounded, size: 18.w, color: bg),
                 ),
               ],
             ),
@@ -1019,9 +1020,9 @@ class _PageDots extends StatelessWidget {
         for (var i = 0; i < count; i++)
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: i == index ? 16 : 6,
-            height: 6,
+            margin: EdgeInsets.symmetric(horizontal: 3.w),
+            width: i == index ? 16.w : 6.w,
+            height: 6.w,
             decoration: BoxDecoration(
               color: i == index ? c.textPrimary : c.border,
               borderRadius: AppRadius.borderFull,
@@ -1111,36 +1112,36 @@ class _AvatarSheetState extends State<_AvatarSheet> {
         padding: EdgeInsets.only(bottom: keyboard),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28.w)),
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+            padding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 20.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
                   child: Container(
-                    width: 40,
-                    height: 5,
+                    width: 40.w,
+                    height: 5.w,
                     decoration: BoxDecoration(
                         color: c.border, borderRadius: AppRadius.borderFull),
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.w),
                 Row(
                   children: [
                     Expanded(child: Text('프로필 사진으로 쓸 앨범', style: t.titleLarge)),
                     SheetCheckButton(onPressed: _changed ? _confirm : null),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                SizedBox(height: AppSpacing.xs),
                 Text('내 이야기에 남긴 곡의 앨범 중에서 고를 수 있어요',
                     style: t.bodySmall?.copyWith(color: c.textSecondary)),
                 if (others.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.l),
+                  SizedBox(height: AppSpacing.l),
                   TextField(
                     controller: _query,
                     onChanged: (_) => setState(() {}),
@@ -1162,14 +1163,13 @@ class _AvatarSheetState extends State<_AvatarSheet> {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.l),
+                SizedBox(height: AppSpacing.l),
                 if (searching && found.isEmpty)
                   Expanded(
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
                         child: Text('찾는 곡의 이야기가 없어요',
                             style:
                                 t.bodyMedium?.copyWith(color: c.textTertiary)),
@@ -1186,8 +1186,8 @@ class _AvatarSheetState extends State<_AvatarSheet> {
                       padding: EdgeInsets.zero,
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 12.w,
+                      crossAxisSpacing: 10.w,
                       // 앨범 + 곡 이름 + 가수 두 줄이 들어가는 비율
                       childAspectRatio: 0.62,
                       children: [
@@ -1216,7 +1216,7 @@ class _AvatarSheetState extends State<_AvatarSheet> {
                     ),
                   ),
                 if (others.isEmpty) ...[
-                  const SizedBox(height: AppSpacing.s),
+                  SizedBox(height: AppSpacing.s),
                   Text('이야기를 남기면 그 곡의 앨범도 고를 수 있어요',
                       style: t.bodySmall?.copyWith(color: c.textTertiary)),
                 ],
@@ -1266,9 +1266,9 @@ class _AlbumChoice extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.all(3),
+              padding: EdgeInsets.all(3.w),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(19),
+                borderRadius: BorderRadius.circular(19.w),
                 border: Border.all(
                     color: selected ? c.accent : Colors.transparent, width: 2),
               ),
@@ -1278,22 +1278,22 @@ class _AlbumChoice extends StatelessWidget {
                   children: [
                     LayoutBuilder(
                       builder: (_, box) => AlbumArt(
-                          image: image, size: box.maxWidth, radius: 14),
+                          image: image, size: box.maxWidth, radius: 14.w),
                     ),
                     if (tag case final tag?)
                       Positioned(
-                        left: 5,
-                        bottom: 5,
+                        left: 5.w,
+                        bottom: 5.w,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 6.w, vertical: 2.w),
                           decoration: BoxDecoration(
                             color: c.inverseSurface.withValues(alpha: 0.82),
                             borderRadius: AppRadius.borderFull,
                           ),
                           child: Text(tag,
                               style: t.labelSmall?.copyWith(
-                                  fontSize: 10,
+                                  fontSize: 10.sp,
                                   color: c.onInverseSurface,
                                   fontWeight: FontWeight.w700)),
                         ),
@@ -1302,7 +1302,7 @@ class _AlbumChoice extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.w),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1334,18 +1334,18 @@ class _LifeSongCard extends StatelessWidget {
     final t = context.textStyles;
     final track = this.track;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.l),
+      padding: EdgeInsets.all(AppSpacing.l),
       decoration:
           BoxDecoration(color: c.surface, borderRadius: AppRadius.borderXl),
       child: Row(
         children: [
           AlbumArt(
             image: networkImageOrNull(track?.imageUrl),
-            size: 56,
-            radius: 12,
+            size: 56.w,
+            radius: 12.w,
             semanticLabel: track == null ? null : '나의 인생곡 ${track.name} 앨범',
           ),
-          const SizedBox(width: AppSpacing.m),
+          SizedBox(width: AppSpacing.m),
           Expanded(
             child: track == null
                 ? Text('아직 인생곡을 정하지 않았어요',
@@ -1369,7 +1369,7 @@ class _LifeSongCard extends StatelessWidget {
               tooltip: '${track.name} 듣기',
               onPressed: onPlay,
               color: c.textSecondary,
-              icon: const Icon(Icons.play_circle_outline_rounded, size: 30),
+              icon: Icon(Icons.play_circle_outline_rounded, size: 30.w),
             ),
         ],
       ),
@@ -1388,39 +1388,39 @@ class _DiscardDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        padding: EdgeInsets.fromLTRB(20.w, 24.w, 20.w, 20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('수정한 내용을 버릴까요?',
-                style: t.headlineSmall?.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSpacing.s),
+                style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+            SizedBox(height: AppSpacing.s),
             Text('[완료]를 눌러야 바꾼 내용이 저장돼요',
                 style: t.bodyMedium?.copyWith(color: c.textSecondary)),
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             Row(
               children: [
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.background,
                       foregroundColor: c.textPrimary,
                     ),
                     child: const Text('계속 수정'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s),
+                SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                     ),
                     child: const Text('버리기'),
                   ),

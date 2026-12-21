@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -123,7 +124,7 @@ class _TopToastState extends State<_TopToast>
                 resizeDuration: null,
                 onDismissed: (_) => widget.onClosed(),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 12.w),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: _maxWidth),
                     child: Theme(
@@ -138,8 +139,8 @@ class _TopToastState extends State<_TopToast>
                           borderRadius: AppRadius.borderL,
                           child: Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16.w, vertical: 14.w),
                             child: Text(
                               // 문장마다 줄을 바꾸고, 낱말 중간에서는 바뀌지 않게 한다.
                               keepAll(sentencePerLine(widget.message)),

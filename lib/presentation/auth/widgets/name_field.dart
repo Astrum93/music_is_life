@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -170,16 +171,16 @@ class NameFieldState extends State<NameField> {
         enabledBorder: available ? successBorder : null,
         focusedBorder: available ? successBorder : null,
         suffixIcon: switch (_status) {
-          NameCheck.checking => const Padding(
-              padding: EdgeInsets.all(14),
+          NameCheck.checking => Padding(
+              padding: EdgeInsets.all(14.w),
               child: SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2)),
+                  dimension: 18.w,
+                  child: const CircularProgressIndicator(strokeWidth: 2)),
             ),
           NameCheck.available =>
-            Icon(Icons.check_circle_rounded, color: c.success, size: 20),
+            Icon(Icons.check_circle_rounded, color: c.success, size: 20.w),
           NameCheck.taken =>
-            Icon(Icons.error_rounded, color: c.danger, size: 20),
+            Icon(Icons.error_rounded, color: c.danger, size: 20.w),
           NameCheck.none => null,
         },
       ),

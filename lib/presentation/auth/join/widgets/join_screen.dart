@@ -72,7 +72,7 @@ class _JoinScreenState extends State<JoinScreen> {
       obscured: _obscure,
       onPressed: () => setState(() => _obscure = !_obscure),
     );
-    const gap = SizedBox(height: AppSpacing.l);
+    final gap = SizedBox(height: AppSpacing.l);
 
     return AuthPage(
       title: '나만의 음악 일기장을\n시작해요',
@@ -141,7 +141,7 @@ class _JoinScreenState extends State<JoinScreen> {
                       InputDecoration(hintText: '비밀번호', suffixIcon: visibility),
                 ),
                 PasswordRuleHints(controller: _password),
-                const SizedBox(height: AppSpacing.s),
+                SizedBox(height: AppSpacing.s),
                 TextFormField(
                   obscureText: _obscure,
                   textInputAction: TextInputAction.next,
@@ -165,13 +165,13 @@ class _JoinScreenState extends State<JoinScreen> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        SizedBox(height: AppSpacing.xl),
         Obx(() => AuthSubmitButton(
               label: '가입하기',
               loading: _controller.isLoading.value,
               onPressed: _submit,
             )),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         AuthSwitchLink(
           question: '이미 계정이 있나요?',
           action: '로그인',

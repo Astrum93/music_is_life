@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
@@ -57,14 +58,14 @@ class FollowButton extends StatelessWidget {
         style: TextButton.styleFrom(
           backgroundColor: background,
           foregroundColor: foreground,
-          minimumSize: const Size(0, 32),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          minimumSize: Size(0, 32.w),
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
           tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.borderS,
             side: side,
           ),
-          textStyle: context.textStyles.labelLarge?.copyWith(fontSize: 13),
+          textStyle: context.textStyles.labelLarge?.copyWith(fontSize: 13.sp),
         ),
         child: Text(friends.followLabelOf(uid)),
       );

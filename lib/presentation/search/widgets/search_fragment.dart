@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/utils/record_access.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +61,8 @@ class _SearchFragmentState extends State<SearchFragment> {
                 child: Column(
                   children: [
                     Padding(
-                      padding: EdgeInsets.fromLTRB(canPop ? 4 : 16, 12, 16, 0),
+                      padding:
+                          EdgeInsets.fromLTRB(canPop ? 4 : 16, 12.w, 16.w, 0),
                       child: Row(
                         children: [
                           if (canPop)
@@ -68,7 +70,7 @@ class _SearchFragmentState extends State<SearchFragment> {
                               tooltip: '뒤로 가기',
                               onPressed: () => Navigator.of(context).maybePop(),
                               icon: Icon(Icons.arrow_back_ios_new_rounded,
-                                  size: 20, color: c.textPrimary),
+                                  size: 20.w, color: c.textPrimary),
                             ),
                           Expanded(
                             child: TextField(
@@ -88,7 +90,7 @@ class _SearchFragmentState extends State<SearchFragment> {
                                               tooltip: '지우기',
                                               onPressed: _query.clear,
                                               icon: Icon(Icons.cancel_rounded,
-                                                  size: 20,
+                                                  size: 20.w,
                                                   color: c.textTertiary),
                                             ),
                                 ),
@@ -99,7 +101,7 @@ class _SearchFragmentState extends State<SearchFragment> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      padding: EdgeInsets.fromLTRB(16.w, 12.w, 16.w, 4.w),
                       child: Row(
                         children: [
                           PillSegmentedControl(
@@ -192,9 +194,9 @@ class _UserResults extends StatelessWidget {
     final me = Get.find<ContentsController>().uid;
     final now = DateTime.now();
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 24.w),
       itemCount: users.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.s),
+      separatorBuilder: (_, __) => SizedBox(height: AppSpacing.s),
       itemBuilder: (context, index) {
         final user = users[index];
         return UserResultCard(
@@ -243,16 +245,16 @@ class UserResultCard extends StatelessWidget {
         borderRadius: AppRadius.borderL,
         onTap: () => showMiniProfile(context, user),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
+          padding: EdgeInsets.all(AppSpacing.m),
           child: Column(
             children: [
               Row(
                 children: [
                   AlbumArt(
                       image: networkImageOrNull(user.avatarTrack?.imageUrl),
-                      size: 48,
-                      radius: 13),
-                  const SizedBox(width: AppSpacing.m),
+                      size: 48.w,
+                      radius: 13.w),
+                  SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,7 +273,7 @@ class UserResultCard extends StatelessWidget {
                               style: stories.isEmpty
                                   ? null
                                   : AppTypography.display(
-                                      size: 12,
+                                      size: 12.w,
                                       weight: FontWeight.w800,
                                       color: c.textPrimary),
                             ),
@@ -290,11 +292,11 @@ class UserResultCard extends StatelessWidget {
               ),
               // 레코드 공개 범위에 따라 스펙트럼을 가린다.
               if (canSeeRecordOf(user)) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: 10.w),
                 LifeSpectrum(
                   colors: stories.map(spectrumColorOf).toList(),
-                  height: 10,
-                  radius: 4,
+                  height: 10.w,
+                  radius: 4.w,
                   semanticLabel: '${user.userName}님의 인생 스펙트럼, 기록 $storyCount개',
                 ),
               ],
@@ -316,15 +318,15 @@ class _StoryResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = AppSpacing.s + 2;
-        final tile = (constraints.maxWidth - 32 - gap) / 2;
+        final gap = AppSpacing.s + 2.w;
+        final tile = (constraints.maxWidth - 32.w - gap) / 2;
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 24.w),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: gap,
             mainAxisSpacing: gap,
-            mainAxisExtent: tile + 80,
+            mainAxisExtent: tile + 80.w,
           ),
           itemCount: contents.length,
           itemBuilder: (context, index) {
@@ -375,15 +377,15 @@ class StoryResultTile extends StatelessWidget {
                 size: size,
                 radius: 0),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              padding: EdgeInsets.fromLTRB(12.w, 10.w, 12.w, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(content.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: t.titleMedium?.copyWith(fontSize: 14)),
-                  const SizedBox(height: 2),
+                      style: t.titleMedium?.copyWith(fontSize: 14.sp)),
+                  SizedBox(height: 2.w),
                   Text(
                     '${content.authorName} · ${formatCount(storyIndex)}번째',
                     maxLines: 1,
@@ -412,16 +414,16 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: context.colors.textTertiary),
-            const SizedBox(height: AppSpacing.s),
+            Icon(icon, size: 36.w, color: context.colors.textTertiary),
+            SizedBox(height: AppSpacing.s),
             Text(title,
                 textAlign: TextAlign.center,
                 style: context.textStyles.titleMedium),
-            const SizedBox(height: 2),
+            SizedBox(height: 2.w),
             Text(subtitle,
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall),

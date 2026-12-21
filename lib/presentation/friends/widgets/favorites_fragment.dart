@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -126,7 +127,7 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
         ScreenTopBar(
             title: isMine ? '친구 목록' : '${widget.userName ?? ''}님의 친구 목록'),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: EdgeInsets.fromLTRB(16.w, 4.w, 16.w, 0),
           child: Align(
             alignment: Alignment.centerLeft,
             child: PillSegmentedControl(
@@ -162,18 +163,19 @@ class _FavoritesFragmentState extends State<FavoritesFragment> {
                   ),
                 ])
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                  padding: EdgeInsets.fromLTRB(16.w, 14.w, 16.w, 32.w),
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.w),
                       decoration: BoxDecoration(
                           color: c.surface,
-                          borderRadius: BorderRadius.circular(22)),
+                          borderRadius: BorderRadius.circular(22.w)),
                       child: Column(
                         children: [
                           for (var i = 0; i < people.length; i++) ...[
-                            if (i > 0) Divider(height: 1, color: c.background),
+                            if (i > 0)
+                              Divider(height: 1.w, color: c.background),
                             FollowRow(
                                 profile: people[i],
                                 isMe: people[i].uid == friends.uid),
@@ -205,14 +207,14 @@ class FollowRow extends StatelessWidget {
     return InkWell(
       onTap: () => showMiniProfile(context, profile),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(vertical: 10.w),
         child: Row(
           children: [
             AlbumArt(
                 image: networkImageOrNull(profile.avatarTrack?.imageUrl),
-                size: 48,
-                radius: 13),
-            const SizedBox(width: AppSpacing.m),
+                size: 48.w,
+                radius: 13.w),
+            SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +236,7 @@ class FollowRow extends StatelessWidget {
               ),
             ),
             if (!isMe) ...[
-              const SizedBox(width: AppSpacing.s),
+              SizedBox(width: AppSpacing.s),
               FollowButton(uid: profile.uid),
             ],
           ],

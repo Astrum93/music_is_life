@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
@@ -48,8 +49,8 @@ class TierBadge extends StatelessWidget {
       Tier.chronicler => (c.accentText, c.onAccent),
     };
     return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
+      height: 20.w,
+      padding: EdgeInsets.symmetric(horizontal: 7.w),
       decoration: BoxDecoration(
         color: background,
         borderRadius: AppRadius.borderXs,

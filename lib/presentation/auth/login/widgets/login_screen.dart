@@ -81,7 +81,7 @@ class _LogInScreenState extends State<LogInScreen> {
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 decoration: const InputDecoration(hintText: 'name@example.com'),
               ),
-              const SizedBox(height: AppSpacing.l),
+              SizedBox(height: AppSpacing.l),
               const AuthFieldLabel('비밀번호'),
               TextFormField(
                 focusNode: _passwordFocus,
@@ -112,13 +112,13 @@ class _LogInScreenState extends State<LogInScreen> {
                     ?.copyWith(color: context.colors.textSecondary)),
           ),
         ),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         Obx(() => AuthSubmitButton(
               label: '로그인',
               loading: _controller.isLoading.value,
               onPressed: _submit,
             )),
-        const SizedBox(height: AppSpacing.m),
+        SizedBox(height: AppSpacing.m),
         AuthSwitchLink(
           question: '아직 계정이 없나요?',
           action: '시작하기',

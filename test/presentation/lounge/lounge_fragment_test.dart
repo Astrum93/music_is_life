@@ -296,7 +296,7 @@ void main() {
       '곡 d3': 'https://a/3.m4a',
       '곡 d2': 'https://a/2.m4a',
     };
-    const inPage = 779 - _tabBar - 12 - LoungePlayer.height;
+    final inPage = 779 - _tabBar - 12 - LoungePlayer.height;
 
     Future<void> go(WidgetTester tester, double dy) async {
       await tester.fling(

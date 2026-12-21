@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -120,20 +121,20 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                         onSubmit: _submit),
                     Expanded(
                       child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                        padding: EdgeInsets.fromLTRB(16.w, 4.w, 16.w, 32.w),
                         children: [
                           Obx(() => Text(
                                 '${formatCount(_contents.myContents.length + 1)}번째 이야기',
                                 style: AppTypography.display(
-                                    size: 13,
+                                    size: 13.w,
                                     weight: FontWeight.w700,
                                     color: c.accentText),
                               )),
-                          const SizedBox(height: AppSpacing.s),
+                          SizedBox(height: AppSpacing.s),
                           Obx(() => _TrackPicker(
                               track: _music.pickedTrack.value,
                               onPick: _pickTrack)),
-                          const SizedBox(height: AppSpacing.l),
+                          SizedBox(height: AppSpacing.l),
                           _Field(
                             child: TextField(
                               controller: _title,
@@ -146,7 +147,7 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                                       ?.copyWith(color: c.textTertiary)),
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.s + 2),
+                          SizedBox(height: AppSpacing.s + 2.w),
                           _Field(
                             child: TextField(
                               controller: _body,
@@ -161,7 +162,7 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.s + 2),
+                          SizedBox(height: AppSpacing.s + 2.w),
                           _Field(
                             child: TextField(
                               controller: _tags,
@@ -173,12 +174,12 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.m),
+                          SizedBox(height: AppSpacing.m),
                           Row(
                             children: [
                               Icon(Icons.info_outline_rounded,
-                                  size: 16, color: c.textTertiary),
-                              const SizedBox(width: 6),
+                                  size: 16.w, color: c.textTertiary),
+                              SizedBox(width: 6.w),
                               Expanded(
                                 child: Text(
                                   '사진 대신 고른 곡의 앨범이 이야기의 이미지가 돼요',
@@ -225,7 +226,7 @@ class _TopBar extends StatelessWidget {
     final c = context.colors;
     final posting = Get.find<ContentsController>().isPosting;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+      padding: EdgeInsets.fromLTRB(4.w, 4.w, 12.w, 4.w),
       child: Row(
         children: [
           IconButton(
@@ -235,18 +236,18 @@ class _TopBar extends StatelessWidget {
           ),
           Expanded(
               child: Text('새 이야기',
-                  style:
-                      context.textStyles.titleMedium?.copyWith(fontSize: 16))),
+                  style: context.textStyles.titleMedium
+                      ?.copyWith(fontSize: 16.sp))),
           Obx(() => FilledButton(
                 onPressed: posting.value ? null : onSubmit,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(72, 40),
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadius.borderS),
+                  minimumSize: Size(72.w, 40.w),
+                  shape:
+                      RoundedRectangleBorder(borderRadius: AppRadius.borderS),
                 ),
                 child: posting.value
                     ? SizedBox.square(
-                        dimension: 18,
+                        dimension: 18.w,
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: c.textTertiary),
                       )
@@ -278,17 +279,17 @@ class _TrackPicker extends StatelessWidget {
           onTap: onPick,
           borderRadius: AppRadius.borderXl,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+            padding: EdgeInsets.symmetric(vertical: 28.w, horizontal: 16.w),
             decoration: BoxDecoration(
               borderRadius: AppRadius.borderXl,
               border: Border.all(color: c.surfaceMuted, width: 2),
             ),
             child: Column(
               children: [
-                Icon(Icons.album_outlined, size: 36, color: c.textPrimary),
-                const SizedBox(height: AppSpacing.s),
+                Icon(Icons.album_outlined, size: 36.w, color: c.textPrimary),
+                SizedBox(height: AppSpacing.s),
                 Text('이 이야기에 어울리는 곡을 골라 주세요', style: t.titleMedium),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.w),
                 Text('곡의 앨범이 이야기 카드의 B면이 돼요', style: t.bodySmall),
               ],
             ),
@@ -297,31 +298,31 @@ class _TrackPicker extends StatelessWidget {
       );
     }
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.m),
+      padding: EdgeInsets.all(AppSpacing.m),
       decoration:
           BoxDecoration(color: c.surface, borderRadius: AppRadius.borderXl),
       child: Row(
         children: [
           AlbumArt(
             image: networkImageOrNull(picked.imageUrl),
-            size: 72,
+            size: 72.w,
             radius: AppRadius.m,
             semanticLabel: '${picked.name} 앨범 커버',
           ),
-          const SizedBox(width: AppSpacing.m),
+          SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('SIDE B · 추천곡',
                     style: AppTypography.display(
-                        size: 11,
+                        size: 11.w,
                         weight: FontWeight.w700,
                         color: c.textTertiary)),
                 Text(picked.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.titleMedium?.copyWith(fontSize: 16)),
+                    style: t.titleMedium?.copyWith(fontSize: 16.sp)),
                 Text(picked.artistsName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -345,8 +346,7 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppSpacing.l, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.l, vertical: 14.w),
       decoration: BoxDecoration(
           color: context.colors.surface, borderRadius: AppRadius.borderL),
       child: child,

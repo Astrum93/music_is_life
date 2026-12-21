@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/domain/models/taste.dart';
 import 'package:music_is_life/domain/models/user_profile.dart';
@@ -85,7 +86,7 @@ class TasteChip extends StatelessWidget {
     final chip = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       padding: EdgeInsets.symmetric(
-          horizontal: small ? 10 : 14, vertical: small ? 5 : 9),
+          horizontal: small ? 10.w : 14.w, vertical: small ? 5.w : 9.w),
       decoration: BoxDecoration(
         color: bg,
         border: Border.all(color: line),
@@ -95,8 +96,8 @@ class TasteChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: small ? 13 : 16, color: fg),
-            const SizedBox(width: AppSpacing.xs),
+            Icon(icon, size: small ? 13.w : 16.w, color: fg),
+            SizedBox(width: AppSpacing.xs),
           ],
           Text(
             label,
@@ -127,8 +128,9 @@ class TasteChip extends StatelessWidget {
 ///
 /// 앨범은 둥근 사각형, 아티스트는 동그라미로 모양을 나눠 한눈에 구분되게 한다.
 class ArtistAvatar extends StatelessWidget {
-  const ArtistAvatar(
-      {super.key, required this.name, this.imageUrl = '', this.size = 52});
+  ArtistAvatar(
+      {super.key, required this.name, this.imageUrl = '', double? size})
+      : size = size ?? 52.w;
 
   final String name;
   final String imageUrl;
@@ -166,13 +168,13 @@ class ArtistAvatar extends StatelessWidget {
 ///
 /// 오른쪽 끝 사람이 잘려 보이도록 [size]와 간격을 잡아 더 있다는 걸 알린다.
 class ArtistCarousel extends StatelessWidget {
-  const ArtistCarousel({
+  ArtistCarousel({
     super.key,
     required this.artists,
-    this.size = 52,
+    double? size,
     this.padding = EdgeInsets.zero,
     this.onImage = false,
-  });
+  }) : size = size ?? 52.w;
 
   final List<ProfileArtist> artists;
   final double size;
@@ -194,16 +196,16 @@ class ArtistCarousel extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: padding,
         itemCount: artists.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.m),
+        separatorBuilder: (_, __) => SizedBox(width: AppSpacing.m),
         itemBuilder: (context, i) {
           final artist = artists[i];
           return SizedBox(
-            width: size + 4,
+            width: size + 4.w,
             child: Column(
               children: [
                 ArtistAvatar(
                     name: artist.name, imageUrl: artist.imageUrl, size: size),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.w),
                 Text(
                   artist.name,
                   maxLines: 1,
@@ -252,9 +254,10 @@ class TasteSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (chips.isNotEmpty) Wrap(spacing: 6, runSpacing: 6, children: chips),
+        if (chips.isNotEmpty)
+          Wrap(spacing: 6.w, runSpacing: 6.w, children: chips),
         if (chips.isNotEmpty && artists.isNotEmpty)
-          const SizedBox(height: AppSpacing.l),
+          SizedBox(height: AppSpacing.l),
         if (artists.isNotEmpty) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -263,10 +266,10 @@ class TasteSummary extends StatelessWidget {
               Text('좋아하는 아티스트',
                   style: t.titleSmall
                       ?.copyWith(color: onImage ? c.onInverseSurface : null)),
-              const SizedBox(width: 6),
+              SizedBox(width: 6.w),
               Text('ARTISTS',
                   style: AppTypography.display(
-                      size: 11,
+                      size: 11.w,
                       weight: FontWeight.w700,
                       color:
                           onImage ? c.onInverseSurfaceMuted : c.textTertiary)),
@@ -277,8 +280,8 @@ class TasteSummary extends StatelessWidget {
                           onImage ? c.onInverseSurfaceMuted : c.textTertiary)),
             ],
           ),
-          const SizedBox(height: AppSpacing.m),
-          ArtistCarousel(artists: artists, size: 46, onImage: onImage),
+          SizedBox(height: AppSpacing.m),
+          ArtistCarousel(artists: artists, size: 46.w, onImage: onImage),
         ],
       ],
     );

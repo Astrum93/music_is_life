@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -40,8 +41,8 @@ class LoungePlayer extends StatelessWidget {
   /// 합쳐졌을 때 왼쪽에 도는 작은 레코드판
   final Widget? record;
 
-  static const height = 66.0;
-  static const mergedHeight = 42.0;
+  static double get height => 66.0.w;
+  static double get mergedHeight => 42.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +65,8 @@ class LoungePlayer extends StatelessWidget {
 
   Widget _row(BuildContext context, PreviewStatus status, bool playing,
       double progress) {
-    double mix(double a, double b) => ui.lerpDouble(a, b, merge)!;
+    // 펼친 크기 a에서 합친 크기 b로 (숫자는 폰 폭 비율을 적용한다)
+    double mix(double a, double b) => ui.lerpDouble(a.w, b.w, merge)!;
     final t = context.textStyles;
     final missing = active && status == PreviewStatus.missing;
     final button = mix(40, 32);
@@ -86,12 +88,12 @@ class LoungePlayer extends StatelessWidget {
         child: InkWell(
           onTap: active ? onOpen : onPlay,
           child: SizedBox(
-            height: mix(height, mergedHeight),
+            height: ui.lerpDouble(height, mergedHeight, merge)!,
             child: Stack(
               children: [
                 Positioned.fill(
                   left: mix(16, 58),
-                  right: mix(12, 16) + (missing ? 0 : button + 12),
+                  right: mix(12, 16) + (missing ? 0 : button + 12.w),
                   bottom: mix(12, 0),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -106,7 +108,7 @@ class LoungePlayer extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: t.titleSmall?.copyWith(
                                   color: Colors.white,
-                                  fontSize: 14,
+                                  fontSize: 14.sp,
                                   height: 1.25,
                                   fontWeight: FontWeight.w700),
                             ),
@@ -115,14 +117,14 @@ class LoungePlayer extends StatelessWidget {
                             Opacity(opacity: chip, child: _PreviewChip(active)),
                         ],
                       ),
-                      const SizedBox(height: 1),
+                      SizedBox(height: 1.w),
                       Text(
                         missing ? '미리 듣기가 없어요 · 눌러서 전곡 듣기' : artist,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.82),
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             height: 1.25),
                       ),
                     ],
@@ -130,7 +132,7 @@ class LoungePlayer extends StatelessWidget {
                 ),
                 if (merge > 0.5 && record != null)
                   Positioned(
-                    left: 16,
+                    left: 16.w,
                     top: 0,
                     bottom: 0,
                     child: Center(
@@ -142,10 +144,10 @@ class LoungePlayer extends StatelessWidget {
                   ),
                 if (bar > 0 && !missing)
                   Positioned(
-                    left: 16,
-                    right: 12 + button + 12,
-                    bottom: 8,
-                    height: 3,
+                    left: 16.w,
+                    right: 12.w + button + 12.w,
+                    bottom: 8.w,
+                    height: 3.w,
                     child: Opacity(
                       opacity: bar,
                       child: ClipRRect(
@@ -193,8 +195,8 @@ class _PreviewChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(left: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      margin: EdgeInsets.only(left: 6.w),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.w),
       decoration: BoxDecoration(
         color: active
             ? context.colors.accent.withValues(alpha: 0.35)
@@ -206,7 +208,7 @@ class _PreviewChip extends StatelessWidget {
         maxLines: 1,
         style: context.textStyles.labelSmall?.copyWith(
           color: active ? const Color(0xFFD9CEFF) : Colors.white,
-          fontSize: 10,
+          fontSize: 10.sp,
           height: 1.4,
           fontWeight: FontWeight.w600,
         ),
@@ -250,7 +252,7 @@ class _PlayButton extends StatelessWidget {
               child: Center(
                 child: loading
                     ? SizedBox.square(
-                        dimension: 16,
+                        dimension: 16.w,
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: color),
                       )
@@ -359,12 +361,12 @@ class LoungeTint extends StatelessWidget {
   /// 이 높이까지는 진하게 (앱바 + 합쳐진 플레이어 줄)
   final double solidHeight;
 
-  static const _fade = 110.0;
+  static double get _fade => 110.0.w;
 
   @override
   Widget build(BuildContext context) {
     final height = solidHeight + _fade;
-    final solid = (solidHeight - 12) / height;
+    final solid = (solidHeight - 12.w) / height;
     double at(double t) => solid + (1 - solid) * t;
     return IgnorePointer(
       child: Align(
@@ -398,7 +400,9 @@ class LoungeTint extends StatelessWidget {
                         scale: 1.4,
                         child: ImageFiltered(
                           imageFilter: ui.ImageFilter.blur(
-                              sigmaX: 36, sigmaY: 36, tileMode: TileMode.clamp),
+                              sigmaX: 36.w,
+                              sigmaY: 36.w,
+                              tileMode: TileMode.clamp),
                           child: Image(
                             image: cover!,
                             fit: BoxFit.cover,
@@ -430,5 +434,5 @@ class LoungeRecord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      RecordDisc(size: 32, cover: cover, title: title);
+      RecordDisc(size: 32.w, cover: cover, title: title);
 }

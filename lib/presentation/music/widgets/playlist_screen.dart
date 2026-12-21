@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -80,12 +81,12 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                       trailing: FilledButton.icon(
                         onPressed: () => _openSearch(context),
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 40),
-                          padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
-                          shape: const RoundedRectangleBorder(
+                          minimumSize: Size(0, 40.w),
+                          padding: EdgeInsets.fromLTRB(10.w, 0, 14.w, 0),
+                          shape: RoundedRectangleBorder(
                               borderRadius: AppRadius.borderS),
                         ),
-                        icon: const Icon(Icons.add_rounded, size: 18),
+                        icon: Icon(Icons.add_rounded, size: 18.w),
                         label: const Text('곡 담기'),
                       ),
                     ),
@@ -97,10 +98,11 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                           return Obx(() {
                             final entries = _music.playlist.toList();
                             return ListView(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                              padding:
+                                  EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 32.w),
                               children: [
                                 _LifeSongCard(track: lifeSong),
-                                const SizedBox(height: 20),
+                                SizedBox(height: 20.w),
                                 Text.rich(
                                   TextSpan(children: [
                                     const TextSpan(text: '담아 둔 곡 '),
@@ -111,12 +113,12 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                                   ]),
                                   style: t.titleLarge,
                                 ),
-                                const SizedBox(height: 4),
+                                SizedBox(height: 4.w),
                                 Row(
                                   children: [
                                     Icon(Icons.info_outline_rounded,
-                                        size: 14, color: c.textTertiary),
-                                    const SizedBox(width: 6),
+                                        size: 14.w, color: c.textTertiary),
+                                    SizedBox(width: 6.w),
                                     Expanded(
                                       child: Text(
                                         '길게 누르면 인생곡으로 정해요 · 왼쪽으로 밀면 지워요',
@@ -127,7 +129,7 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
+                                SizedBox(height: 10.w),
                                 if (entries.isEmpty)
                                   EmptyNotice(
                                     icon: Icons.library_music_outlined,
@@ -141,8 +143,8 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                                 else
                                   for (final entry in entries)
                                     Padding(
-                                      padding: const EdgeInsets.only(
-                                          bottom: AppSpacing.s),
+                                      padding:
+                                          EdgeInsets.only(bottom: AppSpacing.s),
                                       child: _CollectionRow(
                                         entry: entry,
                                         isLifeSong:
@@ -182,21 +184,21 @@ class _LifeSongCard extends StatelessWidget {
     final song = track;
     final cover = networkImageOrNull(song?.imageUrl);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
           color: c.inverseSurface, borderRadius: AppRadius.borderXl),
       child: Row(
         children: [
-          AlbumArt(image: cover, size: 76, radius: AppRadius.l - 2),
-          const SizedBox(width: 14),
+          AlbumArt(image: cover, size: 76.w, radius: AppRadius.l - 2.w),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('LIFE SONG · 나의 인생곡',
                     style: AppTypography.display(
-                        size: 12, weight: FontWeight.w700, color: c.gold)),
-                const SizedBox(height: 2),
+                        size: 12.w, weight: FontWeight.w700, color: c.gold)),
+                SizedBox(height: 2.w),
                 Text(song?.name ?? '아직 정하지 않았어요',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -217,7 +219,7 @@ class _LifeSongCard extends StatelessWidget {
               style: IconButton.styleFrom(
                 backgroundColor: c.onInverseSurface,
                 foregroundColor: c.inverseSurface,
-                fixedSize: const Size(48, 48),
+                fixedSize: Size(48.w, 48.w),
               ),
               icon: const Icon(Icons.play_arrow_rounded),
             ),
@@ -252,7 +254,7 @@ class _CollectionRow extends StatelessWidget {
       onDismissed: (_) => onRemove(),
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
+        padding: EdgeInsets.only(right: 24.w),
         decoration:
             BoxDecoration(color: c.danger, borderRadius: AppRadius.borderL),
         child: Text('지우기',
@@ -272,9 +274,9 @@ class _CollectionRow extends StatelessWidget {
           style: IconButton.styleFrom(
             backgroundColor: c.background,
             foregroundColor: c.textPrimary,
-            fixedSize: const Size(44, 44),
+            fixedSize: Size(44.w, 44.w),
           ),
-          icon: const Icon(Icons.play_arrow_rounded, size: 20),
+          icon: Icon(Icons.play_arrow_rounded, size: 20.w),
         ),
       ),
     );
@@ -294,48 +296,49 @@ class _LifeSongDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        padding: EdgeInsets.fromLTRB(20.w, 24.w, 20.w, 20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             AlbumArt(
               image: networkImageOrNull(track.imageUrl),
-              size: 96,
+              size: 96.w,
               radius: AppRadius.l,
               semanticLabel: '${track.name} 앨범 커버',
             ),
-            const SizedBox(height: 14),
-            Text('인생곡으로 정할까요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSpacing.s),
+            SizedBox(height: 14.w),
+            Text('인생곡으로 정할까요?',
+                style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+            SizedBox(height: AppSpacing.s),
             Text(
               '‘${track.name}’ · ${track.artistsName}\n고른 곡의 앨범이 인생곡 사진이 돼요',
               textAlign: TextAlign.center,
-              style:
-                  t.bodyMedium?.copyWith(fontSize: 14, color: c.textSecondary),
+              style: t.bodyMedium
+                  ?.copyWith(fontSize: 14.sp, color: c.textSecondary),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.w),
             Row(
               children: [
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.background,
                       foregroundColor: c.textPrimary,
                     ),
                     child: const Text('취소'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s),
+                SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50)),
+                        minimumSize: Size.fromHeight(50.w)),
                     child: const Text('정하기'),
                   ),
                 ),

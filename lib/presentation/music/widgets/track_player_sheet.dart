@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 import 'dart:ui';
 
@@ -81,12 +82,12 @@ class ListenButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: background,
         foregroundColor: foreground,
-        minimumSize: const Size(0, 44),
+        minimumSize: Size(0, 44.w),
         shape: const StadiumBorder(),
       ),
       icon: Icon(
         listening ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
-        size: 20,
+        size: 20.w,
         color: listening ? context.colors.accent : null,
       ),
       label: Text(listening ? '듣는 중' : '들어보기'),
@@ -135,7 +136,7 @@ class NowPlayingSheet extends StatelessWidget {
       final status = music.previewStatus.value;
       final state = music.previewState.value;
       return Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           AppSpacing.l,
           AppSpacing.m,
           AppSpacing.l,
@@ -147,15 +148,15 @@ class NowPlayingSheet extends StatelessWidget {
           children: [
             Center(
               child: Container(
-                width: 40,
-                height: 4,
+                width: 40.w,
+                height: 4.w,
                 decoration: BoxDecoration(
                   color: c.surfaceMuted,
                   borderRadius: AppRadius.borderFull,
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             Row(
               children: [
                 _PlayableArt(
@@ -164,7 +165,7 @@ class NowPlayingSheet extends StatelessWidget {
                   playing: state?.playing ?? false,
                   onToggle: music.togglePreview,
                 ),
-                const SizedBox(width: AppSpacing.m),
+                SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,10 +176,11 @@ class NowPlayingSheet extends StatelessWidget {
                             child: Text(track.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: t.titleMedium?.copyWith(fontSize: 16)),
+                                style:
+                                    t.titleMedium?.copyWith(fontSize: 16.sp)),
                           ),
                           if (status != PreviewStatus.missing) ...[
-                            const SizedBox(width: AppSpacing.s),
+                            SizedBox(width: AppSpacing.s),
                             const _PreviewChip(),
                           ],
                         ],
@@ -187,7 +189,7 @@ class NowPlayingSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: t.bodySmall),
-                      const SizedBox(height: AppSpacing.s),
+                      SizedBox(height: AppSpacing.s),
                       switch (status) {
                         PreviewStatus.missing => Text('미리 듣기가 없는 곡이에요',
                             style:
@@ -199,21 +201,21 @@ class NowPlayingSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.l),
+            SizedBox(height: AppSpacing.l),
             OutlinedButton.icon(
               onPressed: () => _openYoutube(context, track),
               icon: const Icon(Icons.play_circle_fill_rounded,
                   color: Color(0xFFFF0033)),
               label: const Text('YouTube Music에서 전곡 듣기'),
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: Size.fromHeight(48.w),
                 foregroundColor: c.textPrimary,
                 side: BorderSide(color: c.border),
                 shape: const StadiumBorder(),
               ),
             ),
             if (status == PreviewStatus.ready) ...[
-              const SizedBox(height: AppSpacing.s),
+              SizedBox(height: AppSpacing.s),
               Text('미리 듣기 제공: Apple Music',
                   textAlign: TextAlign.center,
                   style: t.labelSmall?.copyWith(color: c.textTertiary)),
@@ -234,7 +236,7 @@ class MiniPlayer extends StatelessWidget {
   final VoidCallback onOpen;
 
   /// 진행 막대를 카드 양쪽 가장자리에서 띄우는 거리 (안쪽 여백 12 + 앨범 40 + 간격)
-  static const _barInset = 12 + 40 + AppSpacing.m;
+  static double get _barInset => 12.w + 40.w + AppSpacing.m;
 
   /// 어두운 바탕 위 칩 글자색 (강조색을 밝게)
   static const _chipText = Color(0xFFC9BAFF);
@@ -266,15 +268,15 @@ class MiniPlayer extends StatelessWidget {
         child: InkWell(
           onTap: onOpen,
           child: SizedBox(
-            height: 66,
+            height: 66.w,
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w),
                   child: Row(
                     children: [
-                      AlbumArt(image: track.cover, size: 40, radius: 8),
-                      const SizedBox(width: AppSpacing.m),
+                      AlbumArt(image: track.cover, size: 40.w, radius: 8.w),
+                      SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -291,10 +293,10 @@ class MiniPlayer extends StatelessWidget {
                                           fontWeight: FontWeight.w700)),
                                 ),
                                 if (status != PreviewStatus.missing) ...[
-                                  const SizedBox(width: 6),
+                                  SizedBox(width: 6.w),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 1),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w, vertical: 1.w),
                                     decoration: BoxDecoration(
                                       color: c.accent.withValues(alpha: 0.25),
                                       borderRadius: AppRadius.borderFull,
@@ -302,7 +304,7 @@ class MiniPlayer extends StatelessWidget {
                                     child: Text('미리 듣기',
                                         style: t.labelSmall?.copyWith(
                                             color: _chipText,
-                                            fontSize: 10,
+                                            fontSize: 10.sp,
                                             fontWeight: FontWeight.w600)),
                                   ),
                                 ],
@@ -318,14 +320,14 @@ class MiniPlayer extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.m),
+                      SizedBox(width: AppSpacing.m),
                       switch (status) {
-                        PreviewStatus.loading => const SizedBox(
-                            width: 40,
+                        PreviewStatus.loading => SizedBox(
+                            width: 40.w,
                             child: Center(
                               child: SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
+                                dimension: 18.w,
+                                child: const CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               ),
                             ),
@@ -338,8 +340,8 @@ class MiniPlayer extends StatelessWidget {
                                   Colors.white.withValues(alpha: 0.14),
                               // 앨범(40)과 같은 크기로, 양쪽 가장자리에서 같은 거리(12)에 둔다.
                               // 기본 터치 영역(48)을 쓰면 버튼이 안쪽으로 밀려 보인다.
-                              fixedSize: const Size(40, 40),
-                              minimumSize: const Size(40, 40),
+                              fixedSize: Size(40.w, 40.w),
+                              minimumSize: Size(40.w, 40.w),
                               padding: EdgeInsets.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
@@ -348,7 +350,7 @@ class MiniPlayer extends StatelessWidget {
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded,
                                 color: c.onInverseSurface,
-                                size: 24),
+                                size: 24.w),
                           ),
                         PreviewStatus.missing => const SizedBox.shrink(),
                       },
@@ -361,8 +363,8 @@ class MiniPlayer extends StatelessWidget {
                 Positioned(
                   left: _barInset,
                   right: _barInset,
-                  bottom: 6,
-                  height: 3,
+                  bottom: 6.w,
+                  height: 3.w,
                   child: ClipRRect(
                     borderRadius: AppRadius.borderFull,
                     child: LinearProgressIndicator(
@@ -418,11 +420,11 @@ class NowPlayingOverlay extends StatelessWidget {
   /// 플레이어를 스스로 그리는 화면. 라운지가 떠 있는 동안 자기 화면을 알린다.
   static final inlineRoute = ValueNotifier<Route<Object?>?>(null);
 
-  static const _height = 66.0;
-  static const _gap = 8.0;
+  static double get _height => 66.0.w;
+  static double get _gap => 8.0.w;
 
   /// 하단 탭 화면에서 미니 플레이어가 덮는 높이 (탭 바 위 간격 포함)
-  static const tabReservedHeight = _height + _gap;
+  static double get tabReservedHeight => _height + _gap;
 
   @override
   Widget build(BuildContext context) {
@@ -563,7 +565,7 @@ class _PlayableArt extends StatelessWidget {
   final bool playing;
   final VoidCallback onToggle;
 
-  static const _size = 72.0;
+  static double get _size => 72.0.w;
 
   @override
   Widget build(BuildContext context) {
@@ -581,16 +583,16 @@ class _PlayableArt extends StatelessWidget {
             art,
             ClipOval(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                filter: ImageFilter.blur(sigmaX: 6.w, sigmaY: 6.w),
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 32.w,
+                  height: 32.w,
                   color: Colors.black.withValues(alpha: 0.35),
                   alignment: Alignment.center,
                   child: loading
-                      ? const SizedBox.square(
-                          dimension: 14,
-                          child: CircularProgressIndicator(
+                      ? SizedBox.square(
+                          dimension: 14.w,
+                          child: const CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
                       : Icon(
@@ -598,7 +600,7 @@ class _PlayableArt extends StatelessWidget {
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: 20.w,
                         ),
                 ),
               ),
@@ -618,14 +620,16 @@ class _PreviewChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.w),
       decoration: BoxDecoration(
         color: c.accentMuted,
         borderRadius: AppRadius.borderFull,
       ),
       child: Text('미리 듣기',
           style: context.textStyles.labelSmall?.copyWith(
-              color: c.accentText, fontSize: 11, fontWeight: FontWeight.w600)),
+              color: c.accentText,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -656,7 +660,7 @@ class _PreviewProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 10,
+          height: 10.w,
           child: LayoutBuilder(
             builder: (context, box) {
               final x = box.maxWidth * progress;
@@ -665,7 +669,7 @@ class _PreviewProgress extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 children: [
                   Container(
-                    height: 3,
+                    height: 3.w,
                     decoration: BoxDecoration(
                       color: c.surfaceMuted,
                       borderRadius: AppRadius.borderFull,
@@ -673,17 +677,17 @@ class _PreviewProgress extends StatelessWidget {
                   ),
                   Container(
                     width: x,
-                    height: 3,
+                    height: 3.w,
                     decoration: BoxDecoration(
                       color: c.textPrimary,
                       borderRadius: AppRadius.borderFull,
                     ),
                   ),
                   Positioned(
-                    left: x - 5,
+                    left: x - 5.w,
                     child: Container(
-                      width: 10,
-                      height: 10,
+                      width: 10.w,
+                      height: 10.w,
                       decoration: BoxDecoration(
                         color: c.textPrimary,
                         shape: BoxShape.circle,
@@ -695,7 +699,7 @@ class _PreviewProgress extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: AppSpacing.xs),
         Row(
           children: [
             Text(_time(position), style: small),

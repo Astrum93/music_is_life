@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -11,7 +12,7 @@ import 'package:music_is_life/presentation/core/widgets/read_more.dart';
 /// 앞면은 같은 앨범 아트를 흐리게 깔고 그 위에 글을 올린다. 사진 없이 글만 있어도
 /// 곡의 색이 묻어나게 하기 위해서다. 뒷면은 선명한 앨범 아트가 카드를 채운다.
 class StoryFlipCard extends StatefulWidget {
-  const StoryFlipCard({
+  StoryFlipCard({
     super.key,
     required this.title,
     required this.body,
@@ -21,8 +22,8 @@ class StoryFlipCard extends StatefulWidget {
     this.onPlay,
     this.onFlipChanged,
     this.onReadMore,
-    this.height = 306,
-  });
+    double? height,
+  }) : height = height ?? 306.w;
 
   final String title;
   final String body;
@@ -128,7 +129,7 @@ class _Front extends StatelessWidget {
           Transform.scale(
             scale: 1.3,
             child: ImageFiltered(
-              imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              imageFilter: ui.ImageFilter.blur(sigmaX: 28.w, sigmaY: 28.w),
               child: Image(
                 image: card.albumImage,
                 fit: BoxFit.cover,
@@ -139,7 +140,7 @@ class _Front extends StatelessWidget {
           ),
           const ColoredBox(color: Color(0x5C000000)),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            padding: EdgeInsets.fromLTRB(20.w, 18.w, 20.w, 18.w),
             child: LayoutBuilder(builder: (context, constraints) {
               final bodyStyle = t.bodyMedium?.copyWith(
                 color: Colors.white.withValues(alpha: 0.88),
@@ -164,21 +165,21 @@ class _Front extends StatelessWidget {
                       Text(
                         '추천곡',
                         style: t.labelLarge
-                            ?.copyWith(fontSize: 13, color: Colors.white),
+                            ?.copyWith(fontSize: 13.sp, color: Colors.white),
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.autorenew_rounded,
-                          size: 16, color: Colors.white),
+                      SizedBox(width: 6.w),
+                      Icon(Icons.autorenew_rounded,
+                          size: 16.w, color: Colors.white),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.w),
                   Text(
                     card.title,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: t.headlineSmall?.copyWith(color: Colors.white),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10.w),
                   Text(
                     card.body,
                     maxLines: _bodyMaxLines,
@@ -222,20 +223,22 @@ class _Back extends StatelessWidget {
             semanticLabel: '${card.trackName} 앨범 커버',
             errorBuilder: (_, __, ___) => const AlbumArtPlaceholder(),
           ),
-          const Positioned(
-              top: 14, left: 14, child: _SideLabel('SIDE B · 추천곡', dark: true)),
           Positioned(
-            left: 10,
-            right: 10,
-            bottom: 10,
+              top: 14.w,
+              left: 14.w,
+              child: const _SideLabel('SIDE B · 추천곡', dark: true)),
+          Positioned(
+            left: 10.w,
+            right: 10.w,
+            bottom: 10.w,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.w),
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                filter: ui.ImageFilter.blur(sigmaX: 16.w, sigmaY: 16.w),
                 child: Container(
-                  height: 62,
+                  height: 62.w,
                   color: const Color(0x9E111111),
-                  padding: const EdgeInsets.fromLTRB(14, 0, 9, 0),
+                  padding: EdgeInsets.fromLTRB(14.w, 0, 9.w, 0),
                   child: Row(
                     children: [
                       Expanded(
@@ -248,7 +251,7 @@ class _Back extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: t.titleMedium?.copyWith(
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                               ),
@@ -274,9 +277,9 @@ class _Back extends StatelessWidget {
                             child: Semantics(
                               button: true,
                               label: '${card.trackName} 재생',
-                              child: const SizedBox.square(
-                                dimension: 44,
-                                child: Icon(Icons.play_arrow_rounded,
+                              child: SizedBox.square(
+                                dimension: 44.w,
+                                child: const Icon(Icons.play_arrow_rounded,
                                     color: Color(0xFF111111)),
                               ),
                             ),
@@ -305,8 +308,8 @@ class _SideLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     // Container에 alignment를 주면 부모 폭만큼 늘어나므로, 글자 폭에 맞추도록 widthFactor를 쓴다.
     return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 26.w,
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
       decoration: BoxDecoration(
         color: dark ? const Color(0x73000000) : const Color(0x33FFFFFF),
         borderRadius: AppRadius.borderFull,
@@ -316,7 +319,7 @@ class _SideLabel extends StatelessWidget {
         child: Text(
           text,
           style: AppTypography.display(
-              size: 12, weight: FontWeight.w700, color: Colors.white),
+              size: 12.w, weight: FontWeight.w700, color: Colors.white),
         ),
       ),
     );

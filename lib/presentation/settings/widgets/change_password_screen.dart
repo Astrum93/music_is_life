@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -127,11 +128,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           return Scaffold(
             body: SafeArea(
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(bottom: AppSpacing.xxl),
                 children: [
                   const ScreenTopBar(title: '비밀번호 변경'),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    padding: EdgeInsets.fromLTRB(20.w, 12.w, 20.w, 0),
                     child: Form(
                       key: _formKey,
                       autovalidateMode: _autovalidate,
@@ -140,12 +141,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         children: [
                           Text('새 비밀번호로\n바꿀게요',
                               style: t.headlineMedium
-                                  ?.copyWith(fontSize: 26, height: 1.32)),
-                          const SizedBox(height: AppSpacing.s),
+                                  ?.copyWith(fontSize: 26.sp, height: 1.32)),
+                          SizedBox(height: AppSpacing.s),
                           Text('지금 이 기기는 로그인이 그대로 유지돼요',
                               style: t.bodyMedium
                                   ?.copyWith(color: c.textSecondary)),
-                          const SizedBox(height: AppSpacing.xl),
+                          SizedBox(height: AppSpacing.xl),
                           _passwordField(
                             label: '현재 비밀번호',
                             hint: '지금 쓰는 비밀번호',
@@ -157,7 +158,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             onSubmitted: (_) => _nextFocus.requestFocus(),
                             autofill: const [AutofillHints.password],
                           ),
-                          const SizedBox(height: AppSpacing.l),
+                          SizedBox(height: AppSpacing.l),
                           _passwordField(
                             label: '새 비밀번호',
                             hint: '새로 쓸 비밀번호',
@@ -170,7 +171,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             onSubmitted: (_) => _confirmFocus.requestFocus(),
                           ),
                           PasswordRuleHints(controller: _next),
-                          const SizedBox(height: AppSpacing.l),
+                          SizedBox(height: AppSpacing.l),
                           _passwordField(
                             label: '새 비밀번호 확인',
                             hint: '한 번 더 입력',
@@ -195,7 +196,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                       ?.copyWith(color: c.textSecondary)),
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.m),
+                          SizedBox(height: AppSpacing.m),
                           AuthSubmitButton(
                             label: '비밀번호 바꾸기',
                             loading: _loading,

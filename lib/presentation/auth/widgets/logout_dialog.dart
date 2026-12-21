@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music_is_life/routing/app_routes.dart';
@@ -28,51 +29,51 @@ class LogoutDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        padding: EdgeInsets.fromLTRB(20.w, 24.w, 20.w, 20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 52.w,
+              height: 52.w,
               decoration: BoxDecoration(
                 color: c.danger.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.logout_rounded, color: c.danger),
             ),
-            const SizedBox(height: 14),
-            Text('로그아웃할까요?', style: t.headlineSmall?.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSpacing.s),
+            SizedBox(height: 14.w),
+            Text('로그아웃할까요?', style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+            SizedBox(height: AppSpacing.s),
             Text(
               '다시 로그인하면 기록한 이야기와\n스펙트럼은 그대로 있어요',
               textAlign: TextAlign.center,
-              style:
-                  t.bodyMedium?.copyWith(fontSize: 14, color: c.textSecondary),
+              style: t.bodyMedium
+                  ?.copyWith(fontSize: 14.sp, color: c.textSecondary),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.w),
             Row(
               children: [
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.background,
                       foregroundColor: c.textPrimary,
                     ),
                     child: const Text('취소'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s),
+                SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: Size.fromHeight(50.w),
                       backgroundColor: c.danger,
                       foregroundColor: Colors.white,
                     ),

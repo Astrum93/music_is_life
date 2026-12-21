@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:music_is_life/presentation/friends/widgets/follow_button.dart';
 import 'package:flutter/services.dart';
@@ -61,7 +62,7 @@ class _MyScreenState extends State<MyScreen> {
     final box = _recordKey.currentContext?.findRenderObject() as RenderBox?;
     // 검정 영역 아래 끝이 앱바(상태 표시줄 + 56) 밑으로 올라가면 밝은 앱바로 바꾼다.
     final dark =
-        (box?.size.height ?? 0) - MediaQuery.paddingOf(context).top - 56;
+        (box?.size.height ?? 0) - MediaQuery.paddingOf(context).top - 56.w;
     final over = n.metrics.pixels < dark;
     if (over != _overHero) setState(() => _overHero = over);
     return false;
@@ -225,14 +226,14 @@ class _MyScreenState extends State<MyScreen> {
                 ),
                 if (mine.isEmpty)
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                     sliver: SliverToBoxAdapter(
                         child: _EmptyTimeline(isMine: isMine)),
                   )
                 else ...[
                   // 한 달 달력: 기록한 날은 앨범 커버, 좌우로 밀거나 년·월을 눌러 달을 고른다.
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                     sliver: SliverToBoxAdapter(
                       child: TimelineCalendar(
                         stories: mine,
@@ -243,10 +244,10 @@ class _MyScreenState extends State<MyScreen> {
                       ),
                     ),
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                  SliverToBoxAdapter(child: SizedBox(height: 32.w)),
                 ],
               ] else
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                SliverToBoxAdapter(child: SizedBox(height: 32.w)),
               SliverToBoxAdapter(
                   child: SizedBox(height: MiniPlayerInset.of(context))),
             ],
@@ -286,15 +287,15 @@ class _Header extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      padding:
-          EdgeInsets.fromLTRB(4, MediaQuery.paddingOf(context).top + 4, 4, 4),
+      padding: EdgeInsets.fromLTRB(
+          4.w, MediaQuery.paddingOf(context).top + 4.w, 4.w, 4.w),
       decoration: BoxDecoration(
         color: overHero ? Colors.transparent : c.background,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: overHero ? 0 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 12.w,
+            offset: Offset(0, 4.w),
           ),
         ],
       ),
@@ -304,8 +305,8 @@ class _Header extends StatelessWidget {
             IconButton(
               tooltip: '뒤로 가기',
               onPressed: () => Navigator.of(context).maybePop(),
-              icon:
-                  Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: icon),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 20.w, color: icon),
             ),
           const Spacer(),
           if (onSettings != null)
@@ -315,7 +316,7 @@ class _Header extends StatelessWidget {
               icon: Icon(Icons.settings_outlined, color: icon),
             )
           else
-            const SizedBox(height: 48),
+            SizedBox(height: 48.w),
         ],
       ),
     );
@@ -360,25 +361,25 @@ class _Actions extends StatelessWidget {
                 VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  indent: 20,
-                  endIndent: 20,
+                  indent: 20.w,
+                  endIndent: 20.w,
                   color: w.withValues(alpha: 0.1),
                 ),
               Expanded(
                 child: InkWell(
                   onTap: shortcuts[i].$3,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: EdgeInsets.symmetric(vertical: 14.w),
                     child: Column(
                       children: [
-                        Icon(shortcuts[i].$2, size: 22, color: w),
-                        const SizedBox(height: 6),
+                        Icon(shortcuts[i].$2, size: 22.w, color: w),
+                        SizedBox(height: 6.w),
                         Text(
                           shortcuts[i].$1,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.textStyles.labelMedium
-                              ?.copyWith(fontSize: 12.5, color: w),
+                              ?.copyWith(fontSize: 12.5.sp, color: w),
                         ),
                       ],
                     ),
@@ -402,7 +403,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+      padding: EdgeInsets.fromLTRB(16.w, 28.w, 16.w, 12.w),
       sliver: SliverToBoxAdapter(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -425,7 +426,7 @@ class _EmptyTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: AppRadius.borderL,
@@ -433,10 +434,10 @@ class _EmptyTimeline extends StatelessWidget {
       child: Column(
         children: [
           Icon(Icons.edit_note_rounded,
-              size: 32, color: context.colors.textTertiary),
-          const SizedBox(height: AppSpacing.s),
+              size: 32.w, color: context.colors.textTertiary),
+          SizedBox(height: AppSpacing.s),
           Text('아직 남긴 이야기가 없어요', style: context.textStyles.titleMedium),
-          const SizedBox(height: 2),
+          SizedBox(height: 2.w),
           if (isMine)
             Text('첫 이야기가 레코드의 첫 트랙이 돼요', style: context.textStyles.bodySmall),
         ],

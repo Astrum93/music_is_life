@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -141,32 +142,32 @@ class _ContactSheetState extends State<ContactSheet> {
     return Container(
       decoration: BoxDecoration(
         color: c.background,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.w)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          padding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 16.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
                 child: Container(
-                  width: 36,
-                  height: 4,
+                  width: 36.w,
+                  height: 4.w,
                   decoration: BoxDecoration(
                       color: c.surfaceMuted,
                       borderRadius: AppRadius.borderFull),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.w),
               Text('무엇이든 편하게 물어보세요',
-                  style: t.headlineSmall?.copyWith(fontSize: 20)),
-              const SizedBox(height: 4),
+                  style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+              SizedBox(height: 4.w),
               Text('오류, 기능 제안, 계정 문제 모두 괜찮아요',
                   style: t.bodySmall?.copyWith(color: c.textSecondary)),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.w),
               _ContactOption(
                 badgeColor: const Color(0xFFFEE500),
                 icon: Icons.chat_bubble_rounded,
@@ -175,7 +176,7 @@ class _ContactSheetState extends State<ContactSheet> {
                 caption: 'Music is Life 채널과 1:1 대화',
                 onTap: _openKakao,
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.w),
               _ContactOption(
                 badgeColor: c.textPrimary,
                 icon: Icons.mail_outline_rounded,
@@ -184,9 +185,9 @@ class _ContactSheetState extends State<ContactSheet> {
                 caption: legalContactEmail,
                 onTap: _openMail,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.w),
               Container(
-                padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                padding: EdgeInsets.fromLTRB(14.w, 12.w, 6.w, 12.w),
                 decoration: BoxDecoration(
                   border: Border.all(color: c.border),
                   borderRadius: AppRadius.borderL,
@@ -199,17 +200,17 @@ class _ContactSheetState extends State<ContactSheet> {
                         children: [
                           Text('앱 정보',
                               style: t.labelLarge?.copyWith(
-                                  fontSize: 13, color: c.textSecondary)),
-                          const SizedBox(height: 2),
+                                  fontSize: 13.sp, color: c.textSecondary)),
+                          SizedBox(height: 2.w),
                           FutureBuilder<String>(
                             future: _appInfo,
                             builder: (context, snap) => Text(snap.data ?? '',
-                                style: t.bodyMedium?.copyWith(fontSize: 14)),
+                                style: t.bodyMedium?.copyWith(fontSize: 14.sp)),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2.w),
                           Text('문의할 때 함께 보내 주시면 더 빨리 도와드릴 수 있어요',
                               style: t.bodySmall?.copyWith(
-                                  color: c.textTertiary, fontSize: 12)),
+                                  color: c.textTertiary, fontSize: 12.sp)),
                         ],
                       ),
                     ),
@@ -217,7 +218,7 @@ class _ContactSheetState extends State<ContactSheet> {
                       tooltip: '앱 정보 복사',
                       onPressed: _copyAppInfo,
                       icon: Icon(Icons.copy_rounded,
-                          size: 20, color: c.textSecondary),
+                          size: 20.w, color: c.textSecondary),
                     ),
                   ],
                 ),
@@ -258,23 +259,24 @@ class _ContactOption extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.borderL,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+          padding: EdgeInsets.fromLTRB(14.w, 14.w, 12.w, 14.w),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 44.w,
+                height: 44.w,
                 decoration: BoxDecoration(
                     color: badgeColor, borderRadius: AppRadius.borderM),
-                child: Icon(icon, color: iconColor, size: 24),
+                child: Icon(icon, color: iconColor, size: 24.w),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: t.titleMedium?.copyWith(fontSize: 16)),
-                    const SizedBox(height: 2),
+                    Text(title,
+                        style: t.titleMedium?.copyWith(fontSize: 16.sp)),
+                    SizedBox(height: 2.w),
                     Text(caption,
                         style: t.bodySmall?.copyWith(color: c.textSecondary)),
                   ],

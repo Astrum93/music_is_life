@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -111,8 +112,8 @@ class _LoungeFragmentState extends State<LoungeFragment> {
                     ),
                   ),
                   Positioned(
-                    left: 16,
-                    right: 16,
+                    left: 16.w,
+                    right: 16.w,
                     top: MediaQuery.paddingOf(context).top,
                     height: _headerHeight,
                     child: MediaQuery.withClampedTextScaling(
@@ -149,7 +150,7 @@ class _LoungeFragmentState extends State<LoungeFragment> {
 }
 
 /// 앱바 높이 (상태 표시줄 제외)
-const _headerHeight = 64.0;
+double get _headerHeight => 64.0.w;
 
 enum _LoungeTab { all, following, followers }
 
@@ -249,11 +250,11 @@ class _LoungeFeedState extends State<_LoungeFeed> {
         // 첫 묶음이 오기 전에는 "이야기가 없어요"를 띄우지 않는다. (잠깐 보였다 사라지는 깜빡임 방지)
         final message = feed.loaded.value
             ? _empty
-            : const Center(
+            : Center(
                 child: SizedBox.square(
-                  dimension: 24,
+                  dimension: 24.w,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2.4, color: Colors.white),
+                      strokeWidth: 2.4.w, color: Colors.white),
                 ),
               );
         // 이야기가 없는 탭에서도 듣던 곡의 플레이어는 앱바에 남는다.
@@ -324,7 +325,7 @@ class _LoungeFeedState extends State<_LoungeFeed> {
               ),
             // 앱바에 번지는 앨범 색에 가리지 않게 맨 위에 그린다.
             Positioned(
-              right: 5,
+              right: 5.w,
               // 전체·팔로잉·팔로워 버튼 살짝 아래부터 하단 탭 바로 위까지를 눈금 자리로 쓴다.
               // (앱바에 합쳐진 플레이어의 버튼은 오른쪽 16 안쪽이라 겹치지 않는다)
               top: headerBottom,
@@ -434,7 +435,7 @@ class _MergingPlayer extends StatelessWidget {
               left: left,
               right: right,
               top: up == null || up <= 0
-                  ? headerBottom - 4
+                  ? headerBottom - 4.w
                   : max(rest - up, headerBottom - 4 * merge),
               child: IgnorePointer(
                 ignoring: opacity < 0.5,
@@ -481,8 +482,8 @@ class _PositionTicks extends StatelessWidget {
   /// 한 번에 보여 주는 눈금 수. 지금 이야기가 맨 아래 칸을 넘어가면 창을 한 칸씩 내린다.
   static const _window = 16;
   static const _fillFrom = 8;
-  static const _gap = 4.0;
-  static const _maxUnit = 28.0;
+  static double get _gap => 4.0.w;
+  static double get _maxUnit => 28.0.w;
   static const _duration = Duration(milliseconds: 250);
 
   @override
@@ -521,11 +522,11 @@ class _PositionTicks extends StatelessWidget {
                       child: AnimatedContainer(
                         duration: _duration,
                         curve: Curves.easeOutCubic,
-                        width: i == current ? 5 : 4,
+                        width: i == current ? 5.w : 4.w,
                         decoration: BoxDecoration(
                           color: spectrumColorOf(stories[i])
                               .withValues(alpha: i == current ? 1 : 0.6),
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(3.w),
                         ),
                       ),
                     ),
@@ -554,17 +555,17 @@ class _EmptyMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: Colors.white54),
-            const SizedBox(height: AppSpacing.s),
+            Icon(icon, size: 36.w, color: Colors.white54),
+            SizedBox(height: AppSpacing.s),
             Text(title,
                 textAlign: TextAlign.center,
                 style: context.textStyles.titleMedium
                     ?.copyWith(color: Colors.white)),
-            const SizedBox(height: 2),
+            SizedBox(height: 2.w),
             Text(subtitle,
                 textAlign: TextAlign.center,
                 style: context.textStyles.bodySmall

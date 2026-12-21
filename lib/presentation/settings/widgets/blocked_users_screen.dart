@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -72,13 +73,13 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   ..sort((a, b) => b.value.compareTo(a.value));
                 _loadMissing(entries.map((e) => e.key));
                 return ListView(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                  padding: EdgeInsets.only(bottom: AppSpacing.xxl),
                   children: [
                     const ScreenTopBar(title: '차단한 사용자'),
                     if (entries.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: EmptyNotice(
+                      Padding(
+                        padding: EdgeInsets.only(top: 80.w),
+                        child: const EmptyNotice(
                           icon: Icons.block_rounded,
                           title: '차단한 사용자가 없어요',
                           body: '이야기나 프로필의 ⋯에서 차단할 수 있어요',
@@ -86,13 +87,13 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                       )
                     else ...[
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                        padding: EdgeInsets.fromLTRB(20.w, 8.w, 20.w, 12.w),
                         child: Text('차단한 사람의 이야기·레코드·채팅은 내게 보이지 않아요',
                             style:
                                 t.bodySmall?.copyWith(color: c.textSecondary)),
                       ),
                       Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        margin: EdgeInsets.symmetric(horizontal: 16.w),
                         decoration: BoxDecoration(
                             color: c.surface, borderRadius: AppRadius.borderL),
                         child: Column(
@@ -100,9 +101,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                             for (final (i, e) in entries.indexed) ...[
                               if (i > 0)
                                 Divider(
-                                    height: 1,
-                                    indent: 16,
-                                    endIndent: 16,
+                                    height: 1.w,
+                                    indent: 16.w,
+                                    endIndent: 16.w,
                                     color: c.border),
                               _BlockedRow(
                                 profile: _profiles[e.key],
@@ -143,13 +144,13 @@ class _BlockedRow extends StatelessWidget {
     final t = context.textStyles;
     final name = profile?.userName ?? '알 수 없는 사용자';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: EdgeInsets.fromLTRB(16.w, 12.w, 12.w, 12.w),
       child: Row(
         children: [
           AlbumArt(
               image: networkImageOrNull(profile?.avatarTrack?.imageUrl),
-              size: 42),
-          const SizedBox(width: 12),
+              size: 42.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +158,7 @@ class _BlockedRow extends StatelessWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.titleMedium?.copyWith(fontSize: 15)),
+                    style: t.titleMedium?.copyWith(fontSize: 15.sp)),
                 Text('${blockedAt.month}월 ${blockedAt.day}일 차단',
                     style: t.bodySmall?.copyWith(color: c.textSecondary)),
               ],

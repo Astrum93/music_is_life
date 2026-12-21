@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -68,7 +69,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: EdgeInsets.fromLTRB(canPop ? 4 : 16, 12, 12, 0),
+      padding: EdgeInsets.fromLTRB(canPop ? 4 : 16, 12.w, 12.w, 0),
       child: Row(
         children: [
           if (canPop)
@@ -76,7 +77,7 @@ class _Header extends StatelessWidget {
               tooltip: '뒤로 가기',
               onPressed: () => Navigator.of(context).maybePop(),
               icon: Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 20, color: c.textPrimary),
+                  size: 20.w, color: c.textPrimary),
             ),
           Expanded(child: Text('채팅', style: context.textStyles.headlineMedium)),
           IconButton.filled(
@@ -85,7 +86,7 @@ class _Header extends StatelessWidget {
             style: IconButton.styleFrom(
               backgroundColor: c.textPrimary,
               foregroundColor: c.surface,
-              fixedSize: const Size(44, 44),
+              fixedSize: Size(44.w, 44.w),
             ),
             icon: const Icon(Icons.add_rounded),
           ),
@@ -107,30 +108,30 @@ class _FriendsLifeSongs extends StatelessWidget {
           .hideBlocked(friends.friendProfiles, (p) => p.uid)
           .where((p) => p.track != null)
           .toList();
-      if (withSong.isEmpty) return const SizedBox(height: AppSpacing.s);
+      if (withSong.isEmpty) return SizedBox(height: AppSpacing.s);
       return Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.l),
+        padding: EdgeInsets.only(top: AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Text(
                 '친구들의 인생곡',
                 style: context.textStyles.labelLarge?.copyWith(
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   color: context.colors.textSecondary,
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10.w),
             SizedBox(
-              height: 104,
+              height: 104.w,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 itemCount: withSong.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 14),
+                separatorBuilder: (_, __) => SizedBox(width: 14.w),
                 itemBuilder: (context, index) =>
                     FriendSongBubble(profile: withSong[index]),
               ),
@@ -165,22 +166,22 @@ class FriendSongBubble extends StatelessWidget {
           cover: cover,
         ),
         child: SizedBox(
-          width: 64,
+          width: 64.w,
           child: Column(
             children: [
               Container(
-                width: 62,
-                height: 62,
-                padding: const EdgeInsets.all(6),
+                width: 62.w,
+                height: 62.w,
+                padding: EdgeInsets.all(6.w),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                      color: spectrumColorForKey(track.imageUrl), width: 3),
+                      color: spectrumColorForKey(track.imageUrl), width: 3.w),
                 ),
                 child: ClipOval(
-                    child: AlbumArt(image: cover, size: 50, radius: 0)),
+                    child: AlbumArt(image: cover, size: 50.w, radius: 0)),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6.w),
               NameWithRecordBadge(
                 name: profile.userName,
                 title: profile.recordTitle(DateTime.now()),
@@ -190,7 +191,7 @@ class FriendSongBubble extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.labelSmall?.copyWith(
-                      fontSize: 10,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.w400,
                       color: context.colors.textTertiary)),
             ],
@@ -212,7 +213,7 @@ class _RoomFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final messenger = Get.find<MessengerController>();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 18.w, 16.w, 0),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Obx(() {
@@ -237,13 +238,13 @@ class _NoUnreadRooms extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(AppSpacing.xl),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.mark_chat_read_outlined,
-              size: 36, color: context.colors.textTertiary),
-          const SizedBox(height: AppSpacing.s),
+              size: 36.w, color: context.colors.textTertiary),
+          SizedBox(height: AppSpacing.s),
           Text('안 읽은 메시지가 없어요', style: context.textStyles.titleMedium),
         ],
       ),
@@ -274,18 +275,18 @@ class _RoomList extends StatelessWidget {
         );
       }
       return SliverPadding(
-        padding: EdgeInsets.fromLTRB(16, 10, 16, 24 + miniPlayer),
+        padding: EdgeInsets.fromLTRB(16.w, 10.w, 16.w, 24.w + miniPlayer),
         sliver: DecoratedSliver(
           decoration: BoxDecoration(
             color: context.colors.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22.w),
           ),
           sliver: SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.w),
             sliver: SliverList.separated(
               itemCount: rooms.length,
               separatorBuilder: (_, __) =>
-                  Divider(height: 1, color: context.colors.background),
+                  Divider(height: 1.w, color: context.colors.background),
               itemBuilder: (context, index) => ChatRoomTile(
                   key: ValueKey(rooms[index].id), room: rooms[index]),
             ),
@@ -331,8 +332,8 @@ class ChatRoomTile extends StatelessWidget {
 
     // 왼쪽으로 밀면 글자 없는 둥근 즐겨찾기·삭제 버튼이 오른쪽 끝에 붙어서 나온다. (iOS 26 목록 방식)
     // 한 번에 한 줄만 열린다. (SlidableAutoCloseBehavior)
-    const gap = 8.0;
-    const paneWidth = RoomSwipeAction.size * 2 + gap * 3;
+    final gap = 8.0.w;
+    final paneWidth = RoomSwipeAction.size * 2 + gap * 3;
     return LayoutBuilder(
       builder: (context, constraints) => Slidable(
         groupTag: 'chat-rooms',
@@ -354,7 +355,7 @@ class ChatRoomTile extends StatelessWidget {
                     foreground: c.textPrimary,
                     onPressed: toggleLike,
                   ),
-                  const SizedBox(width: gap),
+                  SizedBox(width: gap),
                   RoomSwipeAction(
                     key: ValueKey('hide-${room.id}'),
                     order: 1,
@@ -364,7 +365,7 @@ class ChatRoomTile extends StatelessWidget {
                     foreground: Colors.white,
                     onPressed: hide,
                   ),
-                  const SizedBox(width: gap / 2),
+                  SizedBox(width: gap / 2),
                 ],
               ),
             ),
@@ -394,7 +395,7 @@ class ChatRoomTile extends StatelessWidget {
                   );
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: EdgeInsets.symmetric(vertical: 10.w),
                   child: Row(
                     children: [
                       // 채팅방 사진 대신 상대 멤버의 프로필 앨범을 보여준다. (개인 사진은 쓰지 않는다)
@@ -405,11 +406,11 @@ class ChatRoomTile extends StatelessWidget {
                         builder: (context, snapshot) => AlbumArt(
                           image: networkImageOrNull(
                               snapshot.data?.avatarTrack?.imageUrl),
-                          size: 50,
-                          radius: 14,
+                          size: 50.w,
+                          radius: 14.w,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.m),
+                      SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,14 +425,14 @@ class ChatRoomTile extends StatelessWidget {
                                     style: t.titleMedium,
                                   ),
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: 4.w),
                                 Text('${room.memberUids.length}',
                                     style: t.labelMedium
                                         ?.copyWith(color: c.textTertiary)),
                                 if (liked) ...[
-                                  const SizedBox(width: 4),
+                                  SizedBox(width: 4.w),
                                   Icon(Icons.star_rounded,
-                                      size: 15,
+                                      size: 15.w,
                                       color: c.gold,
                                       semanticLabel: '즐겨찾기'),
                                 ],
@@ -457,7 +458,7 @@ class ChatRoomTile extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.s),
+                      SizedBox(width: AppSpacing.s),
                       // 보낸 시간과 안 읽은 메시지 수
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -470,13 +471,12 @@ class ChatRoomTile extends StatelessWidget {
                             style:
                                 t.labelSmall?.copyWith(color: c.textTertiary),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.w),
                           if (unread > 0)
                             Container(
-                              constraints: const BoxConstraints(minWidth: 20),
-                              height: 20,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 6),
+                              constraints: BoxConstraints(minWidth: 20.w),
+                              height: 20.w,
+                              padding: EdgeInsets.symmetric(horizontal: 6.w),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: c.accent,
@@ -491,7 +491,7 @@ class ChatRoomTile extends StatelessWidget {
                               ),
                             )
                           else
-                            const SizedBox(height: 20),
+                            SizedBox(height: 20.w),
                         ],
                       ),
                     ],
@@ -512,15 +512,15 @@ class _EmptyRooms extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(AppSpacing.xl),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.forum_outlined,
-              size: 36, color: context.colors.textTertiary),
-          const SizedBox(height: AppSpacing.s),
+              size: 36.w, color: context.colors.textTertiary),
+          SizedBox(height: AppSpacing.s),
           Text('아직 채팅방이 없어요', style: context.textStyles.titleMedium),
-          const SizedBox(height: 2),
+          SizedBox(height: 2.w),
           Text('오른쪽 위 + 버튼으로 친구와 대화를 시작해 보세요',
               textAlign: TextAlign.center, style: context.textStyles.bodySmall),
         ],
@@ -539,7 +539,7 @@ Future<bool> confirmHideRoom(BuildContext context) async {
       return AlertDialog(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
         title: Text('채팅방을 삭제할까요?', style: t.titleLarge),
         content: Text(
           '지금까지의 대화가 나에게서만 사라져요\n새 메시지가 오면 다시 나타나요',

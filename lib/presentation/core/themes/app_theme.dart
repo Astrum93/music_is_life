@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
 
 /// 앱 전역 테마: 디자인 토큰을 Material 위젯 기본값에 연결한다.
@@ -45,9 +46,9 @@ abstract final class AppTheme {
       backgroundColor: c.textPrimary,
       foregroundColor: c.surface,
       textStyle: textTheme.labelLarge,
-      minimumSize: const Size(64, 48),
+      minimumSize: Size(64.w, 48.w),
       elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderM),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderM),
     );
 
     return ThemeData(
@@ -62,6 +63,11 @@ abstract final class AppTheme {
       canvasColor: c.background,
       dividerColor: c.border,
       splashFactory: InkSparkle.splashFactory,
+      // 크기를 따로 주지 않은 아이콘도 폰 폭 비율을 따른다.
+      iconTheme: IconThemeData(size: 24.w),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(iconSize: 24.w),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: c.background,
         surfaceTintColor: Colors.transparent,
@@ -70,6 +76,7 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: textTheme.headlineMedium,
+        toolbarHeight: 56.w,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: c.surface,
@@ -94,12 +101,12 @@ abstract final class AppTheme {
         color: c.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderL),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.borderL),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXl),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.borderXl),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyMedium,
       ),
@@ -107,7 +114,7 @@ abstract final class AppTheme {
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         dragHandleColor: c.surfaceMuted,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius:
               BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
         ),
@@ -116,15 +123,15 @@ abstract final class AppTheme {
         filled: true,
         fillColor: c.surface,
         hintStyle: textTheme.bodyLarge?.copyWith(color: c.textTertiary),
-        contentPadding: const EdgeInsets.symmetric(
+        contentPadding: EdgeInsets.symmetric(
           horizontal: AppSpacing.l,
           vertical: AppSpacing.m,
         ),
-        border: const OutlineInputBorder(
+        border: OutlineInputBorder(
           borderRadius: AppRadius.borderM,
           borderSide: BorderSide.none,
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.borderM,
           borderSide: BorderSide.none,
         ),

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
@@ -53,8 +54,8 @@ enum RecordTitle {
 
 /// 칭호 배지(레코드판 그림). [locked]면 흑백으로 흐리게 보여 아직 받지 못했음을 나타낸다.
 class RecordBadge extends StatelessWidget {
-  const RecordBadge(this.title,
-      {super.key, this.size = 40, this.locked = false});
+  RecordBadge(this.title, {super.key, double? size, this.locked = false})
+      : size = size ?? 40.w;
 
   final RecordTitle title;
   final double size;
@@ -94,8 +95,8 @@ class RecordTitleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      height: 22,
-      padding: const EdgeInsets.fromLTRB(3, 0, 8, 0),
+      height: 22.w,
+      padding: EdgeInsets.fromLTRB(3.w, 0, 8.w, 0),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: AppRadius.borderFull,
@@ -103,12 +104,12 @@ class RecordTitleBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(child: RecordBadge(title, size: 18)),
-          const SizedBox(width: 4),
+          ExcludeSemantics(child: RecordBadge(title, size: 18.w)),
+          SizedBox(width: 4.w),
           Text(
             title.label,
             style: AppTypography.display(
-              size: 12,
+              size: 12.w,
               weight: FontWeight.w700,
               color: c.textPrimary,
             ),
@@ -231,28 +232,28 @@ class RecordTitleSheet extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.w)),
       ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+          padding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 20.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
                 child: Container(
-                  width: 40,
-                  height: 4,
+                  width: 40.w,
+                  height: 4.w,
                   decoration: BoxDecoration(
                     color: c.surfaceMuted,
                     borderRadius: AppRadius.borderFull,
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              Text('레코드 칭호', style: t.headlineSmall?.copyWith(fontSize: 20)),
-              const SizedBox(height: 6),
+              SizedBox(height: 18.w),
+              Text('레코드 칭호', style: t.headlineSmall?.copyWith(fontSize: 20.sp)),
+              SizedBox(height: 6.w),
               Text(
                 '한 해 동안 기록한 날 수로 칭호가 올라요\n'
                 '하루에 여러 곡을 남겨도 하루로 세요\n'
@@ -261,10 +262,10 @@ class RecordTitleSheet extends StatelessWidget {
                     t.bodySmall?.copyWith(color: c.textSecondary, height: 1.55),
               ),
               if (days != null) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: 14.w),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.w),
                   decoration: BoxDecoration(
                     color: c.inverseSurface,
                     borderRadius: AppRadius.borderL,
@@ -277,7 +278,7 @@ class RecordTitleSheet extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
+              SizedBox(height: 10.w),
               for (final title in RecordTitle.values)
                 _TitleRow(
                   title: title,
@@ -308,8 +309,8 @@ class _TitleRow extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+      margin: EdgeInsets.only(top: 6.w),
+      padding: EdgeInsets.fromLTRB(10.w, 10.w, 14.w, 10.w),
       decoration: BoxDecoration(
         color: isCurrent ? c.gold.withValues(alpha: 0.12) : c.background,
         borderRadius: AppRadius.borderL,
@@ -319,8 +320,9 @@ class _TitleRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ExcludeSemantics(child: RecordBadge(title, size: 44, locked: locked)),
-          const SizedBox(width: 12),
+          ExcludeSemantics(
+              child: RecordBadge(title, size: 44.w, locked: locked)),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +332,7 @@ class _TitleRow extends StatelessWidget {
                     TextSpan(
                       text: title.label,
                       style: AppTypography.display(
-                          size: 15,
+                          size: 15.w,
                           weight: FontWeight.w800,
                           color: c.textPrimary),
                     ),
@@ -344,13 +346,13 @@ class _TitleRow extends StatelessWidget {
                   ]),
                   style: t.labelMedium?.copyWith(color: c.textSecondary),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.w),
                 Text(title.description,
                     style: t.bodySmall?.copyWith(color: c.textSecondary)),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           Text(
             '${title.days}일',
             style: t.titleSmall

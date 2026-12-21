@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
@@ -40,11 +41,11 @@ class AuthPage extends StatelessWidget {
                 child: Column(children: [
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                      padding: EdgeInsets.fromLTRB(20.w, 4.w, 20.w, 28.w),
                       children: [
                         // 뒤로 가기가 없어도 같은 높이를 비워 두어 화면마다 제목 위치가 같게 한다.
                         SizedBox(
-                          height: kMinInteractiveDimension,
+                          height: kMinInteractiveDimension.w,
                           child: showBack
                               ? Align(
                                   alignment: Alignment.centerLeft,
@@ -56,12 +57,12 @@ class AuthPage extends StatelessWidget {
                                         padding: EdgeInsets.zero,
                                         alignment: Alignment.centerLeft),
                                     icon: Icon(Icons.arrow_back_ios_new_rounded,
-                                        size: 20, color: c.textPrimary),
+                                        size: 20.w, color: c.textPrimary),
                                   ),
                                 )
                               : null,
                         ),
-                        const SizedBox(height: AppSpacing.l),
+                        SizedBox(height: AppSpacing.l),
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: 'music is life'),
@@ -69,24 +70,24 @@ class AuthPage extends StatelessWidget {
                                 text: '.', style: TextStyle(color: c.accent)),
                           ]),
                           style: AppTypography.display(
-                              size: 20, color: c.textPrimary),
+                              size: 20.w, color: c.textPrimary),
                         ),
-                        const SizedBox(height: AppSpacing.l),
+                        SizedBox(height: AppSpacing.l),
                         Text(title,
                             style: t.headlineMedium
-                                ?.copyWith(fontSize: 28, height: 1.32)),
-                        const SizedBox(height: AppSpacing.s),
+                                ?.copyWith(fontSize: 28.sp, height: 1.32)),
+                        SizedBox(height: AppSpacing.s),
                         Text(keepAll(subtitle),
                             style:
                                 t.bodyMedium?.copyWith(color: c.textSecondary)),
-                        const SizedBox(height: AppSpacing.xxl),
+                        SizedBox(height: AppSpacing.xxl),
                         ...children,
                       ],
                     ),
                   ),
                   if (footer case final footer?)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.w),
                       child: footer,
                     ),
                 ]),
@@ -110,7 +111,7 @@ class AuthGuideList extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w),
       decoration:
           BoxDecoration(color: c.surface, borderRadius: AppRadius.borderL),
       child: Column(
@@ -118,7 +119,7 @@ class AuthGuideList extends StatelessWidget {
         children: [
           for (final line in lines)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: EdgeInsets.symmetric(vertical: 3.w),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -126,8 +127,8 @@ class AuthGuideList extends StatelessWidget {
                       style: t.bodyMedium?.copyWith(color: c.textSecondary)),
                   Expanded(
                     child: Text(keepAll(line),
-                        style:
-                            t.bodyMedium?.copyWith(fontSize: 14, height: 1.45)),
+                        style: t.bodyMedium
+                            ?.copyWith(fontSize: 14.sp, height: 1.45)),
                   ),
                 ],
               ),
@@ -147,7 +148,7 @@ class AuthFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: AppSpacing.s),
+      padding: EdgeInsets.only(left: 2.w, bottom: AppSpacing.s),
       child: Text(text,
           style: context.textStyles.labelLarge
               ?.copyWith(color: context.colors.textSecondary)),
@@ -170,7 +171,7 @@ class PasswordVisibilityButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(
         obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-        size: 20,
+        size: 20.w,
         color: context.colors.textTertiary,
       ),
     );
@@ -196,15 +197,15 @@ class AuthSubmitButton extends StatelessWidget {
     return FilledButton(
       onPressed: loading ? null : onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: Size.fromHeight(54.w),
         disabledBackgroundColor: c.textPrimary,
         disabledForegroundColor: c.surface,
       ),
       child: loading
           ? SizedBox.square(
-              dimension: 20,
-              child:
-                  CircularProgressIndicator(strokeWidth: 2.2, color: c.surface),
+              dimension: 20.w,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2.2.w, color: c.surface),
             )
           : Text(label),
     );
