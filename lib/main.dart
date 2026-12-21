@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/firebase_options.dart';
@@ -12,6 +13,9 @@ import 'package:music_is_life/domain/models/auth_user.dart';
 void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // 폰은 세로 화면만 쓴다. (큰 화면은 최신 안드로이드가 이 고정을 무시할 수 있어 화면 크기 대응에서 따로 본다)
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
