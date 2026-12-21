@@ -1,11 +1,13 @@
 // 더미 사용자 5명과 게시물 50개(1명당 10개)를 만들거나 지운다. (기본 dry-run, 여러 번 실행해도 안전)
 //
 // 사용법:
-//   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json node seed-dummy-users.mjs [--apply]
+//   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json DUMMY_PASSWORD=<비밀번호> node seed-dummy-users.mjs [--apply]
 //   GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json node seed-dummy-users.mjs --remove [--apply]
 //
 // - 내용은 seed/dummy-data.mjs, 앨범 아트 주소는 seed/dummy-album-art.json에 있다.
-// - 더미 계정 메일은 dummy-<key>@example.com, 비밀번호는 모두 123123 (앱에서 더미로 로그인해 볼 수 있게).
+// - 더미 계정 메일은 dummy-<key>@example.com, 비밀번호는 모두 DUMMY_PASSWORD (앱에서 더미로 로그인해 볼 수 있게).
+//   비밀번호는 공개 저장소에 남지 않게 환경 변수로만 받고, 앱 가입 규칙(8자리 이상, 영문 소문자·숫자 포함)에
+//   맞지 않으면 만들기 전에 멈춘다. Firebase 비밀번호 정책이 켜져 있어 규칙에 안 맞으면 로그인이 막힌다.
 // - 더미가 만든 문서에는 isDummy: true를 붙인다. 게시물 문서 id는 앱과 같이 자동 ID다.
 //   다시 실행하면 isDummy 게시물을 모두 지우고 새로 만든다. (사용자 문서는 uid라 덮어쓴다)
 // - 더미끼리 서로 팔로우하고 서로의 게시물에 공감한다. 진짜 사용자 문서는 만들 때 건드리지 않는다.
@@ -22,7 +24,13 @@ const apply = process.argv.includes('--apply');
 const remove = process.argv.includes('--remove');
 const albumArt = JSON.parse(readFileSync(new URL('./seed/dummy-album-art.json', import.meta.url), 'utf8'));
 const emailOf = (key) => `dummy-${key}@example.com`;
-const DUMMY_PASSWORD = '123123';
+const DUMMY_PASSWORD = process.env.DUMMY_PASSWORD ?? '';
+// 앱의 validateNewPassword(lib/presentation/auth/widgets/password_rule.dart)와 같은 규칙
+const passwordOk = /^(?=.*[a-z])(?=.*\d).{8,}$/.test(DUMMY_PASSWORD);
+if (!remove && !passwordOk) {
+  console.error('DUMMY_PASSWORD 환경 변수에 8자리 이상, 영문 소문자와 숫자를 넣은 비밀번호를 주세요.');
+  process.exit(1);
+}
 
 console.log(`${apply ? '[APPLY]' : '[DRY-RUN]'} ${remove ? '더미 데이터 삭제' : '더미 데이터 만들기'}\n`);
 
