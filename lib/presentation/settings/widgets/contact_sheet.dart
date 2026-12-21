@@ -38,20 +38,36 @@ Future<void> showContactSheet(BuildContext context, {UrlOpener? open}) =>
 /// 문의할 때 함께 받을 앱 정보: "Music is Life 2.2.0 (5) · iOS 18.2"
 ///
 /// 계정 정보(닉네임·uid)는 넣지 않는다. 필요하면 사용자가 직접 밝힌다.
-String appInfoLine(PackageInfo info, {String? os}) =>
-    'Music is Life ${info.version} (${info.buildNumber}) · ${os ?? _osName()}';
+String appInfoLine(PackageInfo info, {required String os}) =>
+    'Music is Life ${info.version} (${info.buildNumber}) · $os';
 
-String _osName() {
-  // iOS는 "Version 18.2 (Build 22C152)"처럼 오므로 숫자만 꺼낸다.
-  final version =
-      RegExp(r'\d+(\.\d+)*').firstMatch(Platform.operatingSystemVersion)?[0];
+/// 운영체제 이름과 버전: "iOS 18.2", "Android 15"
+Future<String> osName() async {
   final name = switch (Platform.operatingSystem) {
     'ios' => 'iOS',
     'android' => 'Android',
     'macos' => 'macOS',
     final other => other,
   };
+  final version =
+      Platform.isAndroid ? await _androidRelease() : _versionNumber();
   return version == null ? name : '$name $version';
+}
+
+// iOS는 "Version 18.2 (Build 22C152)"처럼 오므로 숫자만 꺼낸다.
+String? _versionNumber() =>
+    RegExp(r'\d+(\.\d+)*').firstMatch(Platform.operatingSystemVersion)?[0];
+
+/// 안드로이드는 Platform.operatingSystemVersion이 OS 버전이 아니라
+/// 커널·빌드 번호를 돌려줘서, 시스템 속성에서 "15" 같은 버전을 읽는다.
+Future<String?> _androidRelease() async {
+  try {
+    final result = await Process.run('getprop', ['ro.build.version.release']);
+    final version = (result.stdout as String).trim();
+    return version.isEmpty ? null : version;
+  } catch (_) {
+    return null;
+  }
 }
 
 class ContactSheet extends StatefulWidget {
@@ -69,7 +85,8 @@ class ContactSheet extends StatefulWidget {
 class _ContactSheetState extends State<ContactSheet> {
   final _info = PackageInfo.fromPlatform();
 
-  Future<String> get _appInfo async => appInfoLine(await _info, os: widget.os);
+  Future<String> get _appInfo async =>
+      appInfoLine(await _info, os: widget.os ?? await osName());
 
   Future<void> _copyAppInfo() async {
     await Clipboard.setData(ClipboardData(text: await _appInfo));
