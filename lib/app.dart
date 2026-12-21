@@ -24,9 +24,13 @@ class MusicIsLifeApp extends StatelessWidget {
       navigatorObservers: [NowPlayingRouteObserver.instance],
       // 입력창 바깥의 빈 곳을 누르면 어느 화면에서든 키보드를 내린다.
       // 미리 듣기 중이면 어느 화면에서든 아래에 미니 플레이어를 띄운다.
-      builder: (context, child) => DismissKeyboardOnTap(
-        child: NowPlayingOverlay(
-          child: child ?? const SizedBox.shrink(),
+      // 기기의 글자 크기 설정은 따르지 않고 1배로 고정한다. 키우면 카드·버튼 안 글이 넘쳐 화면이 깨진다.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+        child: DismissKeyboardOnTap(
+          child: NowPlayingOverlay(
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );
