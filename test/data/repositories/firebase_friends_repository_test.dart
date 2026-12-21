@@ -1,0 +1,72 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:music_is_life/common/failure.dart';
+import 'package:music_is_life/common/result.dart';
+import 'package:music_is_life/data/repositories/firebase_friends_repository.dart';
+import 'package:music_is_life/domain/models/friend_relations.dart';
+
+void main() {
+  late FakeFirebaseFirestore firestore;
+  late FirebaseFriendsRepository repository;
+
+  Future<Map<String, dynamic>?> doc(String uid) async =>
+      (await firestore.collection('friendLists').doc(uid).get()).data();
+
+  setUp(() async {
+    firestore = FakeFirebaseFirestore();
+    repository = FirebaseFriendsRepository(firestore);
+    for (final uid in ['me', 'you']) {
+      await firestore.collection('friendLists').doc(uid).set({
+        'follower': <String>[],
+        'following': <String>[],
+      });
+    }
+  });
+
+  test('watchRelations는 follower/following 필드를 읽고, 예전 friends 필드는 무시한다',
+      () async {
+    await firestore.collection('friendLists').doc('me').set({
+      'friends': ['a'],
+      'follower': ['b', 'c'],
+      'following': ['c'],
+    });
+
+    final relations = await repository.watchRelations('me').first;
+
+    expect(relations,
+        const FriendRelations(followers: ['b', 'c'], following: ['c']));
+    expect(relations.friends, ['c']);
+  });
+
+  test('watchRelations는 문서·필드가 없어도 빈 관계를 내보낸다', () async {
+    await firestore.collection('friendLists').doc('old').set({
+      'friends': ['a']
+    });
+
+    expect(
+        await repository.watchRelations('nobody').first, FriendRelations.empty);
+    expect((await repository.watchRelations('old').first).followers, isEmpty);
+  });
+
+  test('follow는 상대 follower와 내 following을 함께 갱신한다', () async {
+    final result = await repository.follow(me: 'me', target: 'you');
+
+    expect(result.isSuccess, isTrue);
+    expect((await doc('you'))!['follower'], ['me']);
+    expect((await doc('me'))!['following'], ['you']);
+  });
+
+  test('unfollow는 양쪽에서 제거한다', () async {
+    await repository.follow(me: 'me', target: 'you');
+    await repository.unfollow(me: 'me', target: 'you');
+
+    expect((await doc('you'))!['follower'], isEmpty);
+    expect((await doc('me'))!['following'], isEmpty);
+  });
+
+  test('나 자신은 팔로우할 수 없다', () async {
+    final result = await repository.follow(me: 'me', target: 'me');
+
+    expect((result as Failed).failure, isA<InvalidRequestFailure>());
+  });
+}
