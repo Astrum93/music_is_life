@@ -57,9 +57,6 @@ app.*.map.json
 # Config
 *.env
 
-# README 이미지와 그리는 코드는 readme-assets 브랜치에서 관리한다
-/tool/readme/
-
 # 약관 웹 페이지는 배포 때 tool/legal/build_legal_pages.dart가 legal_documents.dart로 만든다.
 /firebase/hosting/
 /.firebase/
