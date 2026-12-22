@@ -138,4 +138,21 @@ void main() {
     await tester.pump();
     expect(names.lastChange, isNull);
   });
+
+  testWidgets('욕설이나 운영자 사칭 이름은 바로 알려 주고 바꾸지 않는다', (tester) async {
+    await pump(tester);
+
+    for (final name in ['시1발', '운영자']) {
+      await type(tester, name);
+      expect(find.text('쓸 수 없는 닉네임이에요'), findsOneWidget, reason: name);
+      await tester.tap(find.text('닉네임 바꾸기'));
+      await tester.pump();
+      expect(names.lastChange, isNull, reason: name);
+    }
+
+    await type(tester, '밤산책');
+    await tester.pumpAndSettle(); // 오류 문구가 서서히 사라진다
+    expect(find.text('쓸 수 없는 닉네임이에요'), findsNothing);
+    expect(find.text('사용할 수 있는 닉네임이에요'), findsOneWidget);
+  });
 }

@@ -184,4 +184,20 @@ void main() {
 
     expect(find.widgetWithText(TextField, '안녕'), findsOneWidget);
   });
+
+  testWidgets('금칙어가 있는 메시지는 보내지 않고 입력한 글을 남겨 둔다', (tester) async {
+    final repository = await _pump(tester);
+    repository.messages.add([]);
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), '야 이 병신아');
+    await tester.pump();
+    await tester.tap(find.byTooltip('보내기'));
+    await tester.pump();
+
+    expect(repository.sent, isEmpty);
+    expect(find.text('메시지에 쓸 수 없는 표현이 있어요\n고칠 표현: 병신'), findsOneWidget);
+    expect(find.text('야 이 병신아'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
 }

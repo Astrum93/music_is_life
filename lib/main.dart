@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:music_is_life/presentation/core/themes/app_scale.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 import 'package:music_is_life/routing/app_routes.dart';
 import 'package:music_is_life/config/firebase/firebase_config.dart';
 
@@ -26,6 +27,8 @@ void main() async {
   await Firebase.initializeApp(
     options: FirebaseConfig.currentPlatform,
   );
+
+  await loadBlockedWords();
 
   // 저장된 로그인 정보가 복원될 때까지 기다린 뒤 첫 화면을 정한다.
   // (앱 시작 직후에는 currentUser가 잠깐 null일 수 있다.)

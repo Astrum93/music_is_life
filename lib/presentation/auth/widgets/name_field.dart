@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 
 /// 쓸 수 있는 이름인지 확인한다. true면 사용 가능, false면 누가 쓰는 중.
 typedef NameAvailabilityCheck = Future<Result<bool>> Function(String name);
@@ -25,7 +26,7 @@ String? validateNameFormat(String? value) {
 }
 
 /// 이름 확인 상태
-enum NameCheck { none, checking, available, taken }
+enum NameCheck { none, checking, available, taken, blocked }
 
 /// 닉네임 입력칸: 입력을 잠깐 멈추면 쓸 수 있는 이름인지 바로 확인해서 칸 아래에 알려 준다.
 ///
@@ -64,6 +65,7 @@ class NameField extends StatefulWidget {
 
   static const maxLength = 15;
   static const takenMessage = '이미 사용 중인 닉네임이에요';
+  static const blockedMessage = '쓸 수 없는 닉네임이에요';
   static const availableMessage = '사용할 수 있는 닉네임이에요';
   static const sameMessage = '지금 쓰는 닉네임이에요';
 
@@ -93,6 +95,7 @@ class NameFieldState extends State<NameField> {
     if (error != null) return error;
     final v = value?.trim() ?? '';
     if (v == widget.currentName) return NameField.sameMessage;
+    if (isBlockedName(v)) return NameField.blockedMessage;
     if (_taken.contains(v)) return NameField.takenMessage;
     return null;
   }
@@ -102,6 +105,10 @@ class NameFieldState extends State<NameField> {
     final name = _name;
     if (widget.validator(name) != null || name == widget.currentName) {
       if (_status != NameCheck.none) setState(() => _status = NameCheck.none);
+      return;
+    }
+    if (isBlockedName(name)) {
+      setState(() => _status = NameCheck.blocked);
       return;
     }
     if (_taken.contains(name)) {
@@ -160,9 +167,12 @@ class NameFieldState extends State<NameField> {
       onSaved: widget.onSaved,
       onChanged: _onChanged,
       onFieldSubmitted: widget.onFieldSubmitted,
-      // 누가 쓰는 이름이면 입력 중에도 바로 오류로 보여 준다.
-      forceErrorText:
-          _status == NameCheck.taken ? NameField.takenMessage : null,
+      // 누가 쓰는 이름이거나 쓸 수 없는 이름이면 입력 중에도 바로 오류로 보여 준다.
+      forceErrorText: switch (_status) {
+        NameCheck.taken => NameField.takenMessage,
+        NameCheck.blocked => NameField.blockedMessage,
+        _ => null,
+      },
       decoration: InputDecoration(
         hintText: '한글·영문·숫자 2~15자',
         counterText: '',
@@ -179,7 +189,8 @@ class NameFieldState extends State<NameField> {
             ),
           NameCheck.available =>
             Icon(Icons.check_circle_rounded, color: c.success, size: 20.w),
-          NameCheck.taken =>
+          NameCheck.taken ||
+          NameCheck.blocked =>
             Icon(Icons.error_rounded, color: c.danger, size: 20.w),
           NameCheck.none => null,
         },
