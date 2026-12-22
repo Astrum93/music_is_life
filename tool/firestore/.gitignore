@@ -16,3 +16,4 @@ migrate-friends-to-follow.mjs
 wipe-all.mjs
 keep-user-with-stories.mjs
 copy-to-dev.mjs
+copy-to-main.mjs

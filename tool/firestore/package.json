@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "backup": "node backup.mjs",
-    "inspect": "node inspect.mjs"
+    "inspect": "node inspect.mjs",
+    "reports": "node reports.mjs",
+    "test": "cd ../.. && J=\"${JAVA_HOME_21:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}\" && JAVA_HOME=\"$J\" PATH=\"$J/bin:$PATH\" firebase emulators:exec --only firestore,auth --project demo-music-is-life \"node --test tool/firestore/test/*.test.mjs\""
   },
   "dependencies": {
     "firebase-admin": "^13.10.0"
