@@ -37,14 +37,23 @@ export const appleMusicToken = onCall({ secrets: [appleMusicPrivateKey] }, (requ
 // Slack Incoming Webhook 주소. 주소만 알면 누구나 글을 올릴 수 있어서 Secret Manager에 둔다.
 const slackReportWebhookUrl = defineSecret('SLACK_REPORT_WEBHOOK_URL');
 
+const isProd = process.env.GCLOUD_PROJECT === 'musicislife-naspace';
+
+// 앱이 쓰는 데이터베이스 (앱의 FirebaseConfig.firestoreDatabaseId와 같다). 이름을 빼면 예전 (default)를 보게 된다.
+const firestoreDatabase = isProd ? 'main' : 'seoul';
+
 /** 신고가 새로 들어오면 운영자에게 Slack으로 알린다. (종류·사유만) */
 export const reportAlert = onDocumentWritten(
-  { document: 'reports/{reportId}', secrets: [slackReportWebhookUrl], retry: true },
+  {
+    database: firestoreDatabase,
+    document: 'reports/{reportId}',
+    secrets: [slackReportWebhookUrl],
+    retry: true,
+  },
   async (event) => {
     const before = event.data?.before.data();
     const after = event.data?.after.data();
     if (!shouldAlert(before, after)) return;
-    const isProd = process.env.GCLOUD_PROJECT === 'musicislife-naspace';
     const sent = await sendToSlack(slackReportWebhookUrl.value(), alertText(after, { isProd }));
     if (!sent) error('신고 알림을 보내지 못함: Slack 웹훅 주소를 확인하세요.');
   },
