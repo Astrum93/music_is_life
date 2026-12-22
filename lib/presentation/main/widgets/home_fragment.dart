@@ -53,7 +53,8 @@ class _HomeFragmentState extends State<HomeFragment> {
   void initState() {
     super.initState();
     // 푸시 알림 설정은 여기서 한 번만 한다. (예전에는 홈 화면에서도 중복 호출했다)
-    FcmManager.requestPermission();
+    // 아직 보내는 알림이 없어 권한은 묻지 않는다. 푸시를 만들 때 주석을 푼다.
+    // FcmManager.requestPermission();
     FcmManager.initialize();
   }
 
