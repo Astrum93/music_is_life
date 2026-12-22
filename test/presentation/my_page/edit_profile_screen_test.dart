@@ -370,4 +370,17 @@ void main() {
       expect(find.bySemanticsLabel('둘째 곡 앨범을 프로필 사진으로'), findsOneWidget);
     });
   });
+
+  testWidgets('소개에 금칙어가 있으면 저장하지 않고 화면에 남는다', (tester) async {
+    final profiles = await _open(tester);
+    await tester.enterText(find.byType(TextField), '병신 같은 하루');
+    await tester.pump();
+    await tester.tap(find.text('완료'));
+    await tester.pump();
+
+    expect(find.text('소개에 쓸 수 없는 표현이 있어요\n고칠 표현: 병신'), findsOneWidget);
+    expect(profiles.savedIntroduction, isNull);
+    expect(find.text('프로필 수정'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
 }

@@ -177,4 +177,16 @@ void main() {
     expect(find.text('아직 친구가 없어요'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('채팅방 이름에 금칙어가 있으면 만들지 않는다', (tester) async {
+    final messenger = await _pump(tester);
+    await tester.enterText(find.byType(TextField), '병신들 모임');
+    await tester.tap(find.text('morae_al'));
+    await tester.tap(find.text('만들기'));
+    await tester.pump();
+
+    expect(find.text('채팅방 이름에 쓸 수 없는 표현이 있어요\n고칠 표현: 병신'), findsOneWidget);
+    expect(messenger.created, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
 }

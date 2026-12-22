@@ -101,6 +101,8 @@ flutter:
   assets:
     # 레코드 칭호 배지 (레코드판 4단계)
     - assets/badges/
+    # 금칙어 목록 (lib/common/word_filter.dart)
+    - assets/moderation/blocked_words.json
 
   # 디자인 토큰 글꼴 (lib/presentation/core/themes/tokens/app_typography.dart), 둘 다 SIL OFL 1.1
   fonts:

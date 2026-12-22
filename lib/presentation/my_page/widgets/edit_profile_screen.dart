@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/models/track.dart';
@@ -199,6 +200,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
+    final blocked = _introChanged ? blockedMessage('소개에', _intro.text) : null;
+    if (blocked != null) {
+      showErrorSnackBar(context, blocked);
+      return;
+    }
     FocusScope.of(context).unfocus();
     final result = await _controller.saveProfile(
       introduction: _introChanged ? _intro.text.trim() : null,

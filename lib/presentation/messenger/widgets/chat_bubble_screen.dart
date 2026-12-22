@@ -1,4 +1,5 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 import 'package:music_is_life/domain/models/report.dart';
 import 'package:music_is_life/presentation/core/controllers/safety_controller.dart';
 import 'package:music_is_life/presentation/safety/widgets/safety_sheets.dart';
@@ -85,6 +86,12 @@ class _ChatBubbleScreenState extends State<ChatBubbleScreen> {
   Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty || _sending) return;
+    // 검사는 기기 안에서만 한다. 메시지 내용을 따로 보내거나 남기지 않는다.
+    final blocked = blockedMessage('메시지에', text);
+    if (blocked != null) {
+      showErrorSnackBar(context, blocked);
+      return;
+    }
     setState(() => _sending = true);
     final result = await _messenger.send(widget.room, text);
     if (!mounted) return;

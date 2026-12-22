@@ -199,4 +199,19 @@ void main() {
     expect(find.text('#위로'), findsOneWidget);
     expect(_doneButton(tester).onPressed, isNull);
   });
+
+  testWidgets('직접 쓴 분위기에 금칙어가 있으면 추가하지 않는다', (tester) async {
+    await _open(tester);
+
+    await _openSection(tester, '나의 분위기 고르기');
+    await tester.tap(find.text('직접 쓰기'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).last, '병신');
+    await tester.tap(find.text('추가'));
+    await tester.pump();
+
+    expect(find.text('분위기에 쓸 수 없는 표현이 있어요\n고칠 표현: 병신'), findsOneWidget);
+    expect(find.text('#병신'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
 }

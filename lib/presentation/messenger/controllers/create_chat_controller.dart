@@ -3,6 +3,7 @@ import 'package:music_is_life/common/failure.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/chat.dart';
 import 'package:music_is_life/domain/repositories/messenger_repository.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 
 /// 새 채팅방 만들기 화면 상태 (예전 ChatData)
 class CreateChatController extends GetxController {
@@ -46,6 +47,10 @@ class CreateChatController extends GetxController {
     if (name.value.trim().isEmpty) {
       return const Failed(
           InvalidRequestFailure('채팅방 이름을 입력해 주세요', code: 'no-name'));
+    }
+    final blocked = blockedMessage('채팅방 이름에', name.value);
+    if (blocked != null) {
+      return Failed(InvalidRequestFailure(blocked, code: 'blocked-word'));
     }
     if (members.length < 2) {
       return const Failed(

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/presentation/core/themes/app_theme.dart';
 import 'package:music_is_life/presentation/core/themes/tokens/tokens.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 import 'package:music_is_life/presentation/core/widgets/components.dart';
 import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
 import 'package:music_is_life/domain/models/content.dart';
@@ -80,12 +81,20 @@ class _CreateContentScreenState extends State<CreateContentScreen> {
       showErrorSnackBar(context, '짧은 이야기를 적어 주세요');
       return;
     }
+    final hashTags = parseHashTags(_tags.text);
+    final blocked = blockedMessage('제목에', _title.text) ??
+        blockedMessage('이야기에', _body.text) ??
+        blockedMessage('해시태그에', hashTags.join(' '));
+    if (blocked != null) {
+      showErrorSnackBar(context, blocked);
+      return;
+    }
     FocusScope.of(context).unfocus();
 
     final result = await _contents.post(NewContent(
       title: _title.text,
       body: _body.text,
-      hashTags: parseHashTags(_tags.text),
+      hashTags: hashTags,
       track: ContentTrack(
         id: track.id,
         name: track.name,

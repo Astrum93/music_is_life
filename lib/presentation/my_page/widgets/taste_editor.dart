@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/presentation/core/widgets/app_snackbar.dart';
+import 'package:music_is_life/presentation/core/utils/blocked_words.dart';
 import 'package:music_is_life/common/result.dart';
 import 'package:music_is_life/domain/models/content.dart';
 import 'package:music_is_life/domain/models/taste.dart';
@@ -465,6 +467,11 @@ class _MoodSheetState extends State<_MoodSheet> with _MultiPick {
     final text = _custom.text.replaceAll('#', '').trim();
     if (text.isEmpty) {
       setState(() => _writing = false);
+      return;
+    }
+    final blocked = blockedMessage('분위기에', text);
+    if (blocked != null) {
+      showErrorSnackBar(context, blocked);
       return;
     }
     setState(() {

@@ -211,4 +211,27 @@ void main() {
     expect(r.music.pickedTrack.value, isNull);
     expect(find.text('열기'), findsOneWidget);
   });
+
+  testWidgets('금칙어가 있으면 어느 칸의 어떤 표현인지 알리고, 쓴 글은 남긴 채 올리지 않는다', (tester) async {
+    final r = await _pump(tester);
+    r.music.pickForContent(_track);
+    await tester.pump();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '새벽');
+    await tester.enterText(fields.at(1), '오늘은 시1발 힘들었다');
+    await tester.tap(find.text('올리기'));
+    await tester.pump();
+
+    expect(find.text('이야기에 쓸 수 없는 표현이 있어요\n고칠 표현: 시발'), findsOneWidget);
+    expect(find.text('오늘은 시1발 힘들었다'), findsOneWidget);
+    expect(r.contents.created, isEmpty);
+
+    await tester.enterText(fields.at(1), '오늘은 힘들었다');
+    await tester.enterText(fields.at(2), '#병신');
+    await tester.tap(find.text('올리기'));
+    await tester.pump();
+    expect(find.text('해시태그에 쓸 수 없는 표현이 있어요\n고칠 표현: 병신'), findsOneWidget);
+    expect(r.contents.created, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
 }
