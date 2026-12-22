@@ -23,7 +23,9 @@ if (key.project_id !== EXPECTED_PROJECT_ID) {
 
 initializeApp({ credential: cert(key), projectId: key.project_id });
 
-export const db = getFirestore();
+// 운영 앱이 쓰는 서울 데이터베이스. 예전 미국 데이터베이스를 볼 때만 FIRESTORE_DATABASE='(default)'로 바꾼다.
+export const databaseId = process.env.FIRESTORE_DATABASE ?? 'main';
+export const db = getFirestore(databaseId);
 export const auth = getAuth();
 
 /**

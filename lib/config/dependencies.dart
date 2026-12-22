@@ -4,7 +4,9 @@ import 'package:music_is_life/data/repositories/firebase_safety_repository.dart'
 import 'package:music_is_life/domain/repositories/safety_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:get/get.dart';
+import 'package:music_is_life/config/firebase/firebase_config.dart';
 import 'package:music_is_life/data/repositories/firebase_auth_repository.dart';
 import 'package:music_is_life/domain/repositories/auth_repository.dart';
 import 'package:music_is_life/presentation/core/controllers/session_controller.dart';
@@ -27,7 +29,11 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     Get.put<FirebaseAuth>(FirebaseAuth.instance, permanent: true);
-    Get.put<FirebaseFirestore>(FirebaseFirestore.instance, permanent: true);
+    Get.put<FirebaseFirestore>(
+        FirebaseFirestore.instanceFor(
+            app: Firebase.app(),
+            databaseId: FirebaseConfig.firestoreDatabaseId),
+        permanent: true);
     final firestore = Get.find<FirebaseFirestore>();
 
     Get.put<AuthRepository>(

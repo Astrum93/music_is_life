@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "database": "seoul",
+    "location": "asia-northeast3",
+    "rules": "firebase/firestore.rules",
+    "indexes": "firebase/firestore.indexes.json"
+  }
+}

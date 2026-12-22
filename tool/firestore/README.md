@@ -14,6 +14,8 @@
    export GOOGLE_APPLICATION_CREDENTIALS=/path/outside/repo/key.json
    ```
 
+스크립트는 운영 앱과 같은 서울 데이터베이스(`main`)를 본다. 예전 미국 데이터베이스를 볼 때만 `FIRESTORE_DATABASE='(default)'`를 붙인다.
+
 ## 명령
 
 | 명령 | 내용 | 데이터 변경 |

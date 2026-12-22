@@ -104,5 +104,8 @@ lib/
 ## Firebase 운영
 
 - 보안 규칙: `firebase/firestore.rules`, `firebase/storage.rules`
-  - 수정 후 `cd tool/rules-test && npm test` (에뮬레이터 테스트) → `firebase deploy --only firestore:rules,storage`
+  - 수정 후 `cd tool/rules-test && npm test` (에뮬레이터 테스트) → 배포
+  - 데이터베이스 이름이 dev는 `seoul`, prod는 `main`이다. 배포할 때 설정 파일에 적힌 데이터베이스가 없으면 새로 만들어지므로 파일을 나눠 쓴다.
+    - dev: `firebase deploy --only firestore -c firebase.dev.json --project dev`
+    - prod: `firebase deploy --only firestore,storage --project prod`
 - 운영 데이터 백업·이전 스크립트: `tool/firestore/` (README 참고). 데이터를 바꾸는 스크립트는 기본이 dry-run이고, 실행 전에 반드시 백업한다.
